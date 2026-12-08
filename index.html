@@ -184,8 +184,8 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 /* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Toudoum » écrit dessus ;
    au défilement, le texte qui explique le toudoum, mis en page comme le manifeste (en bas à gauche) */
 .vpage--coeur .ecran{ position: relative; z-index: 1; }              /* par sécurité : le texte passe toujours devant le cœur */
-.vpage--coeur .bloc p{ transition: opacity .5s var(--ease), transform .7s var(--ease); }
-.vpage--coeur .bloc p.vu{ transition: opacity 1s var(--ease), transform 1.2s var(--sortie); }
+.vpage--coeur .bloc p{ transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.vpage--coeur .bloc p.vu{ transition: opacity .5s var(--ease), transform .6s var(--sortie); }
 .coeur-ecran{ position: sticky; top: 0; height: var(--vh, 100vh); display: grid; place-items: center; }
 /* au défilement, le cœur ne glisse plus sous l'en-tête : il reste au centre, rapetisse et s'efface pendant que le texte monte */
 .coeur-fuite{ will-change: transform, opacity; }
@@ -1503,10 +1503,12 @@ html:not(.js) .roule .rl{ transform: none; }
   /* deux temps qui ne se chevauchent jamais, pour que le cœur ne passe jamais devant le texte :
      aller : les bandes passent dans le cœur et l'effacent (T_BANDES), puis la page glisse jusqu'au texte, qui apparaît (T_TEXTE) ;
      retour : le texte s'efface en glissant vers le bas (T_TEXTE), puis les bandes repassent et le cœur revient (T_BANDES). */
-  var coeurEtat = 0, coeurAnim = null, coeurLance = false, T_BANDES = 1800, T_TEXTE = 800;
+  var coeurEtat = 0, coeurAnim = null, coeurLance = false, T_BANDES = 1200, T_TEXTE = 450;
   /* les bords des bandes, dans le cœur : plus espacés que dans le ruban (DEC_C) et chacun plus rapide (COURSE_C),
      donc des bandes plus hautes, plus étirées */
-  var DEC_C = .14, COURSE_C = 1 - 5 * DEC_C;
+  /* le dernier bord qui bouge (le haut de la bande couleur de la page) passe le haut du cœur pile à la fin : pas de temps mort
+     entre la fin des couleurs et l'arrivée du texte */
+  var DEC_C = .16, COURSE_C = 1 - 4 * DEC_C;
   function bordsCoeur(p){
     var y = [];
     for(var j = 0; j <= 5; j++) y[j] = 101 - 102 * courbeRuban(borne((p - j * DEC_C) / COURSE_C));
@@ -1525,13 +1527,15 @@ html:not(.js) .roule .rl{ transform: none; }
     if(coeurAnim){
       var t = performance.now() - coeurAnim.t0;
       if(coeurAnim.a === 1){
-        p = doux(Math.min(1, t / T_BANDES));
-        st = max * doux(borne((t - T_BANDES) / T_TEXTE));
+        p = lisse(Math.min(1, t / T_BANDES));                                  /* les couleurs partent tout de suite */
+        var kt = borne((t - T_BANDES) / T_TEXTE);
+        st = max * (1 - Math.pow(1 - kt, 3));                                  /* le texte arrive vite et se pose en douceur */
         if(t >= T_BANDES && texteCoeur && !texteCoeur.classList.contains('vu')) texteCoeur.classList.add('vu');
         if(t >= T_BANDES + T_TEXTE){ coeurEtat = 1; coeurAnim = null; }
       } else {
-        st = max * (1 - doux(Math.min(1, t / T_TEXTE)));
-        p = 1 - doux(borne((t - T_TEXTE) / T_BANDES));
+        var kr = Math.min(1, t / T_TEXTE);
+        st = max * (1 - kr * kr);                                              /* il part en accélérant */
+        p = 1 - lisse(borne((t - T_TEXTE) / T_BANDES));
         if(t >= T_TEXTE + T_BANDES){ coeurEtat = 0; coeurAnim = null; }
       }
     } else { p = coeurEtat; st = coeurEtat ? max : 0; }
