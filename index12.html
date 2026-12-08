@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="dark">
+<title>Mermoz Californie</title>
+<meta name="description" content="Mermoz Californie est un studio de création indépendant. Stratégie, identité visuelle, campagne : nous créons ou révélons les marqueurs puissants qui permettent de créer une résonance affective entre les marques et leur audience.">
+<script>document.documentElement.classList.add('js')</script>
+
+<style>
+/* ============================================================
+   MERMOZ CALIFORNIE, page d'accueil : « le fil », version au logo STATIQUE avec des COULEURS (index11).
+   Le changement de section se fait par un ruban de cinq bandes de couleur (les couleurs d'index6 : bleu, cyan, jaune, rose,
+   corail) qui monte du bas de l'écran, tiré par le défilement ; la section suivante apparaît derrière lui.
+   Ici « M — C » ne monte pas et ne s'étire pas : le grand M — C s'efface en fondu au centre, puis le petit M — C
+   apparaît en fondu tout en haut, à sa place définitive, et n'en bouge plus. (index9.html garde le tiret qui s'étire.)
+
+   Après l'arrivée du nom, la page se lit en descendant, très lentement :
+     1. le manifeste, épinglé au centre, s'allume mot à mot au rythme du défilement ;
+     2. les deux savoir-faire (identité, design) apparaissent tout seuls en très grand, juste après le ruban ;
+     3. le contact.
+   Le défilement est adouci par le script (le contenu rattrape la molette avec un
+   retard volontaire) ; la barre de défilement, le clavier et les ancres restent ceux du navigateur.
+   ============================================================ */
+
+/* PP Object Sans, graisse Regular (pack d'essai Pangram Pangram).
+   Elle est chargée depuis assets/fonts, donc elle s'affiche aussi sur téléphone ; si le fichier manque,
+   la copie installée sur l'ordinateur prend le relais. Une licence web est nécessaire avant publication. */
+@font-face{
+  font-family: 'Object';
+  src: url('assets/fonts/PPObjectSans/PPObjectSans-Regular.woff2') format('woff2'),
+       url('assets/fonts/PPObjectSans/PPObjectSans-Regular.woff') format('woff'),
+       local('PP Object Sans Regular'), local('PPObjectSans-Regular');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face{
+  font-family: 'Object';
+  src: url('assets/fonts/PPObjectSans/PPObjectSans-Bold.woff2') format('woff2'),
+       url('assets/fonts/PPObjectSans/PPObjectSans-Bold.woff') format('woff'),
+       local('PP Object Sans Bold'), local('PPObjectSans-Bold');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+:root{
+  --fond: #111111;
+  --blanc: #FFFFFF;
+  --page: #1969C2;                             /* la couleur du volet ouvert (posée par le script : bleu pour identité, jaune pour design) */
+  --mori: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --object: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sf: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.4, 0, .2, 1);          /* la courbe des fondus de la référence */
+  --sortie: cubic-bezier(.16, 1, .3, 1);
+  --marge: clamp(20px, 2.2vw, 32px);           /* la marge de la page : le logo, les textes et les pieds de page s'y calent */
+  /* ---------- la grille de mise en page (invisible) : 12 colonnes (4 sur téléphone) entre les deux marges ---------- */
+  --cols: 12;
+  --gout: clamp(12px, 1.4vw, 24px);            /* la gouttière entre deux colonnes */
+  --col: calc((100vw - 2 * var(--marge) - (var(--cols) - 1) * var(--gout)) / var(--cols));   /* la largeur d'une colonne */
+  --logo-bas: 14px;                            /* le logo et le menu descendent un peu sous le milieu de l'en-tête */
+}
+*{ box-sizing: border-box; }
+html{ background: var(--fond); }
+body{
+  margin: 0; min-height: 100svh;
+  /* un noir peint en image, sur une couleur de fond noire : c'est cette couleur de fond que Safari lit pour sa barre */
+  background: linear-gradient(var(--fond), var(--fond)) var(--fond); color: var(--blanc);
+  font-family: var(--mori); font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a{ color: inherit; text-decoration: none; }
+button{ font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.lie{ white-space: nowrap; }                                 /* les premiers mots d'une phrase, soudés (voir liaisons) */
+.sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------
+   1. LE NOM, qui devient M—C
+
+   Dans l'ordre (d'après la séquence de référence) :
+     1. « MERMOZ CALIFORNIE » s'écrit au centre, lettre à lettre, derrière un masque ;
+     2. un grand M et un grand C montent de chaque côté ;
+     3. le nom rapetisse et les deux grandes lettres se rapprochent, jusqu'à ce que
+        le nom ne soit plus qu'un trait horizontal : M — C ;
+     4. « M — C » monte prendre la place du logo en rapetissant.
+   Tout est fait avec des transformations : rien ne change de mise en page en cours de route.
+   ------------------------------------------------------------ */
+:root{ --f-intro: clamp(15px, 4.7vw, 76px); }   /* la taille du nom à l'arrivée */
+@media (max-width: 700px){ :root{ --f-intro: 7.2vw; } }   /* sur téléphone : plus grand, le nom occupe presque toute la largeur */
+.marque{
+  --f: var(--f-intro);                           /* la taille du nom */
+  --F: calc(var(--f) * 3.4);                     /* la taille du grand M et du grand C */
+  position: fixed; z-index: 70;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--object); font-weight: 400; text-transform: uppercase;
+  font-size: var(--f);
+  letter-spacing: .01em; line-height: 1.1; white-space: nowrap;
+  color: var(--blanc);
+  /* un contour de 2 px à l'arrivée, de 0,5 px une fois le logo en haut ; angles vifs, jamais arrondis. Le logo rapetisse par
+     transformation : le script règle --trait à chaque image pour que le trait vu à l'écran soit exactement 2 px, puis 1 px. */
+  -webkit-text-stroke: var(--trait, 2px) currentColor;
+  stroke-linejoin: miter; stroke-miterlimit: 4;
+}
+.marque a{ display: block; }
+/* la signature sous le nom, à l'arrivée seulement : en petit, centrée, elle s'efface avec le nom */
+.signature{
+  position: fixed; z-index: 70; left: 50%; top: calc(50% + var(--f-intro) * .62 + clamp(10px, 1.4vw, 22px));
+  transform: translateX(-50%); margin: 0;
+  font-family: var(--object); font-weight: 400; text-transform: uppercase; white-space: nowrap;
+  font-size: clamp(10px, .85vw, 13px); letter-spacing: .22em; line-height: 1; color: var(--blanc);
+  opacity: 0; pointer-events: none;
+}
+.marque .gk, .marque .tiret{ display: none; }              /* index12 : ni grand M, ni grand C, ni trait */
+.logo-haut{ opacity: 0; }                                  /* le M — C du haut : il apparaît en fondu à la fin de l'arrivée (script) */
+html:not(.js) .logo-haut{ display: none; }
+.marque .lock{ position: relative; display: inline-block; }
+.marque .mid{ display: inline-block; transform-origin: 50% 50%; }
+.marque .m{
+  position: relative;
+  display: inline-block; vertical-align: bottom; overflow: hidden;
+  padding: .02em .04em; margin: -.02em -.04em;          /* le masque ne rogne pas les bords des lettres */
+}
+.marque .l, .marque .gl{ display: inline-block; }
+.marque .esp{ display: inline-block; vertical-align: bottom; width: .3em; height: 1.1em; }
+.js .marque:not(.fin) .l{ transform: translateY(112%); }   /* avant le départ, les lettres du nom sont sous le masque */
+/* le grand M et le grand C ne sont pas encore dessinés (le M se révèle de gauche à droite, le C en tournant) */
+.js .marque:not(.fin) .gm .gl{ clip-path: inset(0 100% 0 0); }
+.js .marque:not(.fin) .gc .gl{ clip-path: polygon(50% 50%, 50% 50%, 50% 50%); }
+
+/* le grand M (à gauche) et le grand C (à droite), centrés sur le milieu des capitales du nom */
+.marque .gk{
+  position: absolute; top: 50%;
+  font-size: var(--F); line-height: 1.1;
+  margin-top: calc(-.57em + var(--corr, 0px));
+  overflow: hidden; padding: .02em .04em;
+}
+.marque .gm{ right: calc(100% + .05em); }
+.marque .gc{ left: calc(100% + .05em); }
+/* le trait qui prend la place du nom */
+.marque .tiret{
+  position: absolute; left: 50%; top: calc(50% + var(--cap, 0px));
+  /* le trait prend le même contour que les lettres (--trait : 2 px à l'arrivée, 1 px en haut) : il s'épaissit d'autant, centré */
+  width: calc(.5 * var(--F) + var(--trait, 2px)); height: calc(.08 * var(--F) + var(--trait, 2px));
+  margin: calc(-.04 * var(--F) - .5 * var(--trait, 2px)) 0 0 calc(-.25 * var(--F) - .5 * var(--trait, 2px));
+  background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; pointer-events: none;
+}
+
+/* l'état final : « M — C » à la place du logo (le nom, caché, ne sert plus qu'à garder la place du trait) */
+.marque.fin{ --f: calc(26px / 3.4); --trait: .5px; top: var(--haut-logo, 56px); }
+.marque.fin .mid{ display: inline-block; width: calc(.5 * var(--F)); height: 1px; overflow: hidden; visibility: hidden; transform: none; }
+.marque.fin .gl{ transform: none; clip-path: none; }
+.marque.fin .gk{ transform: none; }
+.marque.fin .tiret{ transform: none; }
+/* les copies colorées du trait (les cinq couleurs du ruban), posées derrière lui : voir « le tiret se multiplie » dans le script */
+.marque .tiret-x{ background: var(--c); }
+
+
+
+/* ------------------------------------------------------------
+   2. LA PAGE : un décor fixe, qui défile par le script
+   ------------------------------------------------------------ */
+html.js:not(.pret){ overflow: hidden; }                       /* pas de défilement pendant l'arrivée */
+.entete{ position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: clamp(44px, 3.4vw, 54px); pointer-events: none; }   /* le logo, et le fil, se tiennent tout en haut */
+.js #sc{ position: fixed; top: 0; left: 0; width: 100%; will-change: transform; }
+.scene{ position: relative; }
+.scene--intro{ height: calc(var(--vh, 100vh) * 2.2); }
+.scene--man{ margin-top: 0 !important; }                   /* index12 : pas de scène d'arrivée, le manifeste est en haut de page */
+.scene--man{ height: auto; margin-top: calc(var(--vh, 100vh) * -.55); padding-bottom: var(--tenue, 0px); }   /* --tenue : la longueur de défilement pendant laquelle le paragraphe reste posé au centre */   /* pas épinglé ; il remonte sous la fin de l'arrivée : ses premiers mots paraissent dès que le logo est en haut */
+.scene--sav{ height: calc(var(--vh, 100vh) * 4.4); }
+.mots-pile .scene--sav{ height: var(--vh, 100vh); }   /* index12 : les mots arrivent seuls après le ruban ; un geste de plus mène au contact */
+.scene--ctn{ height: calc(var(--vh, 100vh) * 1); }
+/* après le manifeste : la dernière bande du ruban (rouge orangé) devient la page, avec une seule phrase au centre */
+.scene--tdm{ height: var(--vh, 100vh); }
+.scene--tdm .epingle{ color: var(--blanc); display: grid; place-items: center; }   /* fond noir, typo blanche */
+.tdm{
+  margin: 0; padding: 0 var(--marge); max-width: 100%; text-align: center;
+  font-family: var(--object); font-weight: 400; -webkit-text-stroke: .02em currentColor; text-transform: none;   /* même graisse que identité / design */
+  font-size: clamp(34px, 5.6vw, 112px); line-height: 1; letter-spacing: -.025em; max-width: 13em; margin: 0 auto;
+}
+.tdm-bloc{ text-align: center; }
+/* « toudoum » : souligné, il ouvre la page du cœur */
+.tdm-lien{ text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .1em; transition: opacity .35s var(--ease); }
+.tdm-lien:hover{ opacity: .6; }
+/* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Toudoum » écrit dessus ;
+   au défilement, le texte qui explique le toudoum, mis en page comme le manifeste (en bas à gauche) */
+.coeur-ecran{ position: sticky; top: 0; height: var(--vh, 100vh); display: grid; place-items: center; }
+/* au défilement, le cœur ne glisse plus sous l'en-tête : il reste au centre, rapetisse et s'efface pendant que le texte monte */
+.coeur-fuite{ will-change: transform, opacity; }
+html.page-coeur .voile{ display: none; }
+.coeur{
+  --c: min(64vw, 70vh); position: relative; width: var(--c); aspect-ratio: 100 / 90;
+  display: grid; place-items: center; transform-origin: 50% 55%;
+  animation: battement .75s cubic-bezier(.3, 0, .3, 1) .55s 1 both;   /* une seule fois, une fois le ruban passé */
+}
+.coeur svg{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.coeur-mot{
+  position: relative; margin-top: -8%; color: var(--fond); font-family: var(--object); font-weight: 700;
+  font-size: calc(var(--c) * .118); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap;
+}
+@keyframes battement{                                 /* deux battements rapprochés (« pa-poum »), puis le cœur s'arrête */
+  0%{ transform: scale(1); }
+  18%{ transform: scale(1.09); }
+  36%{ transform: scale(.99); }
+  56%{ transform: scale(1.13); }
+  100%{ transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce){ .coeur{ animation: none; } }
+@media (max-width: 700px){ .coeur{ --c: min(84vw, 70vh); } }   /* sur téléphone : le cœur presque de bord à bord */
+.tdm-sur{
+  margin: 0 0 1.6em; font-family: var(--object); font-weight: 400; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  opacity: 0; transition: opacity 1s var(--ease);
+}
+.scene--tdm.vu .tdm-sur{ opacity: 1; }
+html:not(.js) .tdm-sur{ opacity: 1; }
+.tdm .tm{ display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .02em .14em; margin: -.06em -.02em -.14em; }
+.tdm .tl{ display: inline-block; transform: translateY(110%); transition: transform 1.1s var(--sortie); }
+.tdm .tm:nth-child(2) .tl{ transition-delay: .06s; }
+.tdm .tm:nth-child(3) .tl{ transition-delay: .12s; }
+.tdm .tm:nth-child(4) .tl{ transition-delay: .18s; }
+.tdm .tm:nth-child(5) .tl{ transition-delay: .24s; }
+.tdm .tm:nth-child(n+6) .tl{ transition-delay: .3s; }
+.scene--tdm.vu .tdm .tl{ transform: none; }
+html:not(.js) .tdm .tl{ transform: none; }
+.epingle{ position: absolute; top: 0; left: 0; width: 100%; height: var(--vh, 100vh); overflow: hidden; }
+.cadre{ position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--marge); }
+
+/* 1. le manifeste : trois paragraphes, qui défilent normalement ; chaque mot apparaît (de 0 à 1) l'un après l'autre
+   quand son paragraphe passe un peu au-dessus du milieu de l'écran */
+.scene--man .epingle{ position: relative; height: auto; overflow: visible; }
+.scene--man .cadre{ position: relative; inset: auto; justify-content: flex-start; padding: calc(var(--vh, 100vh) * .23) var(--marge) 32vh; }
+.man{
+  max-width: calc(8 * var(--col) + 7 * var(--gout));        /* le manifeste occupe les colonnes 1 à 8 */
+  font-size: clamp(22px, min(2.8vw, 4.5vh), 54px);
+  line-height: 1.32; letter-spacing: -.012em; text-transform: uppercase;     /* l'interlignage : plus ouvert qu'avant (1,1) */
+}
+.man p{ margin: 0; }
+.man p + p{ margin-top: 1.1em; }                                      /* l’air entre les paragraphes du manifeste */
+.man .w{ display: inline-block; vertical-align: bottom; opacity: 0; white-space: nowrap; }
+/* chaque lettre a son masque : elle sort par le haut sans fondu, en vague le long de la ligne */
+.man .lm{
+  display: inline-block; vertical-align: bottom;                       /* le masque est un clip-path posé en JS (masquesLettres) */
+  padding: .16em .01em .04em; margin: -.16em -.01em -.04em;           /* les accents ne sont pas rognés */
+}
+.man .lt{ display: inline-block; }                                    /* surtout pas de will-change ni de translate3d : une couche graphique par lettre ferait ramer */
+.man .espace{ display: inline-block; vertical-align: bottom; width: .26em; }
+
+/* 2. les savoir-faire : trois grands mots reliés par le tiret du logo */
+.piste{
+  display: flex; align-items: center; gap: .28em; white-space: nowrap;
+  font-size: clamp(66px, 19.5vw, 330px); line-height: 1; letter-spacing: -.03em; text-transform: lowercase;
+  padding-left: var(--marge); padding-right: var(--marge); will-change: transform;
+}
+.piste .mt{ position: relative; display: inline-block; }
+.piste .tir{ flex: none; display: inline-block; width: .5em; height: .07em; background: currentColor; }
+.piste{ display: none; }
+.mots-defile .piste{ display: flex; }
+.mots-defile .roule{ display: none; }
+
+/* la version « les lettres roulent » : un seul grand mot à la fois, au centre ; ses lettres montent
+   de derrière un masque, restent, puis repartent par le haut pendant que celles du mot suivant arrivent */
+.roule{ display: grid; justify-items: center; align-items: center; width: 100%; }
+.roule .rw{
+  grid-area: 1 / 1; display: block; white-space: nowrap; text-align: center;
+  font-size: clamp(54px, 14.2vw, 250px); line-height: 1.1; letter-spacing: -.03em; text-transform: lowercase;
+}
+.roule .rm{ display: inline-block; vertical-align: bottom; overflow: hidden; padding: .16em .04em .3em; margin: -.16em -.04em -.3em; }   /* en bas de casse : le g descend sous la ligne */
+.roule .rl{ display: inline-block; will-change: transform; transform: translateY(125%); }
+
+/* la version « pile » (par défaut) : les trois mots, en bas de casse, les uns au-dessus des autres, à gauche ;
+   ils arrivent un à un (lettre après lettre, derrière leur masque) et restent ensemble à l'écran */
+.mots-pile .roule{ display: block; justify-items: start; }
+.mots-pile .roule .rw{
+  grid-area: auto; display: block; justify-self: start; text-align: left;
+  font-size: clamp(48px, min(11vw, 17.5vh), 190px); line-height: .98;
+}
+/* index12 : la page des mots est rose, typo noire ; les mots sont calés en bas à gauche, comme le manifeste et le contact */
+.scene--sav .epingle{ color: var(--blanc); }                     /* fond noir, typo blanche */
+.mots-pile .scene--sav .cadre{ justify-content: flex-end; padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 7vh); }
+/* index12 : chaque mot ouvre sa page ; au survol, l'autre s'efface */
+/* identité / design : un peu plus gras que le texte, sur l'accueil comme en bas des pages */
+.mots-pile .roule .rw, .vpage .suite a{ font-weight: 400; -webkit-text-stroke: .02em currentColor; letter-spacing: -.025em; }   /* entre le Regular et le Bold (pas de Medium) : le Regular, épaissi d'un léger contour */
+.mots-pile .roule a.rw{ width: fit-content; cursor: pointer; transition: opacity .45s var(--ease); }
+.mots-pile .roule:hover a.rw:not(:hover){ opacity: .28; }
+.mots-pile .roule a.rw:focus-visible{ outline: 1px solid currentColor; outline-offset: .08em; }
+
+/* 3. le contact */
+/* index12 : tout en bas à gauche, comme le manifeste : l'adresse soulignée, puis un paragraphe */
+.scene--ctn .cadre{
+  justify-content: flex-end; align-items: flex-start;
+  padding: 0 var(--marge) calc(clamp(20px, 3.2vh, 34px) + 12px + 7vh);
+}
+.gros{
+  display: inline-block;
+  font-size: clamp(22px, 2.7vw, 52px); line-height: 1.15; letter-spacing: -.015em; white-space: nowrap;
+  background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)) 0 100% / 100% 1px no-repeat; padding-bottom: .08em;
+  transition: background-size .6s var(--sortie);
+}
+.gros:hover{ background-size: 100% .07em; background-image: linear-gradient(currentColor, currentColor); }
+.ctn-texte{
+  margin-top: 1.6em; max-width: calc(6 * var(--col) + 5 * var(--gout));
+  font-size: clamp(16px, 1.95vw, 38px); line-height: 1.32; letter-spacing: -.005em; text-transform: uppercase;
+}
+.ctn-texte p{ margin: 0; }
+.ville{ margin: 1.2rem 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .5; }
+.pied{ position: absolute; left: var(--marge); right: var(--marge); bottom: clamp(70px, 9vh, 96px); display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .06em; }
+.pied p, .pied a{ margin: 0; opacity: .45; transition: opacity .3s var(--ease); }
+.pied a:hover{ opacity: 1; }
+
+/* ce qui reste en place pendant qu'on descend */
+.etat, .ecrire, .indice{ position: fixed; z-index: 55; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; margin: 0; }
+.etat{ left: var(--marge); bottom: clamp(20px, 3.2vh, 34px); display: flex; gap: 14px; align-items: baseline; }
+.etat .lib{ display: inline-block; transition: opacity .5s var(--ease), transform .8s var(--sortie); }
+.etat .lib.sort{ opacity: 0; transform: translateY(40%); }
+.ecrire{ right: var(--marge); bottom: clamp(20px, 3.2vh, 34px); display: inline-flex; gap: .55em; align-items: center; }
+.ecrire span{ display: inline-block; transition: transform .45s var(--sortie); }
+.ecrire:hover span{ transform: translate(.22em, -.22em); }
+.indice{ left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); opacity: .5; transition: opacity .8s var(--ease); }
+.indice.cache{ opacity: 0; }
+.js .etat, .js .ecrire, .js .indice{ opacity: 0; }
+.js.ui .etat, .js.ui .ecrire{ opacity: 1; transition: opacity 1s var(--ease) .3s; }
+.js.ui .etat.cache{ opacity: 0; transition: opacity .5s var(--ease); }
+.js.pret .indice{ opacity: .5; transition: opacity 1s var(--ease) .4s; }
+.js.pret .indice.cache{ opacity: 0; transition: opacity .8s var(--ease); }
+
+/* ------------------------------------------------------------
+   LE MENU : un seul trait en haut à droite ; il se couche à la verticale quand on l'ouvre.
+   Dessous, la page s'efface devant trois grands mots, en bas à gauche.
+   ------------------------------------------------------------ */
+.burger{
+  position: fixed; z-index: 80; top: var(--logo-bas); right: calc(var(--marge) - 12px);
+  width: 48px; height: clamp(44px, 3.4vw, 54px);
+  display: flex; align-items: center; justify-content: center; color: var(--blanc);
+}
+.burger .b3{ position: relative; display: block; width: 24px; height: 16px; }
+/* sur ordinateur, le mot MENU à la place des trois traits ; ouvert, il laisse monter FERMER */
+.burger .mot{ display: none; }
+@media (min-width: 1024px){
+  .burger{ right: var(--marge); width: auto; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; }
+  .burger .b3{ display: none; }
+  .burger .mot{ display: grid; overflow: hidden; line-height: 1.3; }
+  .burger .mot > span{ grid-area: 1 / 1; justify-self: end; transition: transform .55s var(--sortie); }
+  .burger .m-f{ transform: translateY(105%); }
+  .burger.croix .m-o{ transform: translateY(-105%); }
+  .burger.croix .m-f{ transform: none; }
+  .burger:hover .m-o{ opacity: .6; }
+}
+/* trois lignes de 2 px. Au clic, elles se rejoignent au milieu, puis les deux du bord se croisent (la ligne du milieu
+   s'efface) ; à la fermeture, elles se décroisent d'abord, puis s'écartent. Au survol, elles s'écartent un peu. */
+.burger .b3 i{
+  position: absolute; left: 0; width: 100%; height: 2px; background: currentColor;
+  translate: 0 0; rotate: 0deg;                       /* déplacement et rotation séparés : chacun a son propre temps */
+  transition: top .28s var(--ease) .26s, rotate .3s var(--ease) 0s, translate .3s var(--ease) 0s, opacity .2s linear .26s;   /* fermeture : décroiser, puis écarter */
+}
+.burger .b3 i:nth-child(1){ top: 0; }
+.burger .b3 i:nth-child(2){ top: 7px; }
+.burger .b3 i:nth-child(3){ top: 14px; }
+.burger.croix .b3 i{ transition: top .26s var(--ease) 0s, translate .22s var(--ease) 0s, rotate .42s var(--sortie) .24s, opacity .15s linear .1s; }   /* ouverture : rapprocher, puis croiser */
+.burger.croix .b3 i:nth-child(1){ top: 7px; translate: 0 0; rotate: 45deg; }
+.burger.croix .b3 i:nth-child(2){ opacity: 0; }
+.burger.croix .b3 i:nth-child(3){ top: 7px; translate: 0 0; rotate: -45deg; }
+@media (hover: hover){
+  .burger:not(.croix):not(.decroise):hover .b3 i:nth-child(1){ translate: 0 -2px; }   /* .decroise : juste après la fermeture, le temps de décroiser */
+  .burger:not(.croix):not(.decroise):hover .b3 i:nth-child(3){ translate: 0 2px; }
+}
+.js .burger{ opacity: 0; pointer-events: none; }
+.js.pret .burger{ opacity: 1; pointer-events: auto; transition: opacity 1s var(--ease) .4s; }
+.menu{
+  position: fixed; inset: 0; z-index: 65;
+  background: linear-gradient(var(--fond), var(--fond));            /* un fond en image : Safari ne le prend pas pour la couleur de sa barre */
+  display: flex; align-items: flex-end;
+  padding: 0 var(--marge) calc(clamp(20px, 3.2vh, 34px) + env(safe-area-inset-bottom, 0px));
+  visibility: hidden; opacity: 0;                                     /* il s'ouvre et se ferme en fondu, sans le ruban */
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+.menu-ouvert .menu{ visibility: visible; opacity: 1; transition: opacity .45s var(--ease), visibility 0s; }
+.menu-ouvert .marque.encre-noire, .menu-ouvert .burger.encre-noire{ color: var(--blanc); }   /* sur le menu noir, le logo et la croix restent blancs */
+html.menu-ouvert .rive{ background-image: none !important; }
+html.page-couleur.menu-ouvert{ background-color: var(--fond); }   /* la marge de la barre de défilement reste noire sous le menu */
+html.menu-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* la page dessous ne bouge plus */
+.menu ul{ margin: 0; padding: 0; list-style: none; }
+.menu a{ display: block; font-size: clamp(44px, 5.6vw, 104px); line-height: .98; letter-spacing: -.02em; transition: opacity .4s var(--ease); }
+.menu ul:hover a:not(:hover){ opacity: .35; }
+.menu .mm{ display: block; overflow: hidden; padding: .04em 0 .12em; margin: -.04em 0 -.12em; }     /* chaque mot monte derrière son masque */
+.menu .mt{ display: block; white-space: nowrap; transform: translateY(112%); transition: transform .5s var(--ease); }
+.menu-ouvert .menu .mt{ transform: none; transition: transform .9s var(--sortie) calc(.12s + var(--i) * .08s); }
+@media (max-width: 700px){ .menu a{ font-size: min(80px, calc((100vw - 2 * var(--marge)) / 7.5)); } }   /* « Quelques mots » tient sur une ligne */
+@media (prefers-reduced-motion: reduce){ .burger .b3 i, .menu, .menu .mt{ transition: none !important; } }
+
+/* ------------------------------------------------------------
+   LE RUBAN : le changement de section (reprend le ruban d'index6).
+   Cinq bandes se touchent et forment un seul ruban qui monte du bas de l'écran ; leur épaisseur dépend de l'endroit où elles
+   sont : fines en bas, épaisses au milieu, fines en haut. Leur place est écrite par le script (--y, --e). Il n'existe que
+   pendant un changement de section : le reste du temps il est retiré (display: none).
+   ------------------------------------------------------------ */
+.ruban{ position: fixed; inset: 0; z-index: 66; overflow: hidden; pointer-events: none; display: none; }
+.bande{
+  position: absolute; left: -2vw; width: 104vw; top: 0; height: var(--vh, 100vh);
+  transform-origin: 0 0; transform: translateY(var(--y, 120vh)) scaleY(var(--e, .1));
+  will-change: transform;
+}
+.bande--bleu { background: #1969C2; }
+.bande--cyan { background: #81DDFF; }
+.bande--jaune{ background: #EDFF9B; }
+.bande--rose { background: #F4BDD2; }
+.bande--corail{ background: #F94144; }
+/* le logo et le trait du menu passent devant : noirs sur les bandes claires, blancs ailleurs */
+.marque, .burger{ transition: color .15s linear; }
+.marque.encre-noire, .burger.encre-noire{ color: var(--fond); }
+/* ------------------------------------------------------------
+   LES VOLETS identité / design : ils s'ouvrent dans la page, sous le ruban (rien ne se recharge, rien ne s'arrête).
+   Le texte est posé en bas du premier écran ; en défilant il remonte sous l'en-tête et le lien vers l'autre volet arrive.
+   ------------------------------------------------------------ */
+.volet{
+  position: fixed; inset: 0; z-index: 50;
+  background: linear-gradient(var(--fond), var(--fond));            /* un fond en image : Safari ne le prend pas pour la couleur de sa barre */
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  visibility: hidden; outline: none;
+}
+.volet-ouvert .volet{ visibility: visible; }
+html.volet-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* l'accueil, dessous, ne bouge plus */
+.vpage{ display: none; padding: 0 var(--marge); }
+.vpage.active{ display: block; }
+.vpage .ecran{
+  min-height: var(--vh, 100vh); display: flex; flex-direction: column; justify-content: flex-end;
+  padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 7vh);
+}
+.vpage .bloc{
+  max-width: calc(8 * var(--col) + 7 * var(--gout));
+  font-size: clamp(22px, min(2.8vw, 4.5vh), 54px); line-height: 1.32; letter-spacing: -.012em; text-transform: uppercase;
+}
+.vpage p{ margin: 0; opacity: 0; transform: translateY(1.2em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie); }
+.vpage p + p{ margin-top: 1.32em; }                                   /* une ligne sautée entre deux paragraphes, pas plus */
+.vpage .suite{ display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(20px, 3.2vh, 34px); }
+/* le lien, tant qu'il n'est pas apparu, est décalé vers le bas : sans ce masque, ce décalage allongeait la page, et quand il
+   remontait, la page raccourcissait d'un coup (le petit saut vers le bas en arrivant tout en bas) */
+.vpage .suite{ overflow: hidden; overflow: clip; }
+/* le lien arrive en bas, le bas du g à la hauteur de la marge ; en montant, il pousse le nom de la page devant lui */
+.vpage .suite a{ margin-bottom: 0; }                                  /* le jambage du g garde de l'air sous lui */
+.vpage .suite a{
+  display: inline-flex; align-self: flex-start; align-items: baseline; gap: .25em; text-transform: lowercase;
+  font-size: clamp(40px, min(7vw, 12vh), 130px); line-height: 1; letter-spacing: -.03em;
+  opacity: 0; transform: translateY(.4em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie);
+}
+.vpage p.vu, .vpage .suite a.vu{ opacity: 1; transform: none; }
+.vpage .suite .fl{ display: inline-block; font-size: .5em; transition: transform .5s var(--sortie); }
+/* les flèches sont dessinées : le caractère ↗ s'affichait en émoji sur iPhone */
+.fleche{ display: block; width: .8em; height: .8em; overflow: visible; }
+.vpage .suite .fl .fleche{ width: .62em; height: .62em; }
+.vpage .suite .fl .fleche path{ stroke-width: 1.45; }                 /* la flèche suit la graisse du mot */
+.ecrire .fleche{ width: .78em; height: .78em; }
+.vpage .suite a:hover .fl{ transform: translate(.2em, -.2em); }
+.voile{                                                     /* sous l'en-tête : le texte qui remonte passe dessous sans gêner le logo */
+  position: fixed; z-index: 52; top: 0; left: 0; right: 0; pointer-events: none; visibility: hidden;
+  height: calc(clamp(44px, 3.4vw, 54px) + var(--logo-bas) + 22px);
+  background: linear-gradient(var(--fond) 72%, rgba(17, 17, 17, 0));
+}
+.volet-ouvert .voile{ visibility: visible; }
+.fermer{
+  position: fixed; z-index: 80; top: var(--logo-bas); right: var(--marge); height: clamp(44px, 3.4vw, 54px);
+  display: flex; align-items: center; gap: .6em; font-size: 12px; letter-spacing: .09em; text-transform: uppercase;
+  visibility: hidden; color: var(--blanc); transition: color .15s linear;
+}
+.fermer.encre-noire{ color: var(--fond); }
+.fermer i{ position: relative; width: 14px; height: 14px; display: inline-block; transition: transform .6s var(--sortie); }
+.fermer i::before, .fermer i::after{ content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: currentColor; transform: rotate(45deg); }
+.fermer i::after{ transform: rotate(-45deg); }
+.fermer:hover i{ transform: rotate(90deg); }
+.volet-ouvert .fermer{ visibility: visible; }
+.volet-ouvert .burger{ visibility: hidden; }                 /* le trait du menu cède la place à « Fermer » */
+@media (max-width: 1023px){
+  .vpage .bloc{ font-size: clamp(19px, 5.2vw, 36px); line-height: 1.34; }
+  .vpage .suite a{ font-size: clamp(48px, min(20vw, 23vh), 150px); }      /* sur téléphone : le lien vers l'autre page en grand */
+  .vpage .suite{ padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 2vh); }   /* sur téléphone, il reste au-dessus d'« Écrire » */
+}
+@media (prefers-reduced-motion: reduce){
+  .vpage p, .vpage .suite a{ opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+/* ---------- les volets en couleur, typo noire : identité en bleu, design en jaune ----------
+   Le ruban qui y mène finit par la bande de cette couleur, qui devient la page ; celui qui en part commence par elle.
+   Le logo, « Fermer », la rubrique et « Écrire » passent en noir. */
+.page-couleur .volet{ background: linear-gradient(var(--page), var(--page)); color: var(--fond); }
+.page-couleur .voile{ background: linear-gradient(var(--page) 72%, transparent); }
+.page-couleur .etat, .page-couleur .ecrire, .page-couleur .indice{ color: var(--fond); }
+/* les lisières (smartphone) : Safari iOS teinte ses barres d'après ce qui touche les bords de l'écran ; deux filets noirs, fixes
+   et jamais modifiés, sont la seule chose qu'il trouve : ses barres restent noires quoi que fasse le ruban */
+.rive{ display: none; }
+html.direct .rive{ display: block; position: fixed; left: 0; right: 0; height: 12px; background: var(--fond); z-index: 2147483000; pointer-events: none; }
+/* sur ordinateur aussi, Safari colore sa barre d'onglets d'après le haut de la page : un filet noir fixe en haut la garde noire quand le ruban passe */
+html:not(.direct) .rive--haut{ display: block; position: fixed; left: 0; right: 0; top: 0; height: 12px; background: var(--fond); z-index: 2147483000; pointer-events: none; }
+html.direct .rive--haut{ top: 0; }
+html.direct .rive--bas{ bottom: 0; }
+/* sur un volet en couleur, les filets se peignent de sa couleur (en image) mais leur couleur de fond reste noire : la barre de Safari reste noire */
+html.page-couleur .rive, html.page-couleur:not(.direct) .rive--haut{ background-image: linear-gradient(var(--page), var(--page)); }
+html.page-couleur{ background-color: var(--page); }   /* la marge de la barre de défilement aussi (Safari lit d'abord le filet et le body, noirs : sa barre reste noire) */
+
+/* sans script : tout se lit, à la suite */
+html:not(.js) .scene{ height: auto; padding: 14vh 0; }
+html:not(.js) .epingle{ position: static; height: auto; }
+html:not(.js) .cadre{ position: static; }
+html:not(.js) .man .w{ opacity: 1; }
+html:not(.js) .piste{ display: none; }
+html:not(.js) .roule{ display: block; }
+html:not(.js) .roule .rw{ display: block; margin: .1em 0; }
+html:not(.js) .roule .rl{ transform: none; }
+
+@media (max-width: 1023px){
+  :root{ --cols: 4; --marge: 20px; --gout: 12px; }
+  .cadre{ padding: 0 var(--marge); }
+  .man{ font-size: clamp(19px, 5.2vw, 36px); line-height: 1.34; }
+  .scene--man .cadre{ padding: calc(var(--vh, 100vh) * .23) var(--marge) 28vh; }
+  .piste{ font-size: clamp(60px, 21vw, 150px); padding-left: var(--marge); }
+  .roule .rw{ font-size: clamp(40px, 15.2vw, 120px); }
+  .mots-pile .roule .rw{ font-size: clamp(44px, min(17vw, 20vh), 130px); }
+  .gros{ font-size: min(40px, calc((100vw - 2 * var(--marge)) / 16.4)); }
+  .ctn-texte{ max-width: none; font-size: clamp(17px, 4.6vw, 30px); line-height: 1.34; }
+  .pied{ left: var(--marge); right: var(--marge); }
+  .indice{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .etat .lib, .gros{ transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- LE NOM : il arrive au centre, se réduit à « M — C » et monte dans l'en-tête -->
+<div class="marque" id="marque">
+  <a href="#" aria-label="Mermoz Californie, retour en haut"><span class="lock" aria-hidden="true"><span class="mid"></span><span class="gk gm"><span class="gl">M</span></span><span class="gk gc"><span class="gl">C</span></span><span class="tiret"></span></span></a>
+</div>
+<p class="signature" id="signature" aria-hidden="true">Global branding</p>
+
+
+
+<header class="entete" aria-hidden="true"></header>
+
+<div class="ruban" id="ruban" aria-hidden="true">
+  <i class="bande bande--bleu"></i>
+  <i class="bande bande--cyan" data-encre="noir"></i>
+  <i class="bande bande--jaune" data-encre="noir"></i>
+  <i class="bande bande--rose" data-encre="noir"></i>
+  <i class="bande bande--corail"></i>
+</div>
+<i class="rive rive--haut" aria-hidden="true"></i>
+<i class="rive rive--bas" aria-hidden="true"></i>
+
+<button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span class="b3" aria-hidden="true"><i></i><i></i><i></i></span><span class="mot" aria-hidden="true"><span class="m-o" data-en="Menu">Menu</span><span class="m-f" data-en="Close">Fermer</span></span></button>
+<nav class="menu" id="menu" aria-label="Menu">
+  <ul>
+    <li style="--i:0"><a href="#savoir-faire" data-vers="savoir-faire"><span class="mm"><span class="mt">Services</span></span></a></li>
+    <li style="--i:1"><a href="#manifeste" data-vers="manifeste"><span class="mm"><span class="mt" data-en="Words">Quelques mots</span></span></a></li>
+    <li style="--i:2"><a href="#contact" data-vers="contact"><span class="mm"><span class="mt">Contact</span></span></a></li>
+  </ul>
+</nav>
+
+<div id="sc">
+
+  <!-- la scène de l'arrivée : vide, c'est le nom (fixe, au premier plan) qui s'y transforme au rythme du défilement -->
+  <section class="scene scene--intro" id="arrivee" data-nom="" aria-hidden="true">
+    <div class="epingle"></div>
+  </section>
+
+  <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
+    <div class="epingle"><div class="cadre">
+      <div class="man" id="man">
+        <p>Mermoz Californie est un studio indépendant de création d’identité. Nous n’inventons rien. Chaque marque a déjà une histoire, des convictions, une singularité. Notre rôle est d’isoler ce qui la distingue vraiment, et de le mettre au premier plan.</p>
+      </div>
+      <template id="man-en">
+        <p>Mermoz Californie is an independent brand identity studio. We don’t make things up. Every brand already has its own story, its own beliefs and something no one else has. Our job is to find that something and make it impossible to miss.</p>
+      </template>
+    </div></div>
+  </section>
+
+  <section class="scene scene--tdm" id="toudoum" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Notre job">
+    <div class="epingle">
+      <div class="tdm-bloc">
+        <p class="tdm-sur" id="tdm-sur" data-en="Our job:">Notre job&nbsp;:</p>
+        <h2 class="tdm" id="tdm">trouver le <a class="tdm-lien" href="#coeur" data-page="coeur">toudoum</a> de&nbsp;votre&nbsp;marque.</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene scene--sav" id="savoir-faire" data-nom="Savoir-faire" data-nom-en="What we do" aria-label="Savoir-faire">
+    <div class="epingle"><div class="cadre">
+      <nav class="roule" id="roule" aria-label="Savoir-faire">
+        <a class="rw" href="#identite" data-page="identite" data-en="Identity">Identité</a>
+        <a class="rw" href="#design" data-page="design" data-en="Design">Design</a>
+      </nav>
+      <div class="piste" id="piste" aria-hidden="true">
+        <span class="mt">Identité</span><i class="tir"></i>
+        <span class="mt">Design</span>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene scene--ctn" id="contact" data-nom="Contact" data-nom-en="Contact" aria-label="Contact">
+    <div class="epingle"><div class="cadre">
+      <a class="gros" href="mailto:creation@mermoz-californie.com">creation@mermoz-californie.com</a>
+      <div class="ctn-texte" id="ctn-texte">
+        <p>Un studio resserré, où la réflexion et la création avancent d’un même pas.</p>
+      </div>
+      <template id="ctn-en">
+        <p>We’re small on purpose. Strategy and design go hand in hand.</p>
+      </template>
+    </div></div>
+  </section>
+
+</div>
+<div id="espace" aria-hidden="true"></div>
+
+<!-- identité, design : chaque mot ouvre son volet, sous le ruban, sans recharger la page -->
+<section class="volet" id="volet" aria-hidden="true" tabindex="-1">
+  <div class="vpage" data-page="identite" data-nom="Identité" data-nom-en="Identity" role="region" aria-label="Identité">
+    <div class="ecran"><div class="bloc">
+        <p data-en="A brand lives through its people. Our method works in two steps. Analysis, to know what to build on. A feel for the whole, to go beyond the obvious.">Une marque, ce sont aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. L’analyse, pour savoir sur quoi s’appuyer. Le ressenti global, pour aller au-delà de l’évidence.</p>
+    </div></div>
+    <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
+  </div>
+  <div class="vpage" data-page="design" data-nom="Design" data-nom-en="Design" role="region" aria-label="Design">
+    <div class="ecran"><div class="bloc">
+        <p data-en="Brand platforms that bring clarity. Visual identities that make their mark. Design systems made to last and work everywhere, from logo to campaign. Everything a brand needs to be recognised, and for the right reasons.">Des plateformes stratégiques qui clarifient, des identités visuelles qui s’imposent, des systèmes graphiques pensés pour durer et s’appliquer partout, du logo à la campagne. Tout ce qui permet à une marque d’être reconnue, et reconnue pour ce qu’elle est.</p>
+    </div></div>
+    <nav class="suite"><a href="#identite" data-page="identite"><span class="lib" data-en="identity">identité</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
+  </div>
+  <div class="vpage vpage--coeur" data-page="coeur" data-nom="Toudoum" data-nom-en="Ta-dum" role="region" aria-label="Toudoum">
+    <div class="coeur-ecran"><div class="coeur-fuite" id="coeur-fuite"><div class="coeur">
+      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z" fill="#E4002B"/></svg>
+      <span class="coeur-mot" data-en="Ta-dum">Toudoum</span>
+    </div></div></div>
+    <div class="ecran"><div class="bloc">
+        <p data-en="Beyond the nod to Netflix’s legendary intro sound design, for us it’s above all a brand’s pulse. What beats behind its name and makes it instantly recognisable. The ta-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Au-delà du clin d’œil au mythique sound design introductif de Netflix, pour nous, c’est surtout le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le toudoum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
+    </div></div>
+  </div>
+</section>
+<div class="voile" aria-hidden="true"></div>
+<button class="fermer" id="fermer" type="button"><span class="lib" data-en="Close">Fermer</span><i aria-hidden="true"></i></button>
+<p class="etat" aria-hidden="true"><span class="lib" id="etat-lib">Manifeste</span></p>
+<a class="ecrire" href="mailto:creation@mermoz-californie.com">Écrire <span aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></a>
+<p class="indice" id="indice" aria-hidden="true" data-en="Scroll">Défiler</p>
+
+<script>
+(function(){
+  var racine = document.documentElement;
+  /* ---------- la langue : le manifeste en anglais pour un navigateur réglé en anglais (ou ?lang=en / ?lang=fr pour forcer) ---------- */
+  /* ---------- les retours à la ligne ----------
+     une phrase qui commence après un point ne laisse jamais un ou deux mots seuls en bout de ligne : ses trois premiers mots
+     sont soudés (white-space: nowrap) et passent ensemble à la ligne suivante. liaisons(mots)[i] : l'espace après mots[i]
+     ne doit pas couper la ligne. */
+  function liaisons(mots){
+    var L = [], k = 0, fin = /[.!?…][»”’")\]]*$/, premiere = true;
+    for(var i = 0; i < mots.length; i++){
+      if(i > 0){ if(fin.test(mots[i - 1])){ k = 0; premiere = false; } else k++; }
+      L[i] = !premiere && k < 2 && i < mots.length - 1 && !fin.test(mots[i]);
+    }
+    return L;
+  }
+  function lierPhrases(el){                                   /* pour un paragraphe en texte simple */
+    var mots = el.textContent.replace(/\s+/g, ' ').trim().split(' '), L = liaisons(mots), h = '';
+    var esc = function(t){ return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    for(var i = 0; i < mots.length; i++){
+      if(L[i] && !(i > 0 && L[i - 1])) h += '<span class="lie">';
+      h += esc(mots[i]);
+      if(!L[i] && i > 0 && L[i - 1]) h += '</span>';
+      if(i < mots.length - 1) h += ' ';
+    }
+    el.innerHTML = h;
+  }
+  /* la langue : index12-FR.html et index12-UK.html sont des copies d'index12.html où elle est fixée (fabriquées à chaque
+     modification) ; index12.html, lui, suit ?lang=fr|en, sinon la langue du navigateur */
+  var LANGUE_FORCEE = null;
+  (function(){
+    var q = /[?&]lang=(fr|en)/.exec(location.search), langs = navigator.languages || [navigator.language || 'fr'];
+    var en = LANGUE_FORCEE ? LANGUE_FORCEE === 'en' : q ? q[1] === 'en' : /^en\b/i.test(langs[0] || '');
+    if(en) [].forEach.call(document.querySelectorAll('#volet [data-en], #fermer [data-en], #burger [data-en], .menu [data-en], #indice'), function(x){ x.textContent = x.getAttribute('data-en'); });
+    if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Write to us '; racine.lang = 'en'; }
+    /* la phrase de la page rouge orangé : chaque mot monte derrière son masque (les espaces insécables gardent les mots ensemble) */
+    var tdm = document.getElementById('tdm'), tdmSur = document.getElementById('tdm-sur');
+    var tdmLien = tdm.querySelector('a');
+    if(en){ tdmSur.textContent = tdmSur.getAttribute('data-en'); tdmLien.textContent = 'ta-dum';
+      tdm.innerHTML = 'finding your brand’s ' + tdmLien.outerHTML + '.'; }
+    /* chaque mot dans son masque ; le lien « toudoum » reste un lien, masqué comme un mot */
+    var mot = function(w){ return '<span class="tm"><span class="tl">' + w + '</span></span>'; };
+    tdm.innerHTML = [].map.call(tdm.childNodes, function(n){
+      return n.nodeType === 3 ? n.textContent.split(' ').map(function(w){ return w ? mot(w) : ''; }).join(' ') : mot(n.outerHTML);
+    }).join('');
+    tdm.addEventListener('click', function(e){
+      var a = e.target.closest ? e.target.closest('a[data-page]') : null;
+      if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); ouvrePage(a.getAttribute('data-page'));
+    });
+    var ctnEn = document.getElementById('ctn-en');
+    if(en && ctnEn) document.getElementById('ctn-texte').innerHTML = ctnEn.innerHTML;     /* la fin du manifeste, dans le contact */
+    var modele = document.getElementById('man-en');
+    if(en && modele){ document.getElementById('man').innerHTML = modele.innerHTML; racine.lang = 'en'; }
+    [].forEach.call(document.querySelectorAll('.vpage .bloc p, .ctn-texte p'), lierPhrases);   /* le manifeste : au découpage en mots */
+  })();
+  if('scrollRestoration' in history) history.scrollRestoration = 'manual';   /* l'arrivée se joue toujours en haut de page */
+  window.scrollTo(0, 0);
+  var marque = document.getElementById('marque');
+  /* le M — C du haut : une copie du logo, déjà dans son état final (classe « fin »), qui apparaît en fondu */
+  var haut = marque.cloneNode(true);
+  haut.removeAttribute('id'); haut.classList.add('fin', 'logo-haut');
+  marque.parentNode.insertBefore(haut, marque.nextSibling);
+  haut.style.display = 'none';                       /* index12 : pas de M — C en haut, c'est le nom lui-même qui y monte */
+  var calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- le nom : chaque lettre derrière son masque ---------- */
+  var NOM = 'MERMOZ CALIFORNIE';
+  var mid = marque.querySelector('.mid');
+  var glM = marque.querySelector('.gm'), glC = marque.querySelector('.gc'), tiret = marque.querySelector('.tiret');
+  var lettres = [];
+  NOM.split('').forEach(function(ch, i){
+    if(ch === ' '){
+      var e = document.createElement('span'); e.className = 'esp'; mid.appendChild(e); return;
+    }
+    var m = document.createElement('span'); m.className = 'm';
+    var l = document.createElement('span'); l.className = 'l'; l.textContent = ch;
+    m.appendChild(l); mid.appendChild(m);
+    lettres.push({ i: i, l: l });
+  });
+
+  /* ---------- la place du logo dans l'en-tête ---------- */
+  function centreEntete(){ return document.querySelector('.entete').getBoundingClientRect().height / 2; }
+  function placeLogo(){ var h = centreEntete() + 'px'; marque.style.setProperty('--haut-logo', h); haut.style.setProperty('--haut-logo', h); }
+  placeLogo();
+  window.addEventListener('resize', placeLogo);
+
+  /* Le contour du logo est proportionnel à sa taille : 2 px sur un écran d'ordinateur (grand M de 230 px), et moins quand
+     l'écran est plus petit (0,8 px sur un téléphone), sinon le nom devient trop gras. */
+  var traitDebut = 2;
+  function reglerTrait(){
+    var f = parseFloat(getComputedStyle(marque).fontSize);
+    traitDebut = Math.max(.8, 2 * Math.min(1, 3.4 * f / 230));      /* jamais moins de 0,8 px (téléphone) */
+    marque.style.setProperty('--trait', traitDebut.toFixed(3) + 'px');
+  }
+  reglerTrait();
+
+  /* ---------- l'arrivée : en deux temps ----------
+     1. toute seule : le nom s'écrit au centre ;
+     2. au défilement, dès les premiers pas : le grand M et le grand C montent de chaque côté, puis ils se
+        rapprochent en « mangeant » les lettres, un tiret apparaît, et « M — C » monte tout en haut.
+        On peut revenir en arrière : tout se rejoue à l'envers. */
+  var EXPO = 'cubic-bezier(.16, 1, .3, 1)';          /* arrive vite, se pose longuement */
+  var SOUPLE = 'cubic-bezier(.76, 0, .24, 1)';       /* part en douceur, arrive en douceur */
+  function attend(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* l'écart entre le milieu des capitales et le milieu de la ligne, en fraction de la taille du texte :
+     il sert à centrer le grand M, le grand C et le trait sur le milieu des capitales du nom */
+  function ecartCapitales(){
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = '400 100px Object, "Helvetica Neue", Arial, sans-serif';
+    var mm = c.measureText('M');
+    var fa = mm.fontBoundingBoxAscent, fd = mm.fontBoundingBoxDescent, cap = mm.actualBoundingBoxAscent;
+    if(!fa || !cap) return -.03;
+    var ligne = 110;                                  /* 1,1 de hauteur de ligne, sur une taille de 100 */
+    var base = (ligne - (fa + fd)) / 2 + fa;
+    return ((base - cap / 2) - ligne / 2) / 100;
+  }
+
+  /* à quelle fraction de la durée le mouvement a-t-il parcouru la fraction p du trajet ? (courbe de Bézier inversée) */
+  function tempsPourAvancement(p, x1, y1, x2, y2){
+    function bz(u, a, b){ return 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u; }
+    var lo = 0, hi = 1, u = .5;
+    for(var i = 0; i < 40; i++){ u = (lo + hi) / 2; if(bz(u, y1, y2) < p) lo = u; else hi = u; }
+    return bz(u, x1, x2);
+  }
+
+  /* la forme réelle d'une capitale dans la police (mesurée sur un dessin à grande taille) : son encombrement, et
+     les tranches d'encre à une hauteur donnée. Elle sert à faire suivre le tracé de la lettre par le masque. */
+  function geomGlyphe(lettre, demiTrait){
+    var S = 400, W = 720, H = 720, ox = 120, oy = 520;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d', { willReadFrequently: true });
+    c.font = '400 ' + S + 'px Object, "Helvetica Neue", Arial, sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff';
+    c.fillText(lettre, ox, oy);
+    /* le contour du logo (même couleur que la lettre) fait partie du dessin : le masque doit le contenir lui aussi.
+       demiTrait : la moitié de l'épaisseur du trait, en em, qui dépasse du dessin. Mêmes angles vifs que le trait à l'écran. */
+    if(demiTrait){
+      c.strokeStyle = '#fff'; c.lineWidth = 2 * demiTrait * S; c.lineJoin = 'miter'; c.miterLimit = 4;
+      c.strokeText(lettre, ox, oy);
+    }
+    var mm = c.measureText(lettre), d = c.getImageData(0, 0, W, H).data;
+    var ink = function(x, y){ return d[(y * W + x) * 4 + 3] > 110; };
+    var gauche = W, droite = -1, haut = H, bas = -1;
+    for(var y = 0; y < H; y++) for(var x = 0; x < W; x++) if(ink(x, y)){
+      if(x < gauche) gauche = x; if(x > droite) droite = x; if(y < haut) haut = y; if(y > bas) bas = y;
+    }
+    return {
+      S: S, fa: mm.fontBoundingBoxAscent || .9 * S, fd: mm.fontBoundingBoxDescent || .2 * S,
+      left: (gauche - ox) / S, right: (droite + 1 - ox) / S, top: (haut - oy) / S, bottom: (bas + 1 - oy) / S,
+      rowRuns: function(yEm){                              /* les tranches d'encre sur une ligne, en em */
+        var yy = Math.round(oy + yEm * S), r = [], x0 = -1;
+        for(var x = 0; x < W; x++){
+          if(ink(x, yy)){ if(x0 < 0) x0 = x; } else if(x0 >= 0){ r.push([(x0 - ox) / S, (x - ox) / S]); x0 = -1; }
+        }
+        if(x0 >= 0) r.push([(x0 - ox) / S, (W - ox) / S]);
+        return r;
+      }
+    };
+  }
+
+  /* une courbe de Bézier cubique, comme en CSS : renvoie la fonction temps -> avancement */
+  function bez(x1, y1, x2, y2){
+    var bx = function(u){ return 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u; };
+    var by = function(u){ return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u; };
+    return function(t){ if(t <= 0) return 0; if(t >= 1) return 1; var lo = 0, hi = 1, u = .5; for(var i = 0; i < 30; i++){ u = (lo + hi) / 2; if(bx(u) < t) lo = u; else hi = u; } return by(u); };
+  }
+  var courbeMain = bez(.4, 0, .25, 1);
+
+  /* Le tracé du M : la forme exacte de chacun de ses quatre traits (deux montants, deux obliques), relevée sur la lettre
+     elle-même. On révèle chaque trait dans l'ordre où on l'écrit, en ne découvrant que ce trait : le masque ne déborde jamais
+     sur le dessin de la lettre, ni sur les traits suivants. Renvoie L (la longueur totale) et poly(s), le masque à la longueur s. */
+  function construireTraceM(g, b, extPx){
+    var haut = g.top, bas = g.bottom, hh = bas - haut, ext = extPx || .003;      /* ext : une marge de lissage, seulement vers l'extérieur du dessin (mesuré avec son contour) */
+    var qq = function(r){ return Math.round(r * 1000) / 1000; };
+    /* les rangées du milieu de la lettre, où l'on voit quatre tranches : montant, oblique, oblique, montant */
+    var rangs = [];
+    for(var f = .30; f <= .72; f += .02){
+      var y = haut + hh * f, r = g.rowRuns(y);
+      if(r.length === 4) rangs.push({ y: y, r: r });
+    }
+    if(rangs.length < 4) return null;
+    var med = function(t){ t = t.slice().sort(function(a, c){ return a - c; }); return t[Math.floor(t.length / 2)]; };
+    var xl0 = med(rangs.map(function(o){ return o.r[0][0]; })), xl1 = med(rangs.map(function(o){ return o.r[0][1]; }));
+    var xr0 = med(rangs.map(function(o){ return o.r[3][0]; })), xr1 = med(rangs.map(function(o){ return o.r[3][1]; }));
+    /* une droite x = a + c*y ajustée sur les bords d'une oblique */
+    var ajuste = function(pts){
+      var n = pts.length, sy = 0, sx = 0, syy = 0, sxy = 0;
+      pts.forEach(function(p){ sy += p[0]; sx += p[1]; syy += p[0] * p[0]; sxy += p[0] * p[1]; });
+      var c = (n * sxy - sy * sx) / (n * syy - sy * sy), a0 = (sx - c * sy) / n; return { a: a0, c: c };
+    };
+    var bord = function(k, c){ return ajuste(rangs.map(function(o){ return [o.y, o.r[k][c]]; })); };
+    var dgG = bord(1, 0), dgD = bord(1, 1), ddG = bord(2, 0), ddD = bord(2, 1);   /* oblique gauche, oblique droite : bord gauche et bord droit */
+    var X = function(d, y){ return d.a + d.c * y; };
+    /* seul le bord extérieur de chaque oblique prend la marge de lissage (le bord côté intérieur reste exact) */
+    var gauche = [[X(dgG, haut) - ext, haut], [X(dgD, haut), haut], [X(dgD, bas), bas], [X(dgG, bas) - ext, bas]];
+    var droite = [[X(ddG, bas), bas], [X(ddD, bas) + ext, bas], [X(ddD, haut) + ext, haut], [X(ddG, haut), haut]];
+    var dir = function(A, B){ var dx = B[0] - A[0], dy = B[1] - A[1], l = Math.sqrt(dx * dx + dy * dy); return { ux: dx / l, uy: dy / l, l: l }; };
+    var Pa = [(gauche[0][0] + gauche[1][0]) / 2, haut], Pb = [(gauche[2][0] + gauche[3][0]) / 2, bas];
+    var Pc = [(droite[0][0] + droite[1][0]) / 2, bas], Pd = [(droite[2][0] + droite[3][0]) / 2, haut];
+    var d1 = dir(Pa, Pb), d2 = dir(Pc, Pd), L = hh + d1.l + d2.l + hh;
+    var coupe = function(poly, f){                    /* Sutherland-Hodgman : on garde les points où f(p) <= 0 */
+      var out = [];
+      for(var i = 0; i < poly.length; i++){
+        var A = poly[i], B = poly[(i + 1) % poly.length], fa = f(A), fb = f(B);
+        if(fa <= 0) out.push(A);
+        if((fa <= 0) !== (fb <= 0)){ var t = fa / (fa - fb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+      }
+      return out;
+    };
+    var chaine = function(pieces){                    /* plusieurs morceaux en un seul polygone : des ponts d'épaisseur nulle les relient */
+      /* tous les morceaux doivent tourner dans le même sens : sinon, là où deux morceaux se recouvrent, les sens s'annulent
+         et laissent un trou noir dans la lettre */
+      pieces = pieces.map(function(pc){
+        var aire = 0;
+        for(var i = 0; i < pc.length; i++){ var A = pc[i], B = pc[(i + 1) % pc.length]; aire += A[0] * B[1] - B[0] * A[1]; }
+        return aire < 0 ? pc.slice().reverse() : pc;
+      });
+      var pts = [], ancre = pieces[0][0];
+      pieces.forEach(function(pc, i){
+        if(i > 0) pts.push(ancre);
+        pc.forEach(function(p){ pts.push(p); }); pts.push(pc[0]);
+      });
+      return pts;
+    };
+    return {
+      L: L,
+      etapes: [hh, hh + d1.l, hh + d1.l + d2.l, L],         /* la fin de chacun des quatre traits */
+      poly: function(s){
+        if(s <= 0) return 'inset(0 100% 0 0)';
+        var pcs = [];
+        /* 1. le montant de gauche, du bas vers le haut : exactement sa largeur (rien sur l'oblique qui le touche) */
+        var a1 = Math.min(s, hh);
+        pcs.push([[xl0 - ext, bas - a1 - (a1 >= hh ? ext : 0)], [xl1, bas - a1 - (a1 >= hh ? ext : 0)], [xl1, bas + ext], [xl0 - ext, bas + ext]]);
+        /* 2. l'oblique de gauche, du haut vers le bas : exactement sa forme, jusqu'au bas du V */
+        var s2 = s - hh;
+        if(s2 > 0){
+          var q2 = Math.min(s2, d1.l);
+          var m2 = q2 >= d1.l ? gauche : coupe(gauche, function(p){ return (p[0] - Pa[0]) * d1.ux + (p[1] - Pa[1]) * d1.uy - q2; });
+          if(m2.length > 2) pcs.push(m2);
+        }
+        /* 3. l'oblique de droite, du bas vers le haut, jusqu'au haut du montant de droite */
+        var s3 = s2 - d1.l;
+        if(s3 > 0){
+          var q3 = Math.min(s3, d2.l);
+          var m3 = q3 >= d2.l ? droite : coupe(droite, function(p){ return (p[0] - Pc[0]) * d2.ux + (p[1] - Pc[1]) * d2.uy - q3; });
+          if(m3.length > 2) pcs.push(m3);
+        }
+        /* 4. le montant de droite, du haut vers le bas : exactement sa largeur */
+        var s4 = s3 - d2.l;
+        if(s4 > 0){
+          var a4 = Math.min(s4, hh), fin4 = a4 >= hh ? ext : 0;
+          pcs.push([[xr0, haut - ext], [xr1 + ext, haut - ext], [xr1 + ext, haut + a4 + fin4], [xr0, haut + a4 + fin4]]);
+        }
+        return 'polygon(' + chaine(pcs).map(function(p){ return enPctM(p[0], p[1]); }).join(', ') + ')';
+      }
+    };
+  }
+
+  /* --- le deuxième temps : des animations en pause, qu'on avance et qu'on recule avec le défilement --- */
+  var tl = [], ctPrec = -1, TOTAL = 1, deuxPrets = false, traceM = null, enPctM = null, M_DUREE = 850;
+  var courbeM = null;
+  function construisDeuxiemeTemps(){
+    tl.forEach(function(a){ a.cancel(); }); tl = [];
+    var f = parseFloat(getComputedStyle(marque).fontSize), F = 3.4 * f;
+    var wNom = mid.getBoundingClientRect().width, wTrait = .5 * F;
+    var gap = .05 * F, dxM = (wNom - wTrait) / 2, D = 1800, T0 = 1000;
+    function an(el, kf, opt){ opt.fill = 'both'; var a = el.animate(kf, opt); a.pause(); a.currentTime = 0; tl.push(a); return a; }
+
+    /* index12 : plus de M — C. Au défilement, le nom lui-même monte se poser tout en haut, en petit, et y reste :
+       il remonte du centre de l'écran jusqu'au milieu de l'en-tête en rapetissant (une seule transformation, réversible). */
+    traceM = null;
+    var fin = etatFinal(f);
+    an(marque, [
+      { transform: 'translate(-50%, -50%) translateY(0) scale(1)' },
+      { transform: fin }
+    ], { duration: 1500, delay: 60, easing: 'cubic-bezier(.55, 0, .2, 1)' });
+    TOTAL = 1650;
+    ctPrec = -1;
+    deuxPrets = true;
+  }
+  /* la place finale du nom : centré dans l'en-tête, à la taille d'un petit logo (13 à 16 px selon l'écran) */
+  /* la marge de la page et le décalage du logo, en pixels */
+  function margePx(){
+    var t = document.createElement('div');
+    t.style.cssText = 'position:absolute;visibility:hidden;height:0;width:var(--marge)';
+    document.body.appendChild(t); var m = t.offsetWidth; document.body.removeChild(t); return m;
+  }
+  function logoBas(){ return parseFloat(getComputedStyle(racine).getPropertyValue('--logo-bas')) || 14; }
+  /* en haut à gauche, calé sur la marge de la page, un peu sous le milieu de l'en-tête */
+  function etatFinal(f){
+    var marge = margePx();
+    var cible = centreEntete() + logoBas(), petit = Math.max(13, Math.min(16, window.innerWidth * .011)), k = petit / f;
+    var r = mid.getBoundingClientRect(), m = marque.getBoundingClientRect();
+    var w = marque.offsetWidth, enc = (r.left - m.left) / (m.width / w);       /* l'écart entre le bord de la boîte et le début du nom, sans échelle */
+    var dx = marge - enc * k + w * k / 2 - window.innerWidth / 2;
+    return 'translate(-50%, -50%) translate(' + dx.toFixed(2) + 'px, ' + (cible - window.innerHeight / 2).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+  }
+
+  /* ---------- l'arrivée (index12) : sans défilement ----------
+     1. le nom s'écrit au centre (les lettres montent, du centre vers les bords) ;
+     2. il reste quelques secondes, puis s'efface en fondu ;
+     3. il réapparaît en fondu, en petit, tout en haut, où il reste ;
+     4. le premier paragraphe du manifeste s'allume alors mot après mot, tout seul ; la suite vient au défilement. */
+  var introFinie = false, revelT0 = null, MOTS_PAR_S = 15;
+  /* le contour du nom une fois posé en haut à gauche : 0,75 px à l'écran (celui de l'arrivée, au centre, ne change pas) */
+  var TRAIT_HAUT = .75;
+  function placeFin(){
+    var f = parseFloat(getComputedStyle(marque).fontSize), petit = Math.max(13, Math.min(16, window.innerWidth * .011));
+    marque.style.transform = etatFinal(f);
+    marque.style.setProperty('--trait', (TRAIT_HAUT * f / petit).toFixed(3) + 'px');   /* le logo est réduit d'un facteur petit / f */
+  }
+  window.addEventListener('resize', function(){ if(introFinie) placeFin(); });
+  function arrivee(){
+    document.querySelector('.scene--intro').style.display = 'none';
+    var ancre = location.hash.slice(1);
+    if(ancre === 'savoir-faire' || vpages[ancre]){               /* une adresse avec #savoir-faire, #identite ou #design : on y va directement */
+      lettres.forEach(function(x){ x.l.style.transform = 'none'; });
+      mid.style.letterSpacing = '.01em';
+      placeFin(); introFinie = true; revelT0 = false; racine.classList.add('pret', 'ui'); mesure();
+      saute(ancre === 'coeur' ? sTdm._top : placeRubrique('savoir-faire'));
+      if(vpages[ancre]) montrePage(ancre);
+      return;
+    }
+    if(calme || !marque.animate){
+      lettres.forEach(function(x){ x.l.style.transform = 'none'; });
+      placeFin(); introFinie = true; revelT0 = false; racine.classList.add('pret', 'ui'); mesure(); return;
+    }
+    var f = parseFloat(getComputedStyle(marque).fontSize), dEm = ecartCapitales();
+    marque.style.setProperty('--cap', (dEm * f) + 'px');
+    marque.style.setProperty('--corr', (dEm * (f - 3.4 * f)) + 'px');
+
+    /* 1. le nom s'écrit */
+    var centre = (lettres.length) / 2;
+    lettres.forEach(function(x, k){
+      x.l.animate([{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
+        { duration: 1250, delay: 80 + Math.abs(k - centre) * 46, easing: EXPO, fill: 'forwards' });
+    });
+    mid.animate([{ letterSpacing: '.18em' }, { letterSpacing: '.01em' }],
+      { duration: 2100, easing: EXPO, fill: 'forwards' });
+
+    var signature = document.getElementById('signature');                      /* « Global branding » se pose sous le nom */
+    signature.animate([{ opacity: 0, transform: 'translateX(-50%) translateY(40%)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
+      { duration: 900, delay: 1300, easing: EXPO, fill: 'forwards' });
+    attend(2200).then(function(){ mesure(); return attend(1300); })            /* 2. il reste affiché… */
+    .then(function(){
+      signature.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
+      return marque.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;   /* …puis s'efface */
+    })
+    .then(function(){
+      placeFin();                                                               /* 3. en petit, tout en haut */
+      marque.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 200, easing: 'ease-in-out', fill: 'forwards' });
+      return attend(700);
+    })
+    .then(function(){
+      introFinie = true;                                                        /* 4. le manifeste s'allume */
+      revelT0 = performance.now();
+      racine.classList.add('pret', 'ui');
+    });
+  }
+
+  /* ---------- le manifeste : un mot après l'autre, comme sur la page d'accueil de la référence ----------
+     Chaque paragraphe a son propre déclenchement : quand son haut passe à 60 % de la hauteur de l'écran, ses mots
+     apparaissent de gauche à droite et de haut en bas, un mot tous les 6,5 px de défilement, chacun s'allumant
+     en fondu sur environ trois mots et demi. Avant, ils sont invisibles ; après, ils restent allumés. */
+  /* l'approche entre deux capitales (A et V, T et A…), mesurée une fois sur la police */
+  var cvK = document.createElement('canvas').getContext('2d'), cacheK = {};
+  cvK.font = '400 200px Object, "Helvetica Neue", Arial, sans-serif';
+  function approche(a, b){
+    var cle = a + b; if(cle in cacheK) return cacheK[cle];
+    var A = a.toUpperCase(), B = b.toUpperCase();
+    var k = (cvK.measureText(A + B).width - cvK.measureText(A).width - cvK.measureText(B).width) / 200;
+    return cacheK[cle] = Math.abs(k) < .002 ? 0 : k;
+  }
+  var paras = [];
+  [].forEach.call(document.querySelectorAll('#man p'), function(par){
+    var texte = par.textContent.replace(/\s+/g, ' ').trim();
+    par.textContent = '';
+    var lu = document.createElement('span'); lu.className = 'sr'; lu.textContent = texte; par.appendChild(lu);
+    var ws = [], Lm = liaisons(texte.split(' ')), grp = null;
+    texte.split(' ').forEach(function(mot, i, tous){
+      var w = document.createElement('span');
+      w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+      w._lt = [];
+      mot.split('').forEach(function(ch, q, lettresMot){
+        var lm = document.createElement('span'); lm.className = 'lm';
+        var lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = ch;
+        /* découper en lettres supprime l'approche entre deux lettres : on la rend (mesurée sur la police) */
+        if(q > 0){ var k = approche(lettresMot[q - 1], ch); if(k) lm.style.marginLeft = 'calc(-.01em + ' + k.toFixed(4) + 'em)'; }
+        lt._acc = /[ÀÂÄÉÈÊËÎÏÔÖÙÛÜŸ]/.test(ch.toUpperCase());                /* une capitale accentuée a besoin de plus de place au-dessus */
+        lm.appendChild(lt); w.appendChild(lm); w._lt.push(lt);
+      });
+      /* les trois premiers mots d'une phrase (après un point) restent ensemble : un .lie, qui ne se coupe pas */
+      var dans = i > 0 && Lm[i - 1] ? grp : null;
+      if(Lm[i] && !dans){ grp = document.createElement('span'); grp.className = 'lie'; par.appendChild(grp); dans = grp; }
+      (dans || par).appendChild(w); ws.push(w);
+      if(i < tous.length - 1) (Lm[i] ? dans : par).appendChild(document.createTextNode(' '));   /* une vraie espace : elle disparaît en bout de ligne au lieu de décaler la ligne suivante */
+    });
+    paras.push({ el: par, mots: ws, haut: 0, px: 6.5, depart: .6, sortie: .21, lignes: [] });
+  });
+  var PX_PAR_MOT = 6.5, FONDU_MOTS = 3.4, DEPART = .6;
+  /* Le paragraphe se pose au centre de l'écran, y reste un moment (TENUE), puis repart : il ralentit en douceur (sur RAMPE) avant
+     de s'arrêter, et repart de même. perdu(u) = la distance de défilement « absorbée » : u = 0 au début de l'arrêt. */
+  var TENUE = 0, RAMPE = 0, pinMan = 0;
+  function perdu(u){
+    var R = RAMPE, H = TENUE, t;
+    if(u <= -R) return 0;
+    if(u < 0){ t = (u + R) / R; return R * (t * t * t - t * t * t * t / 2); }
+    if(u <= H) return R / 2 + u;
+    if(u < H + R){ t = (u - H) / R; return R / 2 + H + R * (t - t * t * t + t * t * t * t / 2); }
+    return H + R;
+  }
+  /* À la sortie, par le haut : chaque ligne s'en va lettre après lettre, de gauche à droite, en vague ; chaque lettre
+     glisse vers le haut derrière son propre masque (même geste que les lettres du nom), en perdant un peu d'opacité, et a
+     disparu avant d'atteindre le logo. */
+  var SORTIE_DEBUT = .21, SORTIE_FIN = .075;       /* en part de la hauteur de l'écran : la ligne commence à partir à 21 %, a fini à 7,5 % */
+
+  /* ---------- le défilement adouci ----------
+     Le contenu est dans un décor fixe (#sc) qu'on déplace nous-mêmes : la page garde
+     une vraie hauteur (le « espace »), donc la molette, la barre, le clavier et les
+     ancres marchent comme d'habitude, mais le contenu ne suit qu'avec retard, à
+     petits pas : c'est ce qui donne le glissement très lent. */
+  var sc = document.getElementById('sc'), espace = document.getElementById('espace');
+  var scenes = [].slice.call(document.querySelectorAll('.scene'));
+  var sTdm = document.getElementById('toudoum'), sSav = document.getElementById('savoir-faire');
+  /* la page rouge orangé : sous le ruban, elle prend la place ; le logo, le menu et les pieds de page passent en noir */
+  function pageToudoum(vis){
+    sTdm.classList.toggle('vu', vis);
+    couleurScene();
+  }
+  /* les pages de couleur de l'accueil : rouge orangé (« Notre job ») et rose (les mots) ; logo, menu et pieds de page en noir */
+  function couleurScene(){
+    if(pageOuverte) return;
+    var c = null;                                              /* « Notre job » et les mots sont sur fond noir */
+    racine.classList.toggle('page-couleur', !!c);
+    if(c) racine.style.setProperty('--page', c);
+    encrePage = !!c; encreRuban(null);
+  }
+  var piste = document.getElementById('piste');
+  /* index9.html?mots=defile : l'autre mouvement (trois grands mots qui défilent de droite à gauche) */
+  var motsDefile = /[?&]mots=defile/.test(location.search);
+  /* index?mots=roule : un seul mot à la fois (l'ancien mouvement) ; index?mots=defile : les mots défilent de droite à gauche ;
+     sans rien : la pile, les trois mots les uns au-dessus des autres */
+  var motsPile = !motsDefile && !/[?&]mots=roule/.test(location.search);
+  if(motsDefile) racine.classList.add('mots-defile');
+  if(motsPile) racine.classList.add('mots-pile');
+
+  /* les trois mots : chaque lettre derrière son masque */
+  var roule = document.getElementById('roule'), motsR = [];
+  [].forEach.call(roule.querySelectorAll('.rw'), function(rw){
+    if(racine.lang === 'en' && rw.getAttribute('data-en')) rw.textContent = rw.getAttribute('data-en');   /* en anglais : identity */
+    var txt = rw.textContent; rw.setAttribute('aria-label', txt); rw.textContent = '';
+    var ls = [];
+    txt.split('').forEach(function(ch){
+      var m = document.createElement('span'); m.className = 'rm';
+      var l = document.createElement('span'); l.className = 'rl'; l.textContent = ch;
+      m.appendChild(l); rw.appendChild(m); ls.push(l);
+    });
+    motsR.push(ls);
+  });
+  /* la pile (index12) : les mots ne suivent plus le défilement. Dès que le ruban a mis la rubrique en place, ils arrivent seuls,
+     l'un après l'autre (leurs lettres montent de gauche à droite derrière leur masque), et restent. Chaque arrivée sur la
+     rubrique, par le haut, par le bas ou par le menu, les rejoue. */
+  var MOTS_RETARD = .15, MOTS_DUREE = 1, MOTS_ECART = .32;          /* secondes : attente après le ruban, durée d'un mot, écart entre deux mots */
+  var motsT0 = null, motsEnCours = false;
+  function majPileTemps(visible){
+    if(!visible){
+      if(motsT0 !== null){ motsT0 = null; motsEnCours = false; majPile(-1); }   /* rubrique quittée : les mots se remettent sous leur masque */
+      return;
+    }
+    var n = performance.now();
+    if(motsT0 === null){ motsT0 = n + MOTS_RETARD * 1000; motsEnCours = !calme; }
+    var e = calme ? 99 : (n - motsT0) / 1000;
+    majPile(e);
+    if(e > (motsR.length - 1) * MOTS_ECART + MOTS_DUREE) motsEnCours = false;
+  }
+  function majPile(e){                                             /* e : les secondes écoulées depuis le départ du premier mot */
+    motsR.forEach(function(ls, i){
+      var u = (e - i * MOTS_ECART) / MOTS_DUREE, n = ls.length;
+      ls.forEach(function(l, j){
+        var d = .4 * j / Math.max(1, n - 1);
+        var entre = doux(borne((u - d) / .6));
+        var tr = (125 * (1 - entre)).toFixed(2);
+        if(tr !== l._tr){ l._tr = tr; l.style.transform = 'translateY(' + tr + '%)'; }
+      });
+    });
+  }
+  function majRoule(p){
+    var N = motsR.length, t = p * N;
+    motsR.forEach(function(ls, i){
+      var u = t - i, n = ls.length;
+      ls.forEach(function(l, j){
+        var d = .16 * j / Math.max(1, n - 1);                       /* un léger décalage de gauche à droite */
+        var entre = doux(borne((u - d) / .38));
+        var sort = i < N - 1 ? doux(borne((u - .72 - d) / .34)) : 0;
+        l.style.transform = 'translateY(' + (125 * (1 - entre) - 125 * sort).toFixed(2) + '%)';
+      });
+    });
+  }
+  var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if(tactile) racine.classList.add('direct');                    /* smartphone : les lisières noires (voir .rive) */
+  /* la vitesse du défilement : chaque cran de molette ou geste de trackpad fait avancer la page de VITESSE_MOLETTE fois ce
+     que ferait le navigateur (plus petit = plus lent), et le contenu glisse jusque-là en DOUCEUR secondes */
+  var VITESSE_MOLETTE = .42;
+  var DOUCEUR = calme ? 0 : (tactile ? 0 : .75);
+  var VH = window.innerHeight, pos = 0;
+
+  /* Le masque de chaque lettre ne dépasse que de quelques centièmes d'em au-dessus des capitales (de plus pour les lettres
+     accentuées) : une lettre qui monte est donc coupée presque tout de suite, et n'a besoin de monter que de sa propre hauteur. */
+  var couleurTexte = '255,255,255';
+  function masquesLettres(){
+    var c = document.createElement('canvas').getContext('2d'), S = 200;
+    c.font = '400 ' + S + 'px Object, "Helvetica Neue", Arial, sans-serif';
+    var m = c.measureText('M'), fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
+    var man = document.getElementById('man'), cs = getComputedStyle(man);
+    var lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);          /* l'interlignage, en em */
+    var haut = (fa && cap) ? (((lh * S - (fa + fd)) / 2 + fa) - cap) / S : .27;   /* le haut des capitales, depuis le haut de la ligne, en em */
+    var rgb = /(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(cs.color);
+    couleurTexte = rgb ? rgb[1] + ',' + rgb[2] + ',' + rgb[3] : '255,255,255';
+    var cap_em = cap / S;
+    paras.forEach(function(pa){ pa.mots.forEach(function(w){ w._lt.forEach(function(lt){
+      var air = lt._acc ? .26 : .035;                                      /* la place laissée au-dessus des capitales */
+      lt.parentNode.style.clipPath = 'inset(' + Math.max(0, .16 + haut - air).toFixed(3) + 'em -.1em -.2em -.1em)';
+      /* la montée : juste de quoi sortir du masque, pied du signe compris (la virgule descend sous la ligne de base) */
+      var bas = Math.max(0, c.measureText(lt.textContent.toUpperCase()).actualBoundingBoxDescent / S);
+      lt._d = Math.min(100, (bas + cap_em + air + .04) / lh * 100);        /* en % de la hauteur de la ligne */
+    }); }); });
+  }
+
+  /* ---------- le ruban : le changement de section (index12 : plus fluide) ----------
+     Cinq bandes collées (bleu, cyan, jaune, rose, corail) forment un ruban qui monte du bas de l'écran et sort par le haut.
+     Chaque bord de bande fait le même trajet, du bas de l'écran jusqu'en haut, avec la même courbe douce (lente au départ et à
+     l'arrivée), un peu après le bord précédent. Les bandes sont donc fines en bas, épaisses au milieu, fines en haut, et rien ne
+     change brusquement de vitesse. Au milieu du passage (PARTAGE), le ruban couvre tout l'écran : la section qui s'en va est
+     retirée et la suivante est mise en place, sous le ruban. */
+  var ruban = document.getElementById('ruban');
+  var bandesR = [].slice.call(ruban.querySelectorAll('.bande'));
+  var bandeNoire = bandesR.map(function(b){ return b.getAttribute('data-encre') === 'noir'; });
+  var RECOUVRE = .3;                                              /* en centièmes de la hauteur de l'écran */
+  var DECALAGE = .1, COURSE = 1 - bandesR.length * DECALAGE;     /* le retard d'un bord sur le précédent, et la durée du trajet d'un bord */
+  var PARTAGE = .5;                                               /* le ruban couvre tout l'écran de .47 à .53 environ */
+  function courbeRuban(s){ return .5 - .5 * Math.cos(Math.PI * s); }
+  function bordsRuban(p){                                         /* la hauteur des six bords (haut du bleu … bas du corail), en centièmes d'écran */
+    var y = [];
+    for(var j = 0; j <= bandesR.length; j++) y[j] = 101 - 102 * courbeRuban(borne((p - j * DECALAGE) / COURSE));
+    return y;
+  }
+  var rubanVisible = null, centreLogoVh = 3, etatEncre = false, encrePage = false;   /* encrePage : noir sur la page bleue */
+  var encrables = [marque, document.getElementById('burger'), document.getElementById('fermer')];
+  function encreRuban(tops, hauteurs){                           /* le logo et le trait du menu : noirs devant une bande claire */
+    var n = bandesR.length, noir = encrePage;
+    if(tops){
+      var y = centreLogoVh;
+      if(y >= tops[0] && y < tops[n - 1] + hauteurs[n - 1]){
+        for(var i = 0; i < n; i++){ if(y < tops[i] + hauteurs[i]){ noir = bandeNoire[i]; break; } }
+      }
+    }
+    if(noir !== etatEncre){ etatEncre = noir; encrables.forEach(function(e){ e.classList.toggle('encre-noire', noir); }); }
+  }
+  function placeRuban(p){
+    var y = bordsRuban(p), n = bandesR.length, tops = [], h = [];
+    for(var i = 0; i < n; i++){
+      tops[i] = y[i]; h[i] = y[i + 1] - y[i];
+      /* chaque bande déborde un peu sous la suivante : sans cela un filet de noir passerait entre deux bandes */
+      bandesR[i].style.setProperty('--e', String((h[i] + RECOUVRE) / 100));
+      bandesR[i].style.setProperty('--y', (y[i] * VH / 100).toFixed(2) + 'px');
+    }
+    var visible = y[0] < 99.9 && y[n] > .1;
+    if(visible !== rubanVisible){ rubanVisible = visible; ruban.style.display = visible ? 'block' : 'none'; }
+    encreRuban(visible ? tops : null, h);
+    rives(visible ? y : null);
+  }
+  /* l'ordre des bandes (de haut en bas) : d'habitude bleu, cyan, jaune, rose, corail.
+     - En partant d'un volet en couleur, le ruban commence par cette couleur : il naît de la page.
+     - En allant vers un volet en couleur, il finit par sa couleur : la dernière bande devient la page.
+       (vers identité depuis l'accueil : corail, rose, jaune, cyan, bleu ; vers design : cyan, bleu, corail, rose, jaune)
+     Une bande de la couleur d'une des deux pages prend l'encre de la page (noire) : le logo ne change pas de couleur sur un
+     fond qui ne change pas. */
+  var COULEURS = { bleu: '#1969C2', cyan: '#81DDFF', jaune: '#EDFF9B', rose: '#F4BDD2', corail: '#F94144', creme: '#FDFAFA' };
+  var ENCRE_NOIRE = { bleu: false, cyan: true, jaune: true, rose: true, corail: false, creme: true };
+  var BASE = ['bleu', 'cyan', 'jaune', 'rose', 'corail'];
+  var PAGES = { identite: 'bleu', design: 'jaune', coeur: 'creme' };              /* la couleur de chaque volet */
+  var couleursR = BASE.map(function(n){ return COULEURS[n]; });
+  function ordreRuban(depuis, vers){
+    var L;
+    if(depuis && BASE.indexOf(depuis) < 0){ L = BASE.slice(); L[0] = depuis; }     /* une page hors ruban (le blanc du cœur) : la première bande prend sa couleur */
+    else if(depuis){ var i0 = BASE.indexOf(depuis); L = BASE.slice(i0).concat(BASE.slice(0, i0)); }
+    else if(vers){ var R = BASE.slice().reverse(), k = R.indexOf(vers); L = R.slice(k + 1).concat(R.slice(0, k + 1)); }
+    else L = BASE.slice();
+    if(vers && L[L.length - 1] !== vers){ L.splice(L.indexOf(vers), 1); L.push(vers); }
+    for(var i = 0; i < bandesR.length; i++){
+      bandesR[i].style.background = COULEURS[L[i]]; couleursR[i] = COULEURS[L[i]];
+      bandeNoire[i] = (L[i] === depuis || L[i] === vers) ? true : ENCRE_NOIRE[L[i]];
+    }
+  }
+  function masqueRuban(){
+    if(rubanVisible !== false){ rubanVisible = false; ruban.style.display = 'none'; encreRuban(null); rives(null); }
+  }
+  /* ---------- la barre de Safari reste noire ----------
+     Safari (26 et après) colore sa barre d'outils avec la couleur de fond (background-color) d'un élément fixe collé en haut
+     de la page, ou à défaut avec celle du body. Ici, un seul élément fixe en a une : le filet .rive--haut, toujours noir (le
+     menu et les volets peignent leur fond en image, que Safari ignore). La barre reste donc noire, même sur la page bleue et
+     pendant les passages. Pour que ce filet de 12 px ne se voie pas, il se peint en image de la couleur de ce qui passe
+     derrière lui : la bande du ruban pendant un passage, le bleu sur identité. */
+  var riveH = document.querySelector('.rive--haut'), riveB = document.querySelector('.rive--bas'), riveHc = '', riveBc = '';
+  function couleurA(y, v){                                    /* la bande qui passe à la hauteur v (en centièmes d'écran), ou '' */
+    for(var i = 0; i < bandesR.length; i++) if(y[i] <= v && v < y[i + 1]) return couleursR[i];
+    return '';
+  }
+  function rives(y){
+    var h = y ? couleurA(y, .6) : '', b = y ? couleurA(y, 99.4) : '';
+    if(h !== riveHc){ riveHc = h; if(riveH) riveH.style.backgroundImage = h ? 'linear-gradient(' + h + ', ' + h + ')' : ''; }
+    if(b !== riveBc){ riveBc = b; if(riveB) riveB.style.backgroundImage = b ? 'linear-gradient(' + b + ', ' + b + ')' : ''; }
+  }
+
+  /* ---------- le passage d'une section à l'autre ----------
+     Le ruban ne suit plus la molette. Dès qu'on entre dans la zone d'un changement de section, le passage se joue en entier,
+     tout seul, dans le sens où l'on allait, en DUREE_PASSAGE secondes : on ne peut pas s'arrêter sur le ruban. Il part à la
+     vitesse du geste (pas d'à-coup) et finit en douceur. Pendant le passage, le défilement est bloqué ; ensuite, l'élan qui
+     reste du même geste est absorbé, et un nouveau geste repart normalement. */
+  var DUREE_PASSAGE = .8;                                        /* secondes, pour un passage complet */
+  var passage = null, posAvant = 0, sensReprise = 0, finAbsorbe = 0, dernierRoulement = 0, dernierDelta = 0, figeJusqua = 0, posFige = 0;
+  function zoneDe(y){                                             /* la section dont on est en train de croiser le ruban, ou -1 */
+    for(var q = 2; q < scenes.length; q++){
+      var a = y - (scenes[q]._top - VH);                          /* 3 px de marge : un écart d'arrondi au bord ne relance pas le ruban */
+      if(a > 3 && a < VH - 3) return q;
+    }
+    return -1;
+  }
+  function hermite(s, m0, m1){ var s2 = s * s, s3 = s2 * s; return (s3 - 2 * s2 + s) * m0 + (3 * s2 - 2 * s3) + (s3 - s2) * m1; }
+  function demarrePassage(q, t, cible){
+    var debut = scenes[q]._top - VH, fin = scenes[q]._top, sens;
+    if(posAvant <= debut) sens = 1;                              /* on arrive d'au-dessus : on descend */
+    else if(posAvant >= fin) sens = -1;                          /* on arrive d'en dessous : on remonte */
+    else if(sensReprise) sens = sensReprise;                     /* un passage interrompu (fenêtre redimensionnée) reprend */
+    else sens = cible > pos + 1 ? 1 : cible < pos - 1 ? -1 : (pos - debut > VH / 2 ? 1 : -1);
+    sensReprise = 0;
+    /* vers la page rouge orangé, le ruban finit par elle ; en la quittant (vers les mots), il commence par elle */
+    var idQ = scenes[q].id;
+    /* entre deux pages de couleur, le ruban commence par celle qu'on quitte et finit par celle où l'on arrive */
+    var DEP = {}, VERS = {};                                    /* (aucune page de couleur sur l'accueil pour l'instant) */
+    ordreRuban(DEP[idQ] || null, VERS[idQ] || null);
+    var x1 = sens > 0 ? fin : debut, d = Math.abs(x1 - pos);
+    if(calme || d < 1){ pos = x1; vitesse = 0; window.scrollTo(0, x1); return; }   /* mouvement réduit : on saute */
+    var T = DUREE_PASSAGE * (.25 + .75 * d / VH);
+    passage = {
+      q: q, sens: sens, t0: t, T: T * 1000, x0: pos, x1: x1,
+      m0: Math.min(2, Math.max(0, vitesse * sens) * T / d),      /* la vitesse de départ : celle du geste */
+      m1: sens > 0 ? 1 : 0                                       /* en remontant, la section retrouvée s'arrête en douceur */
+    };
+  }
+  function finPassage(){
+    var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0;
+    window.scrollTo(0, pa.x1);                                    /* le geste qui a lancé le passage s'arrête là */
+    finAbsorbe = n + 3000;
+    if(tactile){ figeJusqua = n + 1500; posFige = pa.x1; }        /* l'élan d'un doigt continue tout seul : on le retient un moment */
+  }
+  var elanIntro = false;
+  window.addEventListener('touchmove', function(e){ if(!introFinie) e.preventDefault(); }, { passive: false });
+  window.addEventListener('scroll', function(){ if(!introFinie && window.scrollY) window.scrollTo(0, 0); });
+  document.addEventListener('keydown', function(e){
+    if(!introFinie && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)) e.preventDefault();
+  });
+  window.addEventListener('wheel', function(e){
+    var n = performance.now(), d = Math.abs(e.deltaY);
+    /* pendant le passage, et ensuite tant que l'élan du même geste continue (des crans rapprochés qui ne grossissent pas),
+       la molette ne fait rien ; un nouveau geste (après une pause, ou plus fort) repart normalement */
+    var memeGeste = n - dernierRoulement < 160 && d <= dernierDelta * 1.5 + 4;
+    dernierRoulement = n; dernierDelta = d;
+    if(e.ctrlKey) return;                                                    /* le zoom du trackpad */
+    /* pendant l'intro (le nom, « Global branding »), le défilement ne fait rien : le ruban ne part qu'une fois le manifeste
+       affiché ; l'élan d'un geste commencé pendant l'intro est absorbé jusqu'au bout */
+    if(!introFinie){ e.preventDefault(); elanIntro = true; return; }
+    if(elanIntro){ if(memeGeste){ e.preventDefault(); return; } elanIntro = false; }
+    if(trans){ e.preventDefault(); return; }
+    if(pageOuverte){                                                         /* le volet ouvert défile, lentement, lui aussi */
+      if(tactile) return;
+      e.preventDefault();
+      voletDefile(e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1));
+      return;
+    }
+    if(passage || (n < finAbsorbe && memeGeste)){ e.preventDefault(); return; }
+    finAbsorbe = 0;
+    if(!tactile && !e.ctrlKey && !racine.classList.contains('menu-ouvert')){         /* le défilement ralenti */
+      e.preventDefault();
+      var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+      window.scrollBy(0, dy * VITESSE_MOLETTE);
+    }
+  }, { passive: false });
+  window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });
+
+  /* ---------- identité, design : les volets ----------
+     Un clic sur un mot (ou sur le lien vers l'autre volet, ou sur Fermer, ou le logo) lance un passage complet du ruban, d'un
+     seul mouvement continu. Au milieu, quand le ruban couvre tout l'écran, on change ce qui est dessous : rien ne se recharge,
+     donc rien ne s'arrête. L'adresse suit (#identite, #design) : Précédent et Suivant marchent, et le lien se partage. */
+  var volet = document.getElementById('volet'), fermer = document.getElementById('fermer'), vpages = {};
+  [].forEach.call(volet.querySelectorAll('.vpage'), function(v){ vpages[v.getAttribute('data-page')] = v; });
+  var pageOuverte = null, trans = null, ioVolet = null;
+  var vBut = 0, vCour = 0, vAnime = false;                    /* le défilement ralenti, dans le volet */
+  function lanceTransition(auMilieu, vers, depuis){                /* vers, depuis : la couleur des pages d'arrivée et de départ, s'il y en a */
+    if(trans || passage) return false;
+    if(calme){ auMilieu(); return true; }
+    ordreRuban(depuis || null, vers || null);
+    trans = { t0: performance.now(), auMilieu: auMilieu, fait: false };
+    return true;
+  }
+  function joueTransition(t){                                 /* à chaque image : le ruban passe, d'un seul mouvement */
+    var s = Math.max(0, (t - trans.t0) / (DUREE_PASSAGE * 1000));
+    if(s >= PARTAGE && !trans.fait){ trans.fait = true; trans.auMilieu(); }
+    if(s >= 1){ trans = null; masqueRuban(); ordreRuban(null, null); return; }
+    placeRuban(s);
+  }
+  function nomPage(nom){ return vpages[nom].getAttribute(racine.lang === 'en' ? 'data-nom-en' : 'data-nom'); }
+  function calePage(){                                        /* le texte remonte jusque sous l'en-tête quand le lien arrive */
+    var v = pageOuverte && vpages[pageOuverte]; if(!v) return;
+    var ecr = v.querySelector('.ecran'), bloc = v.querySelector('.bloc'), suite = v.querySelector('.suite');
+    if(!suite) return;                                        /* la page du cœur : un seul écran, rien à caler */
+    var PB = parseFloat(getComputedStyle(ecr).paddingBottom) || 0, PBs = parseFloat(getComputedStyle(suite).paddingBottom) || 0;
+    var T = marque.getBoundingClientRect().bottom + 36;
+    var S = Math.max(suite.querySelector('a').offsetHeight + PBs + 24, window.innerHeight - T - PB - bloc.offsetHeight);
+    suite.style.height = S + 'px';
+  }
+  function revelePage(v){                                     /* les paragraphes montent dès que le ruban les découvre, puis au défilement */
+    var cibles = [].slice.call(v.querySelectorAll('.bloc p, .suite a'));
+    if(ioVolet) ioVolet.disconnect();
+    cibles.forEach(function(c){ c.classList.remove('vu'); c.style.transitionDelay = ''; });
+    void v.offsetHeight;
+    var rang = 0;
+    if(!('IntersectionObserver' in window)){ cibles.forEach(function(c){ c.classList.add('vu'); }); return; }
+    ioVolet = new IntersectionObserver(function(es){
+      es.forEach(function(x){
+        if(!x.isIntersecting) return;
+        x.target.style.transitionDelay = (.04 + rang++ * .1) + 's';
+        x.target.classList.add('vu'); ioVolet.unobserve(x.target);
+      });
+      rang = 0;
+    }, { root: volet, rootMargin: '0px', threshold: .2 });      /* le lien est maintenant au ras du bas : pas de marge */
+    cibles.forEach(function(c){ ioVolet.observe(c); });
+  }
+  function montrePage(nom){                                   /* sous le ruban : le volet prend la place */
+    for(var k in vpages) vpages[k].classList.toggle('active', k === nom);
+    pageOuverte = nom;
+    racine.classList.toggle('page-coeur', nom === 'coeur'); fuiteAvant = -1;
+    if(coeurFuite){ coeurFuite.style.transform = ''; coeurFuite.style.opacity = ''; }
+    racine.classList.add('volet-ouvert'); volet.setAttribute('aria-hidden', 'false');
+    var coul = PAGES[nom]; racine.classList.toggle('page-couleur', !!coul); if(coul) racine.style.setProperty('--page', COULEURS[coul]);
+    encrePage = !!coul; encreRuban(null);
+    volet.scrollTop = 0; vBut = vCour = 0; vAnime = false;
+    calePage(); revelePage(vpages[nom]);
+    rubrique = 'volet'; etat.classList.remove('cache', 'sort'); etatLib.classList.remove('sort'); etatLib.textContent = nomPage(nom);
+    try{ volet.focus({ preventScroll: true }); }catch(_){}
+  }
+  /* en bas d'une page : le grand lien, en montant, pousse le nom de la page (en bas à gauche) vers le haut, comme un pied de page */
+  var coeurFuite = document.getElementById('coeur-fuite'), fuiteAvant = -1;
+  function fuiteCoeur(){
+    var p = Math.min(1, Math.max(0, volet.scrollTop / (VH * .75)));          /* 0 : le cœur ; 1 : le texte en place */
+    if(Math.abs(p - fuiteAvant) < .001) return; fuiteAvant = p;
+    var e = p * p * (3 - 2 * p);                                             /* doux au départ et à l'arrivée */
+    coeurFuite.style.transform = 'translateY(' + (-e * 6).toFixed(2) + 'vh) scale(' + (1 - e * .45).toFixed(4) + ')';
+    coeurFuite.style.opacity = Math.max(0, 1 - e * 1.25).toFixed(3);
+  }
+  var etatDecal = 0;
+  function pousseEtat(){
+    var v = pageOuverte && vpages[pageOuverte], a = v && v.querySelector('.suite a .lib');
+    var d = 0;
+    if(a){
+      var haut = a.getBoundingClientRect().top + a.offsetHeight * .14;        /* le haut des lettres, à peu près (l'accent du é compris) */
+      var bas = etat.getBoundingClientRect().bottom + etatDecal;            /* où est le nom de la page quand rien ne le pousse */
+      d = Math.max(0, bas - (haut - 14));
+    }
+    if(Math.abs(d - etatDecal) > .25){ etatDecal = d; etat.style.transform = d ? 'translateY(' + (-d).toFixed(1) + 'px)' : ''; }
+  }
+  function cachePage(){                                       /* sous le ruban : retour sur les mots, qui se rejouent */
+    var avait = pageOuverte;
+    etatDecal = 0; etat.style.transform = '';
+    pageOuverte = null; racine.classList.remove('volet-ouvert', 'page-couleur', 'page-coeur'); volet.setAttribute('aria-hidden', 'true');
+    encrePage = false; encreRuban(null);
+    for(var k in vpages) vpages[k].classList.remove('active');
+    if(ioVolet) ioVolet.disconnect();
+    rubrique = -2; derniere = -1; motsT0 = null; majPile(-1);
+    couleurScene();
+    /* au clavier, le focus revient sur le mot du volet qu'on quitte ; à la souris, on ne le déplace pas (sinon le navigateur
+       dessine son contour autour du mot, vide tant que ses lettres remontent) */
+    var lien = avait && document.querySelector('#roule a[data-page="' + avait + '"]');
+    if(auClavier && lien) try{ lien.focus({ preventScroll: true }); }catch(_){}
+    else if(document.activeElement && document.activeElement !== document.body) try{ document.activeElement.blur(); }catch(_){}
+  }
+  var auClavier = false;                                      /* la dernière action : clavier ou souris / doigt */
+  document.addEventListener('keydown', function(){ auClavier = true; }, true);
+  document.addEventListener('pointerdown', function(){ auClavier = false; }, true);
+  function ouvrePage(nom, sansHistorique){
+    if(!vpages[nom] || pageOuverte === nom) return;
+    var depuisAccueil = !pageOuverte;
+    if(lanceTransition(function(){ montrePage(nom); }, PAGES[nom], pageOuverte ? PAGES[pageOuverte] : null) && !sansHistorique){
+      /* une seule étape dans l'historique pour tous les volets : Précédent (ou Fermer) ramène toujours sur les mots */
+      try{
+        if(depuisAccueil) history.pushState({ page: nom }, '', '#' + nom);
+        else history.replaceState({ page: nom, pousse: history.state && history.state.page ? true : false }, '', '#' + nom);
+      }catch(_){}
+    }
+  }
+  function fermePage(){
+    if(!pageOuverte || trans) return;
+    if(history.state && history.state.page && history.state.pousse !== false){ history.back(); return; }   /* on revient d'où l'on vient ; popstate s'occupe du reste */
+    var surMots = sSav._vis;
+    if(lanceTransition(cachePage, null, PAGES[pageOuverte])) try{ history.replaceState(null, '', surMots ? '#savoir-faire' : location.pathname + location.search); }catch(_){}
+  }
+  window.addEventListener('popstate', function(){
+    var h = location.hash.slice(1);
+    if(vpages[h]){ if(pageOuverte !== h) ouvrePage(h, true); }
+    else if(pageOuverte) lanceTransition(cachePage, null, PAGES[pageOuverte]);
+  });
+  document.getElementById('roule').addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[data-page]') : null;
+    if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault(); ouvrePage(a.getAttribute('data-page'));
+  });
+  volet.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[data-page]') : null;
+    if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault(); ouvrePage(a.getAttribute('data-page'));
+  });
+  fermer.addEventListener('click', fermePage);
+  marque.querySelector('a').addEventListener('click', function(e){             /* le logo : ferme le volet, ou remonte tout en haut */
+    e.preventDefault();
+    if(pageOuverte){ fermePage(); return; }
+    if(pos > 4) lanceTransition(function(){ saute(0); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(trans && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)){ e.preventDefault(); return; }
+    if(e.key === 'Escape' && pageOuverte) fermePage();
+  });
+  function voletDefile(dy){
+    var max = volet.scrollHeight - volet.clientHeight;
+    if(!vAnime){ vCour = vBut = volet.scrollTop; }
+    vBut = Math.max(0, Math.min(max, vBut + dy * VITESSE_MOLETTE));
+    vAnime = true;
+  }
+  window.addEventListener('resize', function(){ if(pageOuverte) calePage(); });
+  window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });   /* un doigt reposé : un nouveau geste */
+  window.addEventListener('touchmove', function(e){ if(passage || trans) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', function(e){
+    if((passage || pageOuverte) && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key) && !(pageOuverte && !trans)) e.preventDefault();
+  });
+
+  function mesure(){
+    if(passage){ sensReprise = passage.sens; passage = null; }
+    VH = window.innerHeight;
+    document.documentElement.style.setProperty('--vh', VH + 'px');
+    TENUE = 0; RAMPE = 0;                                         /* index12 : plus de pause au centre (avant : .5 et .22 écran) */
+    /* index12 : à l'arrivée, le paragraphe est posé en bas à gauche, au-dessus de la rubrique et d'« Écrire », comme sur les
+       volets. Il ne bouge pas : au premier geste de défilement, le ruban passe par-dessus et mène aux mots. */
+    var cadreMan = document.querySelector('#manifeste .cadre'), blocMan = document.getElementById('man');
+    var PBman = Math.min(34, Math.max(20, VH * .032)) + 12 + VH * .07, hMan = blocMan.offsetHeight;
+    var hautMan = Math.max(VH * .24, VH - PBman - hMan);              /* le haut du paragraphe à l'arrivée */
+    var courseMan = 0;                                               /* pas de défilement libre : au premier geste, le ruban passe */
+    cadreMan.style.paddingTop = hautMan + 'px';
+    cadreMan.style.paddingBottom = (VH - hautMan - hMan + courseMan) + 'px';   /* la scène mesure un écran + ce défilement */
+    document.documentElement.style.setProperty('--tenue', (TENUE + RAMPE) + 'px');
+    var epMan = document.querySelector('#manifeste .epingle'); epMan.style.transform = ''; scenes[1]._perte = null;
+    masquesLettres();
+    espace.style.height = sc.offsetHeight + 'px';
+    scenes.forEach(function(sn){ sn._top = sn.offsetTop; sn._h = sn.offsetHeight; sn._ep = sn.querySelector('.epingle'); });
+    /* le moment où le ruban recouvre tout l'écran, pendant l'arrivée d'une section : c'est là qu'on change de section */
+    scenes.forEach(function(sn){ sn._swap = sn._top - VH + PARTAGE * VH; });
+    centreLogoVh = (centreEntete() + logoBas()) / VH * 100;
+    paras.forEach(function(pa){
+      var rp = pa.el.getBoundingClientRect();
+      pa.haut = rp.top + pos;   /* le haut du paragraphe dans la page */
+      /* les lignes : les mots qui ont le même haut. Pour chacune, son milieu dans la page et la place de chaque mot (0 à 1) */
+      pa.lignes = [];
+      var courant = null, hautL = -999;
+      pa.mots.forEach(function(w){
+        var r = w.getBoundingClientRect();
+        if(Math.abs(r.top - hautL) > 6){ courant = { mots: [], centre: r.top + r.height / 2 + pos }; pa.lignes.push(courant); hautL = r.top; }
+        courant.mots.push(w);
+      });
+      /* la place de chaque lettre dans sa ligne (0 à 1) : c'est elle qui donne la vague */
+      pa.lignes.forEach(function(L){
+        var g = 1e9, d = -1e9; L.lettres = [];
+        L.mots.forEach(function(w){ w._lt.forEach(function(lt){
+          var r = lt.parentNode.getBoundingClientRect(); lt._x = r.left + r.width / 2; g = Math.min(g, r.left); d = Math.max(d, r.right); L.lettres.push(lt);
+        }); });
+        L.lettres.forEach(function(lt){ lt._p = d > g ? (lt._x - g) / (d - g) : 0; });
+      });
+      /* Le paragraphe se pose au milieu de la hauteur : au moment où son dernier mot apparaît, il a encore un peu de chemin à faire
+         pour être exactement centré, et c'est en arrivant au centre que sa première ligne commence à s'en aller. */
+      var n = pa.mots.length + FONDU_MOTS, centre = Math.max(VH * .1, (VH - rp.height) / 2);
+      var finApp = centre + VH * .07;                                    /* hauteur du haut du paragraphe quand tout est apparu */
+      var depart = Math.min(.8, (finApp + PX_PAR_MOT * n) / VH);        /* ... et quand le premier mot apparaît (en part de l'écran) */
+      pa.px = Math.max((depart * VH - finApp) / n, (rp.height - VH * .3) / pa.mots.length);   /* un long texte ne se dévoile jamais plus vite qu'il ne défile */
+      pa.depart = (finApp + pa.px * n) / VH;
+      pa.centre = centre;
+      pa.sortie = Math.min(SORTIE_DEBUT, Math.max(SORTIE_FIN + .06, (centre + pa.lignes[0].centre - pa.haut) / VH - .015));
+    });
+    if(paras.length) pinMan = paras[0].haut - paras[0].centre + RAMPE / 2;      /* le défilement auquel le paragraphe arrive au centre */
+    if(deuxPrets){ construisDeuxiemeTemps(); }
+    derniere = -1;
+  }
+
+  /* ---------- à chaque image ---------- */
+  var etat = document.querySelector('.etat'), etatLib = document.getElementById('etat-lib'), indice = document.getElementById('indice');
+  var rubrique = -2;
+  function ecrisRubrique(k){                                  /* k = -1 : on est encore dans l'arrivée, rien à afficher */
+    if(pageOuverte || k === rubrique) return;                  /* un volet ouvert garde son nom (Identité, Design) */
+    rubrique = k;
+    if(k < 0){ etat.classList.add('cache'); return; }
+    etat.classList.remove('cache');
+    etatLib.classList.add('sort');
+    setTimeout(function(){
+      etatLib.textContent = (racine.lang === 'en' && scenes[k + 1].getAttribute('data-nom-en')) || scenes[k + 1].getAttribute('data-nom');
+      etatLib.classList.remove('sort');
+    }, 330);
+  }
+  function borne(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+  var derniere = -1, avant = 0, vitesse = 0;
+  /* un ressort amorti : la vitesse part de zéro (départ en douceur) et revient à zéro (arrêt en douceur) */
+  function ressort(courant, but, dt){
+    var w = 2 / DOUCEUR, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+    var ecart = courant - but, tmp = (vitesse + w * ecart) * dt;
+    vitesse = (vitesse - w * tmp) * e;
+    return but + (ecart + tmp) * e;
+  }
+  /* des courbes pour adoucir : lente au début et à la fin */
+  function doux(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function lisse(t){ return t * t * (3 - 2 * t); }
+  function image(t){
+    var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
+    if(figeJusqua && !passage){                              /* l'élan du doigt qui a lancé le passage est retenu */
+      if(performance.now() < figeJusqua){ if(Math.abs(window.pageYOffset - posFige) > 1) window.scrollTo(0, posFige); }
+      else figeJusqua = 0;
+    }
+    var cible = window.pageYOffset;
+    if(passage){                                             /* le passage se joue tout seul */
+      var sP = (t - passage.t0) / passage.T;
+      if(sP >= 1) finPassage();
+      else pos = passage.x0 + (passage.x1 - passage.x0) * hermite(Math.max(0, sP), passage.m0, passage.m1);
+    } else {
+      if(!DOUCEUR){                                        /* la vitesse du geste, mesurée, sert au départ du ruban */
+        vitesse = vitesse * .6 + (cible - pos) / Math.max(dt, .008) * .4; pos = cible;
+        if(Math.abs(vitesse) < 1) vitesse = 0;
+      }
+      else {
+        pos = ressort(pos, cible, dt);
+        if(Math.abs(cible - pos) < .05 && Math.abs(vitesse) < .5){ pos = cible; vitesse = 0; }
+      }
+      var zq = zoneDe(pos);
+      if(zq >= 0 && !trans && !pageOuverte) demarrePassage(zq, t, cible);
+    }
+    if(trans) joueTransition(t);
+    if(pageOuverte) pousseEtat();
+    if(pageOuverte === 'coeur') fuiteCoeur();
+    /* « Défiler » : au même endroit que sur le manifeste ; dans les volets, seulement sous le cœur, tant qu'on n'a pas défilé */
+    if(pageOuverte) indice.classList.toggle('cache', !(pageOuverte === 'coeur' && volet.scrollTop <= 30));
+    if(vAnime){                                              /* le volet glisse vers sa place */
+      vCour += (vBut - vCour) * (1 - Math.exp(-dt * 5 / Math.max(.05, DOUCEUR || .4)));
+      if(Math.abs(vBut - vCour) < .4){ vCour = vBut; vAnime = false; }
+      volet.scrollTop = vCour;
+    }
+    if(motsEnCours) derniere = NaN;                         /* les grands mots arrivent : on redessine à chaque image */
+    if(revelT0 !== false){                                   /* tant que le manifeste s'allume tout seul, on redessine à chaque image */
+      if(revelT0 !== null && performance.now() - revelT0 > 12000) revelT0 = false;
+      derniere = NaN;
+    }
+    if(pos !== derniere){
+      derniere = pos;
+      sc.style.transform = 'translate3d(0,' + (-pos).toFixed(2) + 'px,0)';
+      var introM = scenes[0]._h - VH, pIntro = introM > 0 ? borne(pos / introM) : 1;
+      scenes.forEach(function(sn, k){
+        if(k === 1){                                          /* le manifeste défile normalement, sauf une pause au centre ; ses mots apparaissent */
+          var vis1 = pos < scenes[2]._swap;                   /* le ruban l'a recouvert : il est retiré */
+          if(vis1 !== sn._vis){ sn._vis = vis1; sn._ep.style.visibility = vis1 ? '' : 'hidden'; }
+          var perte = Math.max(0, pos), pe = pos - perte;             /* index12 : le paragraphe ne bouge pas (il absorbe tout le défilement) */
+          if(perte !== sn._perte){ sn._perte = perte; sn._ep.style.transform = 'translate3d(0,' + perte.toFixed(2) + 'px,0)'; }
+          var motsAvant = 0;                                  /* à l'arrivée, les paragraphes s'allument l'un après l'autre */
+          paras.forEach(function(pa){
+            /* index12 : les mots s'allument au fil du temps à l'arrivée, puis restent allumés (le paragraphe est à l'écran dès le départ) */
+            var lit = revelT0 === false ? 1e9 : revelT0 === null ? -FONDU_MOTS : (performance.now() - revelT0) / 1000 * MOTS_PAR_S - motsAvant;
+            motsAvant += pa.mots.length;
+            for(var i = 0; i < pa.mots.length; i++){
+              var o = borne((lit - i) / FONDU_MOTS);
+              if(o !== pa.mots[i]._o){ pa.mots[i]._o = o; pa.mots[i].style.opacity = o.toFixed(3); }
+            }
+            /* la sortie : une ligne qui monte vers le haut de l'écran s'en va lettre après lettre, en vague de gauche à droite */
+            pa.lignes.forEach(function(L){
+              var y = L.centre - pe, e = borne((VH * pa.sortie - y) / (VH * (pa.sortie - SORTIE_FIN)));
+              if(e === L._e) return;                                   /* rien n'a bougé pour cette ligne */
+              L._e = e;
+              var parti = e >= 1;
+              if(parti !== L._parti){                                  /* une ligne partie ne coûte plus rien */
+                L._parti = parti;
+                L.mots.forEach(function(w){ w.style.visibility = parti ? 'hidden' : ''; });
+              }
+              L.lettres.forEach(function(lt){
+                var ew = doux(borne((e - .72 * lt._p) / .28));          /* une bande étroite de la ligne est en mouvement à la fois */
+                if(ew !== lt._ew){
+                  lt._ew = ew;
+                  /* Ni translate3d, ni will-change, ni opacity : tout cela fait de chaque lettre une couche graphique à part
+                     (456 couches, chacune avec son masque), ce qui faisait ramer. Un simple translateY et une couleur
+                     translucide se dessinent dans la couche de la page. */
+                  lt.style.transform = ew ? 'translateY(' + (-ew * lt._d).toFixed(2) + '%)' : '';
+                  lt.style.color = ew ? 'rgba(' + couleurTexte + ',' + (1 - .38 * ew).toFixed(3) + ')' : '';   /* un très léger voile pendant qu'elle monte */
+                }
+              });
+            });
+          });
+          return;
+        }
+        var m = sn._h - VH, ty = Math.min(Math.max(pos - sn._top, 0), m), p = m > 0 ? ty / m : 0;
+        var dy = ty;
+        if(k >= 2){
+          /* les sections suivantes ne glissent plus : elles restent collées à l'écran, et le ruban les découvre. Visible de l'instant
+             où le ruban la recouvre à celui où il recouvre la suivante. */
+          dy = pos - sn._top;
+          var vis = pos >= sn._swap && (k === scenes.length - 1 || pos < scenes[k + 1]._swap);
+          if(vis !== sn._vis){ sn._vis = vis; sn._ep.style.visibility = vis ? '' : 'hidden'; if(sn === sTdm) pageToudoum(vis); else if(sn === sSav) couleurScene(); }
+        }
+        sn._ep.style.transform = 'translate3d(0,' + dy.toFixed(2) + 'px,0)';
+        if(sn === sSav){                               /* les grands mots */
+          if(motsDefile){
+            var dx = Math.max(0, piste.scrollWidth - window.innerWidth * .93);
+            piste.style.transform = 'translate3d(' + (-doux(p) * dx).toFixed(2) + 'px,0,0)';
+          } else if(motsPile) majPileTemps(sn._vis);
+          else majRoule(p);
+        }
+      });
+      /* le ruban : pendant l'arrivée de la section 2 (savoir-faire) ou 3 (contact) */
+      if(passage) placeRuban((pos - (scenes[passage.q]._top - VH)) / VH); else if(!trans) masqueRuban();
+      /* le deuxième temps de l'arrivée suit le défilement */
+      if(deuxPrets){
+        var ct = pIntro * TOTAL;
+        if(ct !== ctPrec){ ctPrec = ct;                      /* l'arrivée ne bouge plus une fois passée : on ne la recalcule pas à chaque image */
+        tl.forEach(function(a){ a.currentTime = ct; });
+        if(traceM){                                           /* le M se dessine trait après trait */
+          var avM = courbeMain(Math.min(1, ct / M_DUREE));
+          glM.firstChild.style.clipPath = avM >= 1 ? 'none' : traceM.poly(avM * traceM.L);
+        } else {                                              /* au cas où la forme du M ne serait pas lisible : un rideau de gauche à droite */
+          var avR = courbeMain(Math.min(1, ct / M_DUREE));
+          glM.firstChild.style.clipPath = avR >= 1 ? 'none' : 'inset(0 ' + (100 - 100 * avR).toFixed(2) + '% 0 0)';
+        }
+        }
+      }
+      racine.classList.toggle('ui', introFinie && pIntro > .9);
+      var milieu = pos + VH * .5, k2 = -1;
+      scenes.forEach(function(sn, k){ if(k === 1 ? milieu >= sn._top : (k > 1 && pos >= sn._swap)) k2 = k - 1; });
+      ecrisRubrique(k2);
+      indice.classList.toggle('cache', pos > 30);
+    }
+    posAvant = pos;
+    requestAnimationFrame(image);
+  }
+
+  /* ---------- le menu ----------
+     Le trait en haut à droite ouvre le menu (il se couche à la verticale). Un choix saute directement à la rubrique, sous le
+     voile du menu, puis le menu s'efface : pas de longue glissade à travers toute la page. */
+  var burger = document.getElementById('burger'), menu = document.getElementById('menu');
+  /* le menu s'ouvre et se ferme comme on change de page : le ruban passe d'un seul mouvement, et c'est sous lui, quand il
+     couvre l'écran, que le menu apparaît ou disparaît (et qu'on saute à la rubrique choisie) */
+  function basculeMenu(ouvre, auMilieu){
+    /* plus de ruban pour le menu : il apparaît et disparaît en fondu ; un choix saute à la rubrique sous le menu encore opaque */
+    var ok = !trans && !passage;
+    if(ok){
+      if(auMilieu) auMilieu();
+      racine.classList.toggle('menu-ouvert', ouvre);
+      burger.setAttribute('aria-expanded', ouvre ? 'true' : 'false');
+      burger.setAttribute('aria-label', ouvre ? 'Fermer le menu' : 'Ouvrir le menu');
+      burger.classList.toggle('croix', ouvre);                     /* les lignes se croisent tout de suite, sans attendre le ruban */
+      if(!ouvre){                                                  /* en fermant : on décroise d'abord, l'écart du survol vient après */
+        burger.classList.add('decroise'); clearTimeout(basculeMenu._t);
+        basculeMenu._t = setTimeout(function(){ burger.classList.remove('decroise'); }, 620);
+      }
+    }
+  }
+
+  function placeRubrique(nom){                                   /* le défilement où s'affiche chaque rubrique */
+    var y = 0;
+    if(nom === 'manifeste') y = 0;                                /* le paragraphe, posé en bas à gauche, comme à l'arrivée */
+    else if(nom === 'savoir-faire') y = sSav._top + (motsPile ? .72 : .21) * (sSav._h - VH);     /* la pile au complet, ou le premier mot tout juste entré */
+    else if(nom === 'contact') y = document.getElementById('contact')._top;
+    return Math.max(0, Math.min(Math.round(y), document.documentElement.scrollHeight - window.innerHeight));
+  }
+  function saute(y){
+    passage = null; finAbsorbe = 0; figeJusqua = 0;
+    window.scrollTo(0, y); pos = y; vitesse = 0; derniere = -1;
+  }
+  burger.addEventListener('click', function(){ basculeMenu(!racine.classList.contains('menu-ouvert')); });
+  menu.addEventListener('click', function(ev){
+    var a = ev.target.closest ? ev.target.closest('a[data-vers]') : null;
+    if(!a) return;
+    ev.preventDefault();
+    var nom = a.getAttribute('data-vers');
+    basculeMenu(false, function(){ saute(placeRubrique(nom)); });
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && racine.classList.contains('menu-ouvert')){ basculeMenu(false); burger.focus(); }
+  });
+
+  /* ---------- départ ---------- */
+  var attendPolices = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(function(r){ setTimeout(r, 1200); })]) : Promise.resolve();
+  attendPolices.then(function(){
+    mesure(); requestAnimationFrame(image);
+    requestAnimationFrame(arrivee);
+  });
+  window.addEventListener('resize', mesure);
+})();
+</script>
+</body>
+</html>

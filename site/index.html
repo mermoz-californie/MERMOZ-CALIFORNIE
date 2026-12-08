@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="dark">
+<title>Mermoz Californie, studio de création d’identité à Paris</title>
+<meta name="description" content="Mermoz Californie est un studio indépendant de création d’identité, à Paris. Stratégie, identité visuelle, campagne.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/site.css">
+<style>
+:root{ --object: var(--police); }
+/* ------------------------------------------------------------
+   1. LE NOM, qui devient M—C
+
+   Dans l'ordre (d'après la séquence de référence) :
+     1. « MERMOZ CALIFORNIE » s'écrit au centre, lettre à lettre, derrière un masque ;
+     2. un grand M et un grand C montent de chaque côté ;
+     3. le nom rapetisse et les deux grandes lettres se rapprochent, jusqu'à ce que
+        le nom ne soit plus qu'un trait horizontal : M — C ;
+     4. « M — C » monte prendre la place du logo en rapetissant.
+   Tout est fait avec des transformations : rien ne change de mise en page en cours de route.
+   ------------------------------------------------------------ */
+.marque{
+  --f: clamp(15px, 4.7vw, 76px);                 /* la taille du nom */
+  --F: calc(var(--f) * 3.4);                     /* la taille du grand M et du grand C */
+  position: fixed; z-index: 70;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--object); font-weight: 400; text-transform: uppercase;
+  font-size: var(--f);
+  letter-spacing: .01em; line-height: 1.1; white-space: nowrap;
+  color: var(--blanc);
+}
+.marque a{ display: block; }
+.marque .lock{ position: relative; display: inline-block; }
+.marque .mid{ display: inline-block; transform-origin: 50% 50%; }
+.marque .m{
+  position: relative;
+  display: inline-block; vertical-align: bottom; overflow: hidden;
+  padding: .02em .04em; margin: -.02em -.04em;          /* le masque ne rogne pas les bords des lettres */
+}
+.marque .l, .marque .gl{ display: inline-block; }
+.marque .esp{ display: inline-block; vertical-align: bottom; width: .3em; height: 1.1em; }
+.js .marque:not(.fin) .l, .js .marque:not(.fin) .gl{ transform: translateY(112%); }   /* avant le départ, tout est sous le masque */
+
+/* le grand M (à gauche) et le grand C (à droite), centrés sur le milieu des capitales du nom */
+.marque .gk{
+  position: absolute; top: 50%;
+  font-size: var(--F); line-height: 1.1;
+  margin-top: calc(-.57em + var(--corr, 0px));
+  overflow: hidden; padding: .02em .04em;
+}
+.marque .gm{ right: calc(100% + .05em); }
+.marque .gc{ left: calc(100% + .05em); }
+/* le trait qui prend la place du nom */
+.marque .tiret{
+  position: absolute; left: 50%; top: calc(50% + var(--cap, 0px));
+  width: calc(.5 * var(--F)); height: calc(.08 * var(--F));
+  margin: calc(-.04 * var(--F)) 0 0 calc(-.25 * var(--F));
+  background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; pointer-events: none;
+}
+
+/* l'état final : « M — C » à la place du logo (le nom, caché, ne sert plus qu'à garder la place du trait) */
+.marque.fin{ --f: calc(26px / 3.4); top: var(--haut-logo, 56px); }
+.marque.fin .mid{ display: inline-block; width: calc(.5 * var(--F)); height: 1px; overflow: hidden; visibility: hidden; transform: none; }
+.marque.fin .gl{ transform: none; }
+.marque.fin .gk{ transform: none; }
+.marque.fin .tiret{ transform: none; }
+
+
+/* l'accueil : le nom s'écrit au centre puis devient M–C, et les liens de l'en-tête attendent la fin */
+.js .entete .lien-entete{ opacity: 0; }
+.js.pret .entete .lien-entete{ opacity: 1; transition: opacity .9s var(--ease) .15s; }
+.marque{ transition: opacity .4s var(--ease); }
+.marque.cache{ opacity: 0 !important; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="marque" id="marque">
+  <a href="index.html" aria-label="Mermoz Californie, accueil"><span class="lock" aria-hidden="true"><span class="mid"></span><span class="gk gm"><span class="gl">M</span></span><span class="gk gc"><span class="gl">C</span></span><span class="tiret"></span></span></a>
+</div>
+<header class="entete">
+  <a class="lien-entete gauche" href="travaux.html">Travaux</a>
+  <span></span>
+  <button class="lien-entete droite" id="bouton-menu" type="button" aria-expanded="false" aria-controls="volet">Menu</button>
+</header>
+<nav class="volet" id="volet" aria-label="Menu" aria-hidden="true">
+  <ul>
+    <li><a href="travaux.html">Travaux</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="reflexion.html">Réflexion</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <h1 class="sr">Mermoz Californie, studio indépendant de création d’identité à Paris</h1>
+  <section class="film-fond" aria-label="Film">
+    <video src="media/lfm/boucle.mp4" poster="media/lfm/film-poster.jpg" muted loop playsinline autoplay data-boucle></video>
+    <button class="bouton-film" type="button" data-film>Voir le film</button>
+    <a class="descendre" href="#enonces" aria-label="Descendre">↓</a>
+  </section>
+  <section class="enonces" id="enonces">
+    <div class="enonce"><p>Si vous ne deviez retenir qu’une chose de nous : chercher la ligne.</p></div>
+    <div class="enonce"><p>Mermoz Californie est un studio indépendant de création d’identité. Nous n’inventons rien : chaque marque porte déjà son histoire, ses convictions, sa singularité.</p></div>
+    <div class="enonce"><p>Souvent, elle les regarde juste de trop près. Notre rôle, c’est d’élargir le champ de vision.</p></div>
+    <div class="enonce"><p>L’analyse d’abord, pour repérer ce qui est solide. L’intuition ensuite, pour ouvrir l’angle et montrer toute l’étendue de ce qui était déjà là.</p></div>
+    <div class="enonce"><p>Si c’est la marque que vous voulez tenir, ou le travail que vous voulez faire, nous sommes votre studio.</p></div>
+  </section>
+</main>
+<footer class="pied">
+  <div class="pied-grille fondu">
+    <div>
+      <p class="label">Trouver</p>
+      <h5>Paris</h5>
+      <p>Studio de création indépendant.<br><a class="souligne" href="mailto:creation@mermoz-californie.com">creation@mermoz-californie.com</a></p>
+    </div>
+    <div>
+      <p class="label">Suivre</p>
+      <ul class="liens-maj">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="label">Écrire</p>
+      <ul class="liens-maj">
+        <li><a href="mailto:creation@mermoz-californie.com?subject=Nouveau%20projet">Nouveau projet</a></li>
+        <li><a href="mailto:creation@mermoz-californie.com?subject=Presse">Presse</a></li>
+        <li><a href="mailto:creation@mermoz-californie.com?subject=Rejoindre%20le%20studio">Rejoindre le studio</a><span class="fleche" aria-hidden="true">↗</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">
+    <p>©2026 Mermoz Californie</p>
+    <nav aria-label="Informations légales">
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="llm.html">LLM</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="lecteur" id="lecteur" role="dialog" aria-label="Film La France Mutualiste">
+  <button class="fermer" type="button">Fermer</button>
+  <video src="media/lfm/film.mp4" poster="media/lfm/film-poster.jpg" controls playsinline preload="none"></video>
+</div>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  var racine = document.documentElement;
+  var marque = document.getElementById('marque');
+  var calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* l'animation du nom ne se joue qu'une fois par visite */
+  try{ if(sessionStorage.getItem('mc-vu')) calme = true; sessionStorage.setItem('mc-vu', '1'); }catch(e){}
+  /* ---------- le nom : chaque lettre derrière son masque ---------- */
+  var NOM = 'MERMOZ CALIFORNIE';
+  var mid = marque.querySelector('.mid');
+  var glM = marque.querySelector('.gm'), glC = marque.querySelector('.gc'), tiret = marque.querySelector('.tiret');
+  var lettres = [];
+  NOM.split('').forEach(function(ch, i){
+    if(ch === ' '){
+      var e = document.createElement('span'); e.className = 'esp'; mid.appendChild(e); return;
+    }
+    var m = document.createElement('span'); m.className = 'm';
+    var l = document.createElement('span'); l.className = 'l'; l.textContent = ch;
+    m.appendChild(l); mid.appendChild(m);
+    lettres.push({ i: i, l: l });
+  });
+
+  /* ---------- la place du logo dans l'en-tête ---------- */
+  function centreEntete(){ return document.querySelector('.entete').getBoundingClientRect().height / 2; }
+  function placeLogo(){ marque.style.setProperty('--haut-logo', centreEntete() + 'px'); }
+  placeLogo();
+  window.addEventListener('resize', placeLogo);
+
+  /* ---------- le déroulé de l'arrivée ---------- */
+  var EXPO = 'cubic-bezier(.16, 1, .3, 1)';          /* arrive vite, se pose longuement */
+  var SOUPLE = 'cubic-bezier(.76, 0, .24, 1)';       /* part en douceur, arrive en douceur */
+  /* ?ralenti=4 déroule l'arrivée quatre fois plus lentement, pour la regarder de près */
+  var K = parseFloat((/[?&]ralenti=([\d.]+)/.exec(location.search) || [0, 1])[1]) || 1;
+  function attend(ms){ return new Promise(function(r){ setTimeout(r, ms * K); }); }
+  function fini(){
+    marque.getAnimations({ subtree: true }).forEach(function(a){ a.cancel(); });
+    marque.classList.add('fin');
+  }
+
+  /* l'écart entre le milieu des capitales et le milieu de la ligne, en fraction de la taille du texte :
+     il sert à centrer le grand M, le grand C et le trait sur le milieu des capitales du nom */
+  function ecartCapitales(){
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = '400 100px Object, "Helvetica Neue", Arial, sans-serif';
+    var mm = c.measureText('M');
+    var fa = mm.fontBoundingBoxAscent, fd = mm.fontBoundingBoxDescent, cap = mm.actualBoundingBoxAscent;
+    if(!fa || !cap) return -.03;
+    var ligne = 110;                                  /* 1,1 de hauteur de ligne, sur une taille de 100 */
+    var base = (ligne - (fa + fd)) / 2 + fa;
+    return ((base - cap / 2) - ligne / 2) / 100;
+  }
+
+  /* ?anim=reduit : l'autre version (le nom rapetisse d'un bloc) */
+  var variante = /[?&]anim=reduit/.test(location.search) ? 'reduit' : 'mange';
+
+  /* à quelle fraction de la durée le mouvement a-t-il parcouru la fraction p du trajet ? (courbe de Bézier inversée) */
+  function tempsPourAvancement(p, x1, y1, x2, y2){
+    function bz(u, a, b){ return 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u; }
+    var lo = 0, hi = 1, u = .5;
+    for(var i = 0; i < 40; i++){ u = (lo + hi) / 2; if(bz(u, y1, y2) < p) lo = u; else hi = u; }
+    return bz(u, x1, x2);
+  }
+
+  function arrivee(){
+    if(calme || !marque.animate){ marque.classList.add('fin'); racine.classList.add('pret'); return; }
+
+    var f = parseFloat(getComputedStyle(marque).fontSize), F = 3.4 * f, dEm = ecartCapitales();
+    marque.style.setProperty('--cap', (dEm * f) + 'px');
+    marque.style.setProperty('--corr', (dEm * (f - F)) + 'px');
+
+    /* 1. le nom s'écrit : les lettres montent, du centre vers les bords ; l'espacement se resserre */
+    var centre = (lettres.length) / 2;
+    lettres.forEach(function(x, k){
+      x.l.animate([{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
+        { duration: 1250 * K, delay: (80 + Math.abs(k - centre) * 46) * K, easing: EXPO, fill: 'forwards' });
+    });
+    mid.animate([{ letterSpacing: '.18em' }, { letterSpacing: '.01em' }],
+      { duration: 2100 * K, easing: EXPO, fill: 'forwards' });
+
+    attend(1650).then(function(){
+      /* 2. le grand M et le grand C montent de chaque côté (avant même que le nom ait fini de s'écrire) */
+      glM.firstChild.animate([{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
+        { duration: 800 * K, easing: EXPO, fill: 'forwards' });
+      glC.firstChild.animate([{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
+        { duration: 800 * K, delay: 90 * K, easing: EXPO, fill: 'forwards' });
+      return attend(950);
+    }).then(function(){
+      var wNom = mid.getBoundingClientRect().width, wTrait = .5 * F;
+      if(variante === 'reduit'){
+        /* 3 (variante) : le nom rapetisse d'un bloc jusqu'à n'être plus qu'un trait */
+        var fin = wTrait / wNom, dx = wNom * (1 - fin) / 2;
+        var opt = { duration: 1250 * K, easing: SOUPLE, fill: 'forwards' };
+        mid.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + fin + ')' }], opt);
+        mid.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], opt);
+        tiret.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(0)', offset: .68 }, { transform: 'scaleX(1)' }], opt);
+        glM.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + dx + 'px)' }], opt);
+        glC.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-dx) + 'px)' }], opt);
+        return attend(1250 + 220);
+      }
+
+      /* 3. le M et le C avancent l'un vers l'autre et « mangent » le nom : chaque lettre sort par le haut
+            à l'instant où le grand M (ou le grand C) l'atteint. Ce qui reste au milieu devient le trait. */
+      var gap = .05 * F, dxM = (wNom - wTrait) / 2, D = 1800 * K;
+      var opt2 = { duration: D, easing: SOUPLE, fill: 'forwards' };
+      glM.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + dxM + 'px)' }], opt2);
+      glC.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-dxM) + 'px)' }], opt2);
+      var rn = mid.getBoundingClientRect(), finLettres = 0;
+      lettres.forEach(function(x){
+        var r = x.l.getBoundingClientRect();
+        var c = r.left + r.width / 2 - rn.left;                       /* le centre de la lettre, depuis le bord gauche du nom */
+        /* la part du trajet à faire avant de l'atteindre ; les lettres du milieu, que le M et le C n'atteindront
+           qu'à la toute fin, partent plus tôt : elles doivent avoir disparu avant que le trait n'apparaisse */
+        var p = Math.min((Math.min(c, wNom - c) + gap) / dxM, .8);
+        var quand = tempsPourAvancement(p, .76, 0, .24, 1) * D;          /* à quel moment, avec la courbe du mouvement */
+        var debut = Math.max(0, quand - 160 * K);
+        finLettres = Math.max(finLettres, debut + 420 * K);
+        x.l.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-112%)' }],
+          { duration: 420 * K, delay: debut, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
+      });
+      /* le trait ne commence à se dessiner qu'une fois toutes les lettres parties */
+      var depart = Math.min(.92 * D, finLettres - 80 * K);
+      tiret.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+        { duration: D - depart + 150 * K, delay: depart, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
+      return attend(1800 + 220);
+    }).then(function(){
+      /* 4. « M — C » monte dans l'en-tête en rapetissant */
+      var s = 26 / F, dy = centreEntete() - window.innerHeight / 2;
+      var wM = glM.getBoundingClientRect().width, wC = glC.getBoundingClientRect().width;
+      var dxc = -((wC - wM) / 2) * s;               /* le M et le C n'ont pas la même largeur : on recentre le tout */
+      var vol = marque.animate([
+        { transform: 'translate(-50%, -50%) scale(1)' },
+        { transform: 'translate(calc(-50% + ' + dxc + 'px), calc(-50% + ' + dy + 'px)) scale(' + s + ')' }
+      ], { duration: 1150 * K, easing: SOUPLE, fill: 'forwards' });
+      attend(750).then(function(){ racine.classList.add('pret'); });         /* 5. la page apparaît */
+      return vol.finished;
+    }).then(function(){
+      /* on garde l'état animé tel quel (aucun saut) ; si la fenêtre change de taille, on passe à l'état fixe */
+      window.addEventListener('resize', fini, { once: true });
+    }, fini);
+  }
+  var pretes = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(function(r){ setTimeout(r, 1200); })])
+    : Promise.resolve();
+  pretes.then(function(){ requestAnimationFrame(arrivee); });
+
+
+  /* le M–C suit l'en-tête : il s'efface quand on descend */
+  var entete = document.querySelector('.entete');
+  new MutationObserver(function(){ marque.classList.toggle('cache', entete.classList.contains('cache') && racine.classList.contains('pret')); })
+    .observe(entete, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+</body>
+</html>

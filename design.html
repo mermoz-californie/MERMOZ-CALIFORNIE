@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr" class="js">
+<head>
+<meta charset="utf-8">
+<script>
+  /* cette page s'ouvre dans l'accueil (index12), sous le ruban, sans rechargement : on y va tout de suite.
+     Sans script, la page ci-dessous reste lisible telle quelle. */
+  location.replace('index12.html' + location.search + '#design');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design — Mermoz Californie</title>
+<meta name="theme-color" content="#111111">
+<style>
+/* ============================================================
+   MERMOZ CALIFORNIE — page « Design » (ouverte depuis index12, au clic sur le mot)
+   Même typographie, mêmes marges et même ruban que l'accueil. Le texte suit la langue du navigateur
+   (ou ?lang=en / ?lang=fr). Cette page est générée par un gabarit commun à identite.html et design.html.
+   ============================================================ */
+@font-face{
+  font-family: 'Object';
+  src: url('assets/fonts/PPObjectSans/PPObjectSans-Regular.woff2') format('woff2'),
+       url('assets/fonts/PPObjectSans/PPObjectSans-Regular.woff') format('woff'),
+       local('PP Object Sans Regular'), local('PPObjectSans-Regular');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+:root{
+  --fond: #111111; --blanc: #FFFFFF;
+  --police: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.4, 0, .2, 1); --sortie: cubic-bezier(.16, 1, .3, 1);
+  --marge: clamp(20px, 2.2vw, 32px);
+  --cols: 12; --gout: clamp(12px, 1.4vw, 24px);
+  --col: calc((100vw - 2 * var(--marge) - (var(--cols) - 1) * var(--gout)) / var(--cols));
+  --logo-bas: 14px;
+  --entete: clamp(44px, 3.4vw, 54px);
+}
+*{ box-sizing: border-box; }
+html{ background: var(--fond); }
+body{
+  margin: 0; min-height: 100svh; background: var(--fond); color: var(--blanc);
+  font-family: var(--police); font-weight: 400; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a{ color: inherit; text-decoration: none; }
+
+/* l'en-tête : le nom en haut à gauche (comme sur l'accueil, une fois posé), « Fermer » à droite */
+.logo, .fermer{
+  position: fixed; z-index: 70; top: var(--logo-bas); height: var(--entete);
+  display: flex; align-items: center; text-transform: uppercase;
+}
+.logo{ left: var(--marge); font-size: clamp(13px, 1.1vw, 16px); letter-spacing: .01em; -webkit-text-stroke: .3px currentColor; }
+.voile{                                                   /* sous l'en-tête : le texte qui remonte passe dessous sans gêner le logo */
+  position: fixed; z-index: 60; top: 0; left: 0; right: 0; pointer-events: none;
+  height: calc(var(--entete) + var(--logo-bas) + 22px);
+  background: linear-gradient(var(--fond) 72%, rgba(17, 17, 17, 0));
+}
+.fermer{ right: var(--marge); font-size: 12px; letter-spacing: .09em; gap: .6em; }
+.fermer i{ position: relative; width: 14px; height: 14px; display: inline-block; transition: transform .6s var(--sortie); }
+.fermer i::before, .fermer i::after{ content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: currentColor; transform: rotate(45deg); }
+.fermer i::after{ transform: rotate(-45deg); }
+.fermer:hover i{ transform: rotate(90deg); }
+
+/* le contenu : le grand mot, puis le texte sur les colonnes 1 à 8, puis le lien vers l'autre page */
+main{ padding: 0 var(--marge); }
+/* le texte, posé en bas du premier écran au-dessus de la rubrique et d'Écrire ; en défilant il monte sous l'en-tête et le lien vers l'autre page arrive */
+.ecran{
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 7vh);
+}
+.sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* le nom de la page, pour les lecteurs d'écran seulement */
+.titre{
+  margin: 0; font-weight: 400; text-transform: lowercase;
+  font-size: clamp(54px, min(15vw, 24vh), 260px); line-height: .98; letter-spacing: -.03em; white-space: nowrap;
+}
+.titre .rm{ display: inline-block; vertical-align: bottom; overflow: hidden; padding: .16em .04em .3em; margin: -.16em -.04em -.3em; }
+.titre .rl{ display: inline-block; transform: translateY(125%); }
+.vu .titre .rl{ transform: none; transition: transform 1.1s var(--sortie) calc(var(--j) * 45ms); }
+
+.texte{
+  max-width: calc(8 * var(--col) + 7 * var(--gout));
+  font-size: clamp(22px, min(2.8vw, 4.5vh), 54px); line-height: 1.32; letter-spacing: -.012em; text-transform: uppercase;
+}
+.texte p{ margin: 0; }
+.texte p + p{ margin-top: 1.32em; }                 /* une ligne sautée entre deux paragraphes, pas plus */
+/* chaque paragraphe monte et apparaît quand il entre à l'écran */
+.texte p{ opacity: 0; transform: translateY(1.2em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie); }
+.texte p.vu{ opacity: 1; transform: none; }
+
+.suite.ecran{ padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 2vh); }   /* le lien descend un peu plus près du bas */
+.suite a{
+  display: inline-flex; align-items: baseline; gap: .25em; text-transform: lowercase;
+  font-size: clamp(40px, min(7vw, 12vh), 130px); line-height: 1; letter-spacing: -.03em;
+  opacity: 0; transform: translateY(.4em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie);
+}
+.suite a.vu{ opacity: 1; transform: none; }
+.suite .fl{ display: inline-block; font-size: .5em; transition: transform .5s var(--sortie); }
+.suite a:hover .fl{ transform: translate(.2em, -.2em); }
+
+/* en bas : la rubrique à gauche, Écrire à droite (comme sur l'accueil) */
+.etat, .ecrire{ position: fixed; z-index: 55; bottom: clamp(20px, 3.2vh, 34px); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; margin: 0; }
+.etat{ left: var(--marge); }
+.ecrire{ right: var(--marge); display: inline-flex; gap: .55em; }
+.ecrire span{ display: inline-block; transition: transform .45s var(--sortie); }
+.ecrire:hover span{ transform: translate(.22em, -.22em); }
+
+/* le ruban : à l'ouverture, la page commence dessous et il finit de passer ; en partant, il remonte couvrir l'écran */
+.rive{ position: fixed; left: 0; right: 0; top: 0; height: 12px; background: var(--fond); z-index: 2147483000; pointer-events: none; }   /* Safari colore sa barre d'après le haut de la page : ce filet la garde noire */
+.ruban{ position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; display: none; }
+.bande{ position: absolute; left: -2vw; width: 104vw; top: 0; height: 100vh; transform-origin: 0 0; transform: translateY(var(--y, 120vh)) scaleY(var(--e, .1)); will-change: transform; }
+.bande--bleu{ background: #1969C2; } .bande--cyan{ background: #81DDFF; } .bande--jaune{ background: #EDFF9B; }
+.bande--rose{ background: #F4BDD2; } .bande--corail{ background: #F94144; }
+
+@media (max-width: 1023px){
+  :root{ --cols: 4; --marge: 20px; --gout: 12px; }
+  .texte{ font-size: clamp(19px, 5.2vw, 36px); line-height: 1.34; }
+  .titre{ font-size: clamp(44px, min(17.5vw, 21vh), 140px); }
+}
+@media (prefers-reduced-motion: reduce){
+  .titre .rl, .texte p, .suite a{ transform: none !important; opacity: 1 !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="rive" aria-hidden="true"></div>
+<div class="voile" aria-hidden="true"></div>
+<a class="logo" href="index12.html#savoir-faire" data-ruban>Mermoz Californie</a>
+<a class="fermer" href="index12.html#savoir-faire" data-ruban><span class="lib" data-fr="Fermer" data-en="Close">Fermer</span><i aria-hidden="true"></i></a>
+
+<main>
+  <h1 class="sr" id="titre" data-fr="design" data-en="design">design</h1>
+  <div class="texte" id="texte">
+      <section class="ecran"><div class="bloc">
+        <p>Des plateformes stratégiques qui clarifient, des identités visuelles qui s’imposent, des systèmes graphiques pensés pour durer et s’appliquer partout, du logo à la campagne. Tout ce qui permet à une marque d’être reconnue, et reconnue pour ce qu’elle est.</p>
+      </div></section>
+  </div>
+  <template id="texte-en">
+      <section class="ecran"><div class="bloc">
+        <p>Brand platforms that bring clarity. Visual identities that make their mark. Design systems made to last and work everywhere, from logo to campaign. Everything a brand needs to be recognised, and for the right reasons.</p>
+      </div></section>
+  </template>
+  <nav class="suite ecran"><a href="identite.html" data-ruban><span class="lib" data-fr="identité" data-en="identity">identité</span><span class="fl" aria-hidden="true">↗</span></a></nav>
+</main>
+
+<p class="etat"><span class="lib" data-fr="Design" data-en="Design">Design</span></p>
+<a class="ecrire" href="mailto:creation@mermoz-californie.com"><span class="lib" data-fr="Écrire" data-en="Write">Écrire</span><span aria-hidden="true">↗</span></a>
+
+<div class="ruban" id="ruban" aria-hidden="true">
+  <i class="bande bande--bleu"></i><i class="bande bande--cyan"></i><i class="bande bande--jaune"></i><i class="bande bande--rose"></i><i class="bande bande--corail"></i>
+</div>
+
+<script>
+(function(){
+  var racine = document.documentElement;
+  var calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- la langue : anglais pour un navigateur réglé en anglais (ou ?lang=en / ?lang=fr) ---------- */
+  var q = /[?&]lang=(fr|en)/.exec(location.search), langs = navigator.languages || [navigator.language || 'fr'];
+  var en = q ? q[1] === 'en' : /^en\b/i.test(langs[0] || '');
+  if(en){
+    racine.lang = 'en';
+    [].forEach.call(document.querySelectorAll('[data-en]'), function(e){ e.textContent = e.getAttribute('data-en'); });
+    document.getElementById('texte').innerHTML = document.getElementById('texte-en').innerHTML;
+    document.title = document.querySelector('.etat .lib').textContent + ' — Mermoz Californie';
+  }
+  /* les liens internes gardent le choix de langue forcé */
+  if(q) [].forEach.call(document.querySelectorAll('a[data-ruban]'), function(a){
+    var h = a.getAttribute('href'), i = h.indexOf('#');
+    a.setAttribute('href', i < 0 ? h + location.search : h.slice(0, i) + location.search + h.slice(i));
+  });
+
+  /* ---------- le ruban (le même qu'à l'accueil) ----------
+     Six bords (haut du bleu … bas du corail) font chacun le trajet du bas de l'écran jusqu'en haut, avec une courbe douce,
+     l'un un peu après l'autre. p = 0 : rien ; p = .5 : l'écran est couvert ; p = 1 : le ruban est sorti par le haut. */
+  var ruban = document.getElementById('ruban'), bandes = [].slice.call(ruban.querySelectorAll('.bande'));
+  var DECALAGE = .1, COURSE = 1 - bandes.length * DECALAGE, DEMI = 400;      /* DEMI : la durée d'une moitié de passage (ms) */
+  function borne(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function courbe(s){ return .5 - .5 * Math.cos(Math.PI * s); }
+  function placeRuban(p){
+    var y = [], vh = window.innerHeight;
+    for(var j = 0; j <= bandes.length; j++) y[j] = 101 - 102 * courbe(borne((p - j * DECALAGE) / COURSE));
+    for(var i = 0; i < bandes.length; i++){
+      bandes[i].style.setProperty('--e', String((y[i + 1] - y[i] + .3) / 100));
+      bandes[i].style.setProperty('--y', (y[i] * vh / 100).toFixed(2) + 'px');
+    }
+    ruban.style.display = (y[0] < 99.9 && y[bandes.length] > .1) ? 'block' : 'none';
+  }
+  function joue(de, a, fin){
+    var t0 = null;
+    function pas(t){
+      if(t0 === null) t0 = t;
+      var s = borne((t - t0) / DEMI);
+      placeRuban(de + (a - de) * s);
+      if(s < 1) requestAnimationFrame(pas); else if(fin) fin();
+    }
+    requestAnimationFrame(pas);
+  }
+
+  /* ---------- l'ouverture : sous le ruban s'il vient de l'accueil, puis le mot monte et le texte apparaît ---------- */
+  var duRuban = false;
+  try{ duRuban = sessionStorage.getItem('mc-ruban') === '1'; sessionStorage.removeItem('mc-ruban'); }catch(_){}
+  function revele(){
+    requestAnimationFrame(function(){ document.body.classList.add('vu'); });
+    var cibles = [].slice.call(document.querySelectorAll('.texte p, .suite a'));
+    if(!('IntersectionObserver' in window)){ cibles.forEach(function(c){ c.classList.add('vu'); }); return; }
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('vu'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    cibles.forEach(function(c, k){ c.style.transitionDelay = (.35 + k * .12) + 's'; io.observe(c); });
+  }
+  if(duRuban && !calme){ placeRuban(.5); setTimeout(function(){ joue(.5, 1); }, 60); setTimeout(revele, 300); }
+  else revele();
+
+  /* ---------- le défilement ralenti (comme sur l'accueil) ----------
+     Un cran de molette ou un geste de trackpad fait avancer la page de VITESSE_MOLETTE fois ce que ferait le navigateur, et
+     elle glisse jusque-là en douceur. Clavier, barre de défilement et téléphone restent ceux du navigateur. */
+  var VITESSE_MOLETTE = .42, DOUCEUR = .75;
+  var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  var but = window.pageYOffset, cour = but, anime = false, avant = 0;
+  function maxY(){ return document.documentElement.scrollHeight - window.innerHeight; }
+  function glisse(t){
+    var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;
+    cour += (but - cour) * (1 - Math.exp(-dt * 5 / DOUCEUR));
+    if(Math.abs(but - cour) < .4){ cour = but; anime = false; }
+    window.scrollTo(0, cour);
+    if(anime) requestAnimationFrame(glisse); else avant = 0;
+  }
+  if(!calme && !tactile) window.addEventListener('wheel', function(e){
+    if(e.ctrlKey || part) return;
+    e.preventDefault();
+    if(!anime){ cour = but = window.pageYOffset; }
+    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+    but = Math.max(0, Math.min(maxY(), but + dy * VITESSE_MOLETTE));
+    if(!anime){ anime = true; requestAnimationFrame(glisse); }
+  }, { passive: false });
+
+  /* ---------- le dernier paragraphe et le lien ----------
+     Après le texte, il n'y a pas d'écran vide : en défilant, le texte monte jusque sous l'en-tête et le lien
+     vers l'autre page arrive en bas du même écran. La hauteur du bloc du lien est calculée pour ça. */
+  var suite = document.querySelector('.suite'), ecrans = document.querySelectorAll('.texte .ecran');
+  function cale(){
+    var der = ecrans[ecrans.length - 1]; if(!der || !suite) return;
+    var p = der.querySelector('.bloc'), PB = parseFloat(getComputedStyle(der).paddingBottom) || 0;
+    var entete = document.querySelector('.logo').getBoundingClientRect();
+    var T = entete.bottom + 36;                                          /* la place du paragraphe à la fin : juste sous l'en-tête */
+    var lien = suite.querySelector('a').offsetHeight;
+    var PBs = parseFloat(getComputedStyle(suite).paddingBottom) || 0;
+    var S = Math.max(lien + PBs + 24, window.innerHeight - T - PB - p.offsetHeight);
+    suite.style.minHeight = S + 'px'; suite.style.height = S + 'px';
+  }
+  cale();
+  window.addEventListener('resize', cale);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(cale);
+
+  /* ---------- en partant (Fermer, le logo, l'autre page) : le ruban monte couvrir l'écran, puis on change de page ---------- */
+  var part = false;
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[data-ruban]') : null;
+    if(!a || part || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault(); part = true;
+    try{ sessionStorage.setItem('mc-ruban', '1'); }catch(_){}
+    var h = a.href;
+    if(calme){ location.href = h; return; }
+    joue(0, .5, function(){ location.href = h; });
+  });
+  /* revenu ici par le bouton Précédent (page gardée en mémoire) : le ruban finit de passer */
+  window.addEventListener('pageshow', function(e){ if(e.persisted && part){ part = false; joue(.5, 1); } });
+})();
+</script>
+</body>
+</html>
