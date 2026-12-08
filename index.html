@@ -317,15 +317,16 @@ html:not(.js) .tdm .tl{ transform: none; }
 .ecrire:hover span{ transform: translate(.22em, -.22em); }
 .indice{ left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); opacity: .5; transition: opacity .8s var(--ease); }
 .indice.cache{ opacity: 0; }
-/* en bas du contact, au centre : la mention et le lien vers la page pour les IA, en grisé */
+/* en bas du contact, en grisé : LLM au centre ; à droite, ©Mermoz-Californie remplace « Écrire » */
 .pied-site{
-  position: absolute; left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); margin: 0;
+  position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.2vh, 34px); margin: 0; height: 1.3em;
   white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
 }
-.pied-site a{ position: absolute; left: 100%; margin-left: clamp(56px, 9vw, 150px); }   /* la mention est centrée ; LLM à sa droite, bien à l'écart */
-.pied-site a{ text-decoration: none; transition: color .3s; }
+.pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; }
 .pied-site a:hover{ color: var(--blanc); }
-@media (max-width: 700px){ .pied-site{ bottom: calc(clamp(20px, 3.2vh, 34px) + 26px); } }   /* sur téléphone, une ligne au-dessus de Contact / Écrire */
+.pied-site span{ position: absolute; right: var(--marge); }
+html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; }
+@media (max-width: 700px){ .pied-site a{ bottom: 26px; } }   /* sur téléphone, LLM une ligne au-dessus */
 .js .etat, .js .ecrire, .js .indice{ opacity: 0; }
 .js.ui .etat, .js.ui .ecrire{ opacity: 1; transition: opacity 1s var(--ease) .3s; }
 .js.ui .etat.cache{ opacity: 0; transition: opacity .5s var(--ease); }
@@ -616,7 +617,7 @@ html:not(.js) .roule .rl{ transform: none; }
       <template id="ctn-en">
         <p>We’re small on purpose. Strategy and design go hand in hand.</p>
       </template>
-    </div>  <p class="pied-site"><span>©Mermoz Californie 2026</span><a href="llm.html">LLM</a></p>
+    </div>  <p class="pied-site"><a href="llm.html">LLM</a><span>©Mermoz-Californie</span></p>
     </div>
   </section>
 
@@ -1765,7 +1766,7 @@ html:not(.js) .roule .rl{ transform: none; }
              où le ruban la recouvre à celui où il recouvre la suivante. */
           dy = pos - sn._top;
           var vis = pos >= sn._swap && (k === scenes.length - 1 || pos < scenes[k + 1]._swap);
-          if(vis !== sn._vis){ sn._vis = vis; sn._ep.style.visibility = vis ? '' : 'hidden'; if(sn === sTdm) pageToudoum(vis); else if(sn === sSav) couleurScene(); }
+          if(vis !== sn._vis){ sn._vis = vis; sn._ep.style.visibility = vis ? '' : 'hidden'; if(sn === sTdm) pageToudoum(vis); else if(sn === sSav) couleurScene(); if(sn.id === 'contact') racine.classList.toggle('sur-contact', vis); }
         }
         sn._ep.style.transform = 'translate3d(0,' + dy.toFixed(2) + 'px,0)';
         if(sn === sSav){                               /* les grands mots */
