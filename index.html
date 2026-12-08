@@ -193,7 +193,7 @@ html.page-coeur .voile{ display: none; }
   animation: battement .75s cubic-bezier(.3, 0, .3, 1) .55s 1 both;   /* une seule fois, une fois le ruban passé */
 }
 .coeur svg{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.coeur-mots text{ font-family: var(--object); font-weight: 700; font-size: 11.8px; letter-spacing: -.12px; text-anchor: middle; dominant-baseline: central; }
+.coeur-mot-svg{ fill: #FFFFFF; font-family: var(--object); font-weight: 700; font-size: 11.8px; letter-spacing: -.12px; text-anchor: middle; dominant-baseline: central; }
 .coeur-mot{
   position: relative; margin-top: -8%; color: var(--fond); font-family: var(--object); font-weight: 700;
   font-size: calc(var(--c) * .118); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap;
@@ -642,7 +642,7 @@ html:not(.js) .roule .rl{ transform: none; }
     <div class="coeur-ecran"><div class="coeur-fuite" id="coeur-fuite"><div class="coeur">
       <!-- un seul dessin, découpé dans la forme du cœur : le rouge, les bandes qui passent, et le mot, qui prend sur chaque bande
            la couleur qui s'y lit (noir ou blanc) et disparaît sur la dernière, couleur de la page -->
-      <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath><clipPath id="zone-coeur0"><rect x="-5" width="110" y="-5" height="100"/></clipPath><clipPath id="zone-coeur1"><rect x="-5" width="110" y="-5" height="0"/></clipPath><clipPath id="zone-coeur2"><rect x="-5" width="110" y="-5" height="0"/></clipPath><clipPath id="zone-coeur3"><rect x="-5" width="110" y="-5" height="0"/></clipPath><clipPath id="zone-coeur4"><rect x="-5" width="110" y="-5" height="0"/></clipPath><clipPath id="zone-coeur5"><rect x="-5" width="110" y="-5" height="0"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><g class="coeur-mots"><text x="50" y="41" clip-path="url(#zone-coeur0)" data-en="TA-DUM">TOUDOUM</text><text x="50" y="41" clip-path="url(#zone-coeur1)" data-en="TA-DUM">TOUDOUM</text><text x="50" y="41" clip-path="url(#zone-coeur2)" data-en="TA-DUM">TOUDOUM</text><text x="50" y="41" clip-path="url(#zone-coeur3)" data-en="TA-DUM">TOUDOUM</text><text x="50" y="41" clip-path="url(#zone-coeur4)" data-en="TA-DUM">TOUDOUM</text><text x="50" y="41" clip-path="url(#zone-coeur5)" data-en="TA-DUM">TOUDOUM</text></g></g></svg>
+      <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><text class="coeur-mot-svg" x="50" y="41" data-en="TA-DUM">TOUDOUM</text><rect class="cv" x="-5" width="110" y="95" height="0"/></g></svg>
     </div></div></div>
     <div class="ecran"><div class="bloc">
         <p data-en="Beyond the nod to Netflix’s legendary intro sound design, for us it’s above all a brand’s pulse. What beats behind its name and makes it instantly recognisable. The ta-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Au-delà du clin d’œil au mythique sound design introductif de Netflix, pour nous, c’est surtout le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le toudoum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
@@ -1343,6 +1343,14 @@ html:not(.js) .roule .rl{ transform: none; }
     if(!introFinie){ e.preventDefault(); elanIntro = true; return; }
     if(elanIntro){ if(memeGeste){ e.preventDefault(); return; } elanIntro = false; }
     if(trans){ e.preventDefault(); return; }
+    if(pageOuverte === 'coeur'){                                             /* la page du cœur : un geste, une animation */
+      e.preventDefault();
+      if(coeurAnim || (memeGeste && coeurLance)) return;
+      coeurLance = false;
+      if(Math.abs(e.deltaY) < 3 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      coeurLance = true; coeurGeste(e.deltaY > 0 ? 1 : -1);
+      return;
+    }
     if(pageOuverte){                                                         /* le volet ouvert défile, lentement, lui aussi */
       if(tactile) return;
       e.preventDefault();
@@ -1388,6 +1396,13 @@ html:not(.js) .roule .rl{ transform: none; }
       geste = { x: p.clientX, y: p.clientY, pts: [[performance.now(), p.clientY]], fait: !!(passage || trans) || e.touches.length > 1 };
     }, { passive: true });
     window.addEventListener('touchmove', function(e){
+      if(pageOuverte === 'coeur' && !trans){                     /* la page du cœur : un geste, une animation */
+        if(e.cancelable) e.preventDefault();
+        if(!geste || geste.fait || coeurAnim) return;
+        var q = e.touches[0], ddy = geste.y - q.clientY;
+        if(Math.abs(ddy) >= SEUIL_GESTE && Math.abs(ddy) >= Math.abs(geste.x - q.clientX) * 1.2){ geste.fait = true; coeurGeste(ddy > 0 ? 1 : -1); }
+        return;
+      }
       if(pageOuverte && !trans) return;                          /* le volet ouvert défile lui-même, nativement */
       if(e.cancelable) e.preventDefault();                       /* la page, elle, ne défile jamais toute seule */
       if(!geste || geste.fait || e.touches.length > 1) return;
@@ -1462,6 +1477,7 @@ html:not(.js) .roule .rl{ transform: none; }
     pageOuverte = nom;
     racine.classList.toggle('page-coeur', nom === 'coeur'); fuiteAvant = -1;
     if(texteCoeur) texteCoeur.classList.remove('vu'); if(coeurFuite) coeurFuite.style.visibility = '';
+    coeurEtat = 0; coeurAnim = null;
     racine.classList.add('volet-ouvert'); volet.setAttribute('aria-hidden', 'false');
     var coul = PAGES[nom]; racine.classList.toggle('page-couleur', !!coul); if(coul) racine.style.setProperty('--page', COULEURS[coul]);
     encrePage = !!coul; encreRuban(null);
@@ -1475,28 +1491,41 @@ html:not(.js) .roule .rl{ transform: none; }
   /* au défilement, les bandes du ruban passent dans la forme du cœur (même mouvement que le ruban) ; la dernière, de la couleur
      de la page, efface le cœur ; puis le texte apparaît. En remontant, tout se rejoue à l'envers. */
   var voilesCoeur = [].slice.call(document.querySelectorAll('.coeur-dessin rect.cv')), texteCoeur = document.querySelector('.vpage--coeur .bloc p');
-  var zonesCoeur = [0, 1, 2, 3, 4, 5].map(function(k){ return document.querySelector('#zone-coeur' + k + ' rect'); });
-  var motsCoeur = [].slice.call(document.querySelectorAll('.coeur-mots text')), rougeCoeur = document.querySelector('.coeur-dessin .rouge');
+  var rougeCoeur = document.querySelector('.coeur-dessin .rouge');
   voilesCoeur.forEach(function(r, i){ r.setAttribute('fill', COULEURS[i < 4 ? BASE[i] : 'creme']); });
-  /* le mot : noir sur le rouge, puis noir ou blanc selon la bande, et couleur de la page sur la dernière (il disparaît) */
-  motsCoeur.forEach(function(t, k){ var c = k === 0 ? null : (k < 5 ? BASE[k - 1] : 'creme');
-    t.setAttribute('fill', k === 0 ? '#111111' : c === 'creme' ? COULEURS.creme : (ENCRE_NOIRE[c] ? '#111111' : '#FFFFFF')); });
+  /* le mot reste blanc ; la dernière bande, couleur de la page, passe par-dessus et l'efface */
+  /* d'un geste vers le bas (molette, trackpad, doigt) les bandes passent toutes seules dans le cœur et l'effacent, la page
+     glisse jusqu'au texte, qui apparaît ; d'un geste vers le haut depuis le texte, tout se rejoue à l'envers. On ne peut pas
+     s'arrêter sur les bandes. */
+  var coeurEtat = 0, coeurAnim = null, coeurLance = false, DUREE_COEUR = 1150;
+  function coeurGeste(dir){
+    if(coeurAnim || trans || pageOuverte !== 'coeur') return false;
+    var a = dir > 0 ? 1 : 0; if(a === coeurEtat) return false;
+    var max = volet.scrollHeight - volet.clientHeight;
+    coeurAnim = { de: coeurEtat, a: a, t0: performance.now(), s0: volet.scrollTop, s1: a ? max : 0 };
+    vAnime = false;
+    return true;
+  }
   function fuiteCoeur(){
-    var p = Math.min(1, Math.max(0, volet.scrollTop / (VH * .6)));           /* 0 : le cœur entier ; 1 : effacé */
-    if(Math.abs(p - fuiteAvant) < .001) return; fuiteAvant = p;
+    var p = coeurEtat;
+    if(coeurAnim){
+      var k = Math.min(1, (performance.now() - coeurAnim.t0) / DUREE_COEUR), e = doux(k);
+      p = coeurAnim.de + (coeurAnim.a - coeurAnim.de) * e;
+      volet.scrollTop = coeurAnim.s0 + (coeurAnim.s1 - coeurAnim.s0) * e;
+      if(k >= 1){ coeurEtat = coeurAnim.a; coeurAnim = null; vCour = vBut = volet.scrollTop; p = coeurEtat; }
+    }
+    if(Math.abs(p - fuiteAvant) < .0005) return; fuiteAvant = p;
     var y = bordsRuban(p);                                                   /* six bords, en centièmes de la hauteur */
-    zonesCoeur[0].setAttribute('height', Math.max(0, y[0] * .9 + 5).toFixed(2));     /* le rouge, au-dessus de la première bande */
     rougeCoeur.setAttribute('height', Math.max(0, y[0] * .9 + 5.4).toFixed(2));      /* (rien de rouge sous les bandes : pas de liseré au bord) */
     for(var i = 0; i < 5; i++){
       var haut = y[i] * .9, bas = i < 4 ? y[i + 1] * .9 : 95;                /* la dernière bande ne repart pas : elle reste, couleur de la page */
       voilesCoeur[i].setAttribute('y', haut.toFixed(2));
       voilesCoeur[i].setAttribute('height', Math.max(0, bas - haut + (i < 4 ? .4 : 0)).toFixed(2));
-      zonesCoeur[i + 1].setAttribute('y', haut.toFixed(2));
-      zonesCoeur[i + 1].setAttribute('height', Math.max(0, bas - haut).toFixed(2));
     }
     if(texteCoeur) texteCoeur.classList.toggle('vu', p >= .98);
     coeurFuite.style.visibility = p >= .999 ? 'hidden' : '';                 /* effacé : plus rien (ni liseré, ni forme devant le texte) */
   }
+
   var etatDecal = 0;
   function pousseEtat(){
     var v = pageOuverte && vpages[pageOuverte], a = v && v.querySelector('.suite a .lib');
@@ -1588,6 +1617,9 @@ html:not(.js) .roule .rl{ transform: none; }
   window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });   /* un doigt reposé : un nouveau geste */
   window.addEventListener('touchmove', function(e){ if(passage || trans) e.preventDefault(); }, { passive: false });
   document.addEventListener('keydown', function(e){
+    if(pageOuverte === 'coeur' && !trans && /^(ArrowDown|ArrowUp|PageDown|PageUp| |Spacebar)$/.test(e.key)){
+      e.preventDefault(); coeurGeste(/^(ArrowUp|PageUp)$/.test(e.key) ? -1 : 1); return;
+    }
     if((passage || pageOuverte) && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key) && !(pageOuverte && !trans)) e.preventDefault();
   });
 
