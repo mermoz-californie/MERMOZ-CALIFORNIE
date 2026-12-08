@@ -174,7 +174,7 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 .scene--tdm .epingle{ color: var(--blanc); display: grid; place-items: center; }   /* fond noir, typo blanche */
 .tdm{
   margin: 0; padding: 0 var(--marge); max-width: 100%; text-align: center;
-  font-family: var(--object); font-weight: 400; -webkit-text-stroke: .02em currentColor; text-transform: none;   /* même graisse que identité / design */
+  font-family: var(--object); font-weight: 400; -webkit-text-stroke: .008em currentColor; text-transform: none;   /* un peu moins gras qu'identité / design */
   font-size: clamp(34px, 5.6vw, 112px); line-height: 1; letter-spacing: -.025em; max-width: 13em; margin: 0 auto;
 }
 .tdm-bloc{ text-align: center; }
@@ -488,6 +488,7 @@ html.direct .rive{ display: block; position: fixed; left: 0; right: 0; height: 1
 /* sur ordinateur aussi, Safari colore sa barre d'onglets d'après le haut de la page : un filet noir fixe en haut la garde noire quand le ruban passe */
 html:not(.direct) .rive--haut{ display: block; position: fixed; left: 0; right: 0; top: 0; height: 12px; background: var(--fond); z-index: 2147483000; pointer-events: none; }
 html.direct .rive--haut{ top: 0; }
+html.direct, html.direct body{ overscroll-behavior: none; }     /* écran tactile : ni rebond ni « tirer pour actualiser » sur la page */
 html.direct .rive--bas{ bottom: 0; }
 /* sur un volet en couleur, les filets se peignent de sa couleur (en image) mais leur couleur de fond reste noire : la barre de Safari reste noire */
 html.page-couleur .rive, html.page-couleur:not(.direct) .rive--haut{ background-image: linear-gradient(var(--page), var(--page)); }
@@ -515,6 +516,10 @@ html:not(.js) .roule .rl{ transform: none; }
   .ctn-texte{ max-width: none; font-size: clamp(17px, 4.6vw, 30px); line-height: 1.34; }
   .pied{ left: var(--marge); right: var(--marge); }
   .indice{ display: none; }
+}
+/* téléphone à l'horizontale : le manifeste ne défile pas, il doit tenir dans la hauteur */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px){
+  .man{ font-size: clamp(14px, 4.6vh, 24px); line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce){
   .etat .lib, .gros{ transition: none !important; }
@@ -1145,6 +1150,13 @@ html:not(.js) .roule .rl{ transform: none; }
   }
   var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if(tactile) racine.classList.add('direct');                    /* smartphone : les lisières noires (voir .rive) */
+  /* Sur écran tactile, la page ne défile plus nativement : l'élan du doigt (qui continue tout seul plusieurs secondes sur
+     iPhone, sans qu'on puisse l'arrêter) relançait parfois le ruban une deuxième fois, et la barre d'adresse qui se replie
+     changeait la hauteur de l'écran en plein passage. Ici, un geste vers le haut ou vers le bas lance exactement un passage
+     vers la section suivante ou précédente ; la position est tenue par le script (posTactile), pas par le navigateur. */
+  var posTactile = 0;
+  function lisDefilement(){ return tactile ? posTactile : window.pageYOffset; }
+  function poseDefilement(y){ if(tactile) posTactile = y; else window.scrollTo(0, y); }
   /* la vitesse du défilement : chaque cran de molette ou geste de trackpad fait avancer la page de VITESSE_MOLETTE fois ce
      que ferait le navigateur (plus petit = plus lent), et le contenu glisse jusque-là en DOUCEUR secondes */
   var VITESSE_MOLETTE = .42;
@@ -1287,7 +1299,7 @@ html:not(.js) .roule .rl{ transform: none; }
     var DEP = {}, VERS = {};                                    /* (aucune page de couleur sur l'accueil pour l'instant) */
     ordreRuban(DEP[idQ] || null, VERS[idQ] || null);
     var x1 = sens > 0 ? fin : debut, d = Math.abs(x1 - pos);
-    if(calme || d < 1){ pos = x1; vitesse = 0; window.scrollTo(0, x1); return; }   /* mouvement réduit : on saute */
+    if(calme || d < 1){ pos = x1; vitesse = 0; poseDefilement(x1); return; }   /* mouvement réduit : on saute */
     var T = DUREE_PASSAGE * (.25 + .75 * d / VH);
     passage = {
       q: q, sens: sens, t0: t, T: T * 1000, x0: pos, x1: x1,
@@ -1297,9 +1309,8 @@ html:not(.js) .roule .rl{ transform: none; }
   }
   function finPassage(){
     var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0;
-    window.scrollTo(0, pa.x1);                                    /* le geste qui a lancé le passage s'arrête là */
+    poseDefilement(pa.x1);                                        /* le geste qui a lancé le passage s'arrête là */
     finAbsorbe = n + 3000;
-    if(tactile){ figeJusqua = n + 1500; posFige = pa.x1; }        /* l'élan d'un doigt continue tout seul : on le retient un moment */
   }
   var elanIntro = false;
   window.addEventListener('touchmove', function(e){ if(!introFinie) e.preventDefault(); }, { passive: false });
@@ -1325,6 +1336,14 @@ html:not(.js) .roule .rl{ transform: none; }
       voletDefile(e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1));
       return;
     }
+    if(tactile){                                                             /* une tablette avec un trackpad : un geste, un passage */
+      e.preventDefault();
+      if(passage || (memeGeste && roueLancee)) return;
+      roueLancee = false;
+      if(Math.abs(e.deltaY) < 3 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      roueLancee = true; allerVers(e.deltaY > 0 ? 1 : -1, 1500);
+      return;
+    }
     if(passage || (n < finAbsorbe && memeGeste)){ e.preventDefault(); return; }
     finAbsorbe = 0;
     if(!tactile && !e.ctrlKey && !racine.classList.contains('menu-ouvert')){         /* le défilement ralenti */
@@ -1334,6 +1353,48 @@ html:not(.js) .roule .rl{ transform: none; }
     }
   }, { passive: false });
   window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });
+
+  /* ---------- écran tactile : un geste, un passage ---------- */
+  var SEUIL_GESTE = 22, geste = null, roueLancee = false;
+  function sceneCourante(){                                    /* la section affichée (1 : le manifeste … dernière : le contact) */
+    var k = 1;
+    for(var i = 2; i < scenes.length; i++) if(scenes[i]._top <= pos + 2) k = i;
+    return k;
+  }
+  function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
+    if(passage || trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
+    var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
+    if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
+    vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
+    posAvant = pos;
+    demarrePassage(q, performance.now(), pos);
+  }
+  if(tactile){
+    window.addEventListener('touchstart', function(e){
+      var p = e.touches[0];
+      geste = { x: p.clientX, y: p.clientY, pts: [[performance.now(), p.clientY]], fait: !!(passage || trans) || e.touches.length > 1 };
+    }, { passive: true });
+    window.addEventListener('touchmove', function(e){
+      if(pageOuverte && !trans) return;                          /* le volet ouvert défile lui-même, nativement */
+      if(e.cancelable) e.preventDefault();                       /* la page, elle, ne défile jamais toute seule */
+      if(!geste || geste.fait || e.touches.length > 1) return;
+      if(passage || trans || !introFinie || racine.classList.contains('menu-ouvert')){ geste.fait = true; return; }
+      var p = e.touches[0], n = performance.now();
+      geste.pts.push([n, p.clientY]); if(geste.pts.length > 6) geste.pts.shift();
+      var dy = geste.y - p.clientY, dx = geste.x - p.clientX;
+      if(Math.abs(dy) < SEUIL_GESTE || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      geste.fait = true;                                         /* un seul passage par geste, quoi que fasse le doigt ensuite */
+      var a = geste.pts[0];
+      allerVers(dy > 0 ? 1 : -1, (a[1] - p.clientY) / Math.max(16, n - a[0]) * 1000);
+    }, { passive: false });
+    window.addEventListener('touchend', function(e){ if(!e.touches.length) geste = null; }, { passive: true });
+    window.addEventListener('touchcancel', function(){ geste = null; }, { passive: true });
+    document.addEventListener('keydown', function(e){          /* une tablette avec un clavier */
+      if(pageOuverte || racine.classList.contains('menu-ouvert') || e.metaKey || e.ctrlKey || e.altKey) return;
+      var d = /^(ArrowDown|PageDown| |Spacebar)$/.test(e.key) ? 1 : /^(ArrowUp|PageUp)$/.test(e.key) ? -1 : 0;
+      if(d){ e.preventDefault(); allerVers(d, 1200); }
+    });
+  }
 
   /* ---------- identité, design : les volets ----------
      Un clic sur un mot (ou sur le lien vers l'autre volet, ou sur Fermer, ou le logo) lance un passage complet du ruban, d'un
@@ -1445,14 +1506,24 @@ html:not(.js) .roule .rl{ transform: none; }
       }catch(_){}
     }
   }
+  var retourDemande = 0;                                      /* Fermer a demandé history.back() : on attend son popstate */
   function fermePage(){
-    if(!pageOuverte || trans) return;
-    if(history.state && history.state.page && history.state.pousse !== false){ history.back(); return; }   /* on revient d'où l'on vient ; popstate s'occupe du reste */
+    if(!pageOuverte || trans || retourDemande) return;          /* deux touchers rapides sur Fermer : un seul retour */
+    if(history.state && history.state.page && history.state.pousse !== false){   /* on revient d'où l'on vient ; popstate s'occupe du reste */
+      retourDemande = 1; setTimeout(function(){ retourDemande = 0; }, 1500);
+      history.back(); return;
+    }
     var surMots = sSav._vis;
     if(lanceTransition(cachePage, null, PAGES[pageOuverte])) try{ history.replaceState(null, '', surMots ? '#savoir-faire' : location.pathname + location.search); }catch(_){}
   }
   window.addEventListener('popstate', function(){
-    var h = location.hash.slice(1);
+    var h = location.hash.slice(1), parFermer = !!retourDemande; retourDemande = 0;
+    /* sur téléphone, le geste « retour » du système anime déjà le changement de page : pas de ruban en plus */
+    if(tactile && !parFermer && !trans){
+      if(vpages[h]){ if(pageOuverte !== h) montrePage(h); }
+      else if(pageOuverte) cachePage();
+      return;
+    }
     if(vpages[h]){ if(pageOuverte !== h) ouvrePage(h, true); }
     else if(pageOuverte) lanceTransition(cachePage, null, PAGES[pageOuverte]);
   });
@@ -1489,7 +1560,14 @@ html:not(.js) .roule .rl{ transform: none; }
     if((passage || pageOuverte) && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key) && !(pageOuverte && !trans)) e.preventDefault();
   });
 
+  function sceneDe(y){                                         /* la section dont le haut est le plus proche de y */
+    var k = 1, e = Infinity;
+    for(var i = 1; i < scenes.length; i++){ var d = Math.abs(scenes[i]._top - y); if(d < e){ e = d; k = i; } }
+    return k;
+  }
   function mesure(){
+    /* sur écran tactile, après un redimensionnement, on se recale sur la section affichée (ou celle où allait le ruban) */
+    var garde = tactile && scenes[1] && scenes[1]._top !== undefined ? (passage ? sceneDe(passage.x1) : sceneCourante()) : -1;
     if(passage){ sensReprise = passage.sens; passage = null; }
     VH = window.innerHeight;
     document.documentElement.style.setProperty('--vh', VH + 'px');
@@ -1505,7 +1583,7 @@ html:not(.js) .roule .rl{ transform: none; }
     document.documentElement.style.setProperty('--tenue', (TENUE + RAMPE) + 'px');
     var epMan = document.querySelector('#manifeste .epingle'); epMan.style.transform = ''; scenes[1]._perte = null;
     masquesLettres();
-    espace.style.height = sc.offsetHeight + 'px';
+    espace.style.height = (tactile ? 0 : sc.offsetHeight) + 'px';   /* sur écran tactile, rien à faire défiler nativement */
     scenes.forEach(function(sn){ sn._top = sn.offsetTop; sn._h = sn.offsetHeight; sn._ep = sn.querySelector('.epingle'); });
     /* le moment où le ruban recouvre tout l'écran, pendant l'arrivée d'une section : c'est là qu'on change de section */
     scenes.forEach(function(sn){ sn._swap = sn._top - VH + PARTAGE * VH; });
@@ -1515,10 +1593,10 @@ html:not(.js) .roule .rl{ transform: none; }
       pa.haut = rp.top + pos;   /* le haut du paragraphe dans la page */
       /* les lignes : les mots qui ont le même haut. Pour chacune, son milieu dans la page et la place de chaque mot (0 à 1) */
       pa.lignes = [];
-      var courant = null, hautL = -999;
+      var courant = null, hautL = -Infinity;                 /* (avant : -999, qu'un mot placé juste là pouvait égaler : plantage) */
       pa.mots.forEach(function(w){
         var r = w.getBoundingClientRect();
-        if(Math.abs(r.top - hautL) > 6){ courant = { mots: [], centre: r.top + r.height / 2 + pos }; pa.lignes.push(courant); hautL = r.top; }
+        if(!courant || Math.abs(r.top - hautL) > 6){ courant = { mots: [], centre: r.top + r.height / 2 + pos }; pa.lignes.push(courant); hautL = r.top; }
         courant.mots.push(w);
       });
       /* la place de chaque lettre dans sa ligne (0 à 1) : c'est elle qui donne la vague */
@@ -1541,6 +1619,7 @@ html:not(.js) .roule .rl{ transform: none; }
     });
     if(paras.length) pinMan = paras[0].haut - paras[0].centre + RAMPE / 2;      /* le défilement auquel le paragraphe arrive au centre */
     if(deuxPrets){ construisDeuxiemeTemps(); }
+    if(garde >= 1){ sensReprise = 0; pos = posTactile = scenes[garde]._top; vitesse = 0; masqueRuban(); }
     derniere = -1;
   }
 
@@ -1572,11 +1651,7 @@ html:not(.js) .roule .rl{ transform: none; }
   function lisse(t){ return t * t * (3 - 2 * t); }
   function image(t){
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
-    if(figeJusqua && !passage){                              /* l'élan du doigt qui a lancé le passage est retenu */
-      if(performance.now() < figeJusqua){ if(Math.abs(window.pageYOffset - posFige) > 1) window.scrollTo(0, posFige); }
-      else figeJusqua = 0;
-    }
-    var cible = window.pageYOffset;
+    var cible = lisDefilement();
     if(passage){                                             /* le passage se joue tout seul */
       var sP = (t - passage.t0) / passage.T;
       if(sP >= 1) finPassage();
@@ -1616,6 +1691,7 @@ html:not(.js) .roule .rl{ transform: none; }
         if(k === 1){                                          /* le manifeste défile normalement, sauf une pause au centre ; ses mots apparaissent */
           var vis1 = pos < scenes[2]._swap;                   /* le ruban l'a recouvert : il est retiré */
           if(vis1 !== sn._vis){ sn._vis = vis1; sn._ep.style.visibility = vis1 ? '' : 'hidden'; }
+          if(!vis1) return;                                   /* recouvert : rien à calculer (ses mots finissent de s'allumer à son retour) */
           var perte = Math.max(0, pos), pe = pos - perte;             /* index12 : le paragraphe ne bouge pas (il absorbe tout le défilement) */
           if(perte !== sn._perte){ sn._perte = perte; sn._ep.style.transform = 'translate3d(0,' + perte.toFixed(2) + 'px,0)'; }
           var motsAvant = 0;                                  /* à l'arrivée, les paragraphes s'allument l'un après l'autre */
@@ -1692,9 +1768,17 @@ html:not(.js) .roule .rl{ transform: none; }
       ecrisRubrique(k2);
       indice.classList.toggle('cache', pos > 30);
     }
+    /* le ruban est dessiné une première fois, invisible, dès le chargement : le premier passage n'a plus à le préparer
+       (sinon sa première image arrivait en retard sur téléphone) */
+    if(prechauffe > 0 && !passage && !trans){
+      prechauffe--;
+      if(prechauffe){ ruban.style.opacity = '.001'; placeRuban(.5); encreRuban(null); rives(null); }
+      else { masqueRuban(); ruban.style.opacity = ''; }
+    }
     posAvant = pos;
     requestAnimationFrame(image);
   }
+  var prechauffe = 0;
 
   /* ---------- le menu ----------
      Le trait en haut à droite ouvre le menu (il se couche à la verticale). Un choix saute directement à la rubrique, sous le
@@ -1723,11 +1807,11 @@ html:not(.js) .roule .rl{ transform: none; }
     if(nom === 'manifeste') y = 0;                                /* le paragraphe, posé en bas à gauche, comme à l'arrivée */
     else if(nom === 'savoir-faire') y = sSav._top + (motsPile ? .72 : .21) * (sSav._h - VH);     /* la pile au complet, ou le premier mot tout juste entré */
     else if(nom === 'contact') y = document.getElementById('contact')._top;
-    return Math.max(0, Math.min(Math.round(y), document.documentElement.scrollHeight - window.innerHeight));
+    return Math.max(0, Math.min(Math.round(y), sc.offsetHeight - VH));
   }
   function saute(y){
     passage = null; finAbsorbe = 0; figeJusqua = 0;
-    window.scrollTo(0, y); pos = y; vitesse = 0; derniere = -1;
+    poseDefilement(y); pos = y; vitesse = 0; derniere = -1;
   }
   burger.addEventListener('click', function(){ basculeMenu(!racine.classList.contains('menu-ouvert')); });
   menu.addEventListener('click', function(ev){
@@ -1745,7 +1829,7 @@ html:not(.js) .roule .rl{ transform: none; }
   var attendPolices = (document.fonts && document.fonts.ready)
     ? Promise.race([document.fonts.ready, new Promise(function(r){ setTimeout(r, 1200); })]) : Promise.resolve();
   attendPolices.then(function(){
-    mesure(); requestAnimationFrame(image);
+    mesure(); prechauffe = 4; requestAnimationFrame(image);
     requestAnimationFrame(arrivee);
   });
   window.addEventListener('resize', mesure);
