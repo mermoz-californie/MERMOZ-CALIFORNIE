@@ -15,3 +15,11 @@
 
 # Claude local settings
 .claude/settings.local.json
+
+# Rangement (déc. 2026) : seul le site part sur GitHub
+_archives/
+_travail/
+*.command
+.claude/
+.agents/
+bin/
