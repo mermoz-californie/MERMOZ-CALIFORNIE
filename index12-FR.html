@@ -664,12 +664,19 @@ html:not(.js) .roule .rl{ transform: none; }
     }
     el.innerHTML = h;
   }
-  /* la langue : index12-FR.html et index12-UK.html sont des copies d'index12.html où elle est fixée (fabriquées à chaque
-     modification) ; index12.html, lui, suit ?lang=fr|en, sinon la langue du navigateur */
+  /* la langue : index.html (en ligne) et index12.html suivent le pays du visiteur : en France, le français ; ailleurs, l'anglais.
+     Le site est statique (GitHub Pages) : le pays se lit au fuseau horaire de l'appareil (France métropolitaine et outre-mer).
+     ?lang=fr|en force une langue ; index12-FR.html et index12-UK.html sont des copies où elle est fixée. */
   var LANGUE_FORCEE = 'fr';
+  function enFrance(){
+    var FR = /^(Europe\/Paris|America\/(Guadeloupe|Martinique|Cayenne|Miquelon|St_Barthelemy|Marigot)|Indian\/(Reunion|Mayotte|Kerguelen)|Pacific\/(Noumea|Tahiti|Marquesas|Gambier|Wallis))$/;
+    try{ var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if(tz) return FR.test(tz); }catch(_){}
+    var langs = navigator.languages || [navigator.language || 'fr'];             /* sans fuseau : la langue du navigateur */
+    return /^fr\b/i.test(langs[0] || 'fr');
+  }
   (function(){
-    var q = /[?&]lang=(fr|en)/.exec(location.search), langs = navigator.languages || [navigator.language || 'fr'];
-    var en = LANGUE_FORCEE ? LANGUE_FORCEE === 'en' : q ? q[1] === 'en' : /^en\b/i.test(langs[0] || '');
+    var q = /[?&]lang=(fr|en)/.exec(location.search);
+    var en = LANGUE_FORCEE ? LANGUE_FORCEE === 'en' : q ? q[1] === 'en' : !enFrance();
     if(en) [].forEach.call(document.querySelectorAll('#volet [data-en], #fermer [data-en], #burger [data-en], .menu [data-en], #indice'), function(x){ x.textContent = x.getAttribute('data-en'); });
     if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Write to us '; racine.lang = 'en'; }
     /* la phrase de la page rouge orangé : chaque mot monte derrière son masque (les espaces insécables gardent les mots ensemble) */
