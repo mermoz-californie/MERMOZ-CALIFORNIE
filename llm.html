@@ -321,5 +321,40 @@ dl.faits dt{ color: var(--gris); }
   <a href="llm.html">LLM</a>
 </footer>
 
+<script>
+/* le même défilement que sur le site : chaque cran de molette ou geste de trackpad avance de 0,42 fois la normale,
+   et la page glisse jusque-là en douceur (rien ne change sur écran tactile ni si l'on a demandé moins d'animations) */
+(function(){
+  var VITESSE = .42, DOUCEUR = .75;
+  if(!window.matchMedia || matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cour = window.pageYOffset, but = cour, anime = false, avant = 0;
+  function max(){ return document.documentElement.scrollHeight - window.innerHeight; }
+  function boucle(t){
+    var dt = Math.min(.05, (t - avant) / 1000); avant = t;
+    cour += (but - cour) * (1 - Math.exp(-dt * 5 / DOUCEUR));
+    if(Math.abs(but - cour) < .5){ cour = but; anime = false; }
+    window.scrollTo(0, cour);
+    if(anime) requestAnimationFrame(boucle);
+  }
+  function vers(y){
+    but = Math.max(0, Math.min(max(), y));
+    if(!anime){ anime = true; cour = window.pageYOffset; avant = performance.now(); requestAnimationFrame(boucle); }
+  }
+  window.addEventListener('wheel', function(e){
+    if(e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+    vers((anime ? but : window.pageYOffset) + dy * VITESSE);
+  }, { passive: false });
+  window.addEventListener('scroll', function(){ if(!anime){ cour = but = window.pageYOffset; } }, { passive: true });
+  document.addEventListener('click', function(e){                 /* FR / EN : on glisse jusqu'à la langue */
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var c = document.querySelector(a.getAttribute('href')); if(!c) return;
+    e.preventDefault(); vers(c.getBoundingClientRect().top + window.pageYOffset - 70);
+    try{ history.replaceState(null, '', a.getAttribute('href')); }catch(_){}
+  });
+})();
+</script>
+
 </body>
 </html>
