@@ -183,6 +183,9 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 .tdm-lien:hover{ opacity: .6; }
 /* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Toudoum » écrit dessus ;
    au défilement, le texte qui explique le toudoum, mis en page comme le manifeste (en bas à gauche) */
+.vpage--coeur .ecran{ position: relative; z-index: 1; }              /* par sécurité : le texte passe toujours devant le cœur */
+.vpage--coeur .bloc p{ transition: opacity .5s var(--ease), transform .7s var(--ease); }
+.vpage--coeur .bloc p.vu{ transition: opacity 1s var(--ease), transform 1.2s var(--sortie); }
 .coeur-ecran{ position: sticky; top: 0; height: var(--vh, 100vh); display: grid; place-items: center; }
 /* au défilement, le cœur ne glisse plus sous l'en-tête : il reste au centre, rapetisse et s'efface pendant que le texte monte */
 .coeur-fuite{ will-change: transform, opacity; }
@@ -1497,34 +1500,53 @@ html:not(.js) .roule .rl{ transform: none; }
   /* d'un geste vers le bas (molette, trackpad, doigt) les bandes passent toutes seules dans le cœur et l'effacent, la page
      glisse jusqu'au texte, qui apparaît ; d'un geste vers le haut depuis le texte, tout se rejoue à l'envers. On ne peut pas
      s'arrêter sur les bandes. */
-  var coeurEtat = 0, coeurAnim = null, coeurLance = false, DUREE_COEUR = 1150;
+  /* deux temps qui ne se chevauchent jamais, pour que le cœur ne passe jamais devant le texte :
+     aller : les bandes passent dans le cœur et l'effacent (T_BANDES), puis la page glisse jusqu'au texte, qui apparaît (T_TEXTE) ;
+     retour : le texte s'efface en glissant vers le bas (T_TEXTE), puis les bandes repassent et le cœur revient (T_BANDES). */
+  var coeurEtat = 0, coeurAnim = null, coeurLance = false, T_BANDES = 1800, T_TEXTE = 800;
+  /* les bords des bandes, dans le cœur : plus espacés que dans le ruban (DEC_C) et chacun plus rapide (COURSE_C),
+     donc des bandes plus hautes, plus étirées */
+  var DEC_C = .14, COURSE_C = 1 - 5 * DEC_C;
+  function bordsCoeur(p){
+    var y = [];
+    for(var j = 0; j <= 5; j++) y[j] = 101 - 102 * courbeRuban(borne((p - j * DEC_C) / COURSE_C));
+    return y;
+  }
   function coeurGeste(dir){
     if(coeurAnim || trans || pageOuverte !== 'coeur') return false;
     var a = dir > 0 ? 1 : 0; if(a === coeurEtat) return false;
-    var max = volet.scrollHeight - volet.clientHeight;
-    coeurAnim = { de: coeurEtat, a: a, t0: performance.now(), s0: volet.scrollTop, s1: a ? max : 0 };
+    coeurAnim = { a: a, t0: performance.now() };
+    if(!a && texteCoeur) texteCoeur.classList.remove('vu');            /* retour : le texte part d'abord */
     vAnime = false;
     return true;
   }
   function fuiteCoeur(){
-    var p = coeurEtat;
+    var max = Math.max(0, volet.scrollHeight - volet.clientHeight), p, st;
     if(coeurAnim){
-      var k = Math.min(1, (performance.now() - coeurAnim.t0) / DUREE_COEUR), e = doux(k);
-      p = coeurAnim.de + (coeurAnim.a - coeurAnim.de) * e;
-      volet.scrollTop = coeurAnim.s0 + (coeurAnim.s1 - coeurAnim.s0) * e;
-      if(k >= 1){ coeurEtat = coeurAnim.a; coeurAnim = null; vCour = vBut = volet.scrollTop; p = coeurEtat; }
-    }
+      var t = performance.now() - coeurAnim.t0;
+      if(coeurAnim.a === 1){
+        p = doux(Math.min(1, t / T_BANDES));
+        st = max * doux(borne((t - T_BANDES) / T_TEXTE));
+        if(t >= T_BANDES && texteCoeur && !texteCoeur.classList.contains('vu')) texteCoeur.classList.add('vu');
+        if(t >= T_BANDES + T_TEXTE){ coeurEtat = 1; coeurAnim = null; }
+      } else {
+        st = max * (1 - doux(Math.min(1, t / T_TEXTE)));
+        p = 1 - doux(borne((t - T_TEXTE) / T_BANDES));
+        if(t >= T_TEXTE + T_BANDES){ coeurEtat = 0; coeurAnim = null; }
+      }
+    } else { p = coeurEtat; st = coeurEtat ? max : 0; }
+    if(Math.abs(volet.scrollTop - st) > .5) volet.scrollTop = st;         /* la page du cœur ne se fait pas défiler à la main */
+    coeurFuite.style.visibility = p >= .999 ? 'hidden' : '';                 /* effacé : plus rien, ni liseré ni forme */
     if(Math.abs(p - fuiteAvant) < .0005) return; fuiteAvant = p;
-    var y = bordsRuban(p);                                                   /* six bords, en centièmes de la hauteur */
+    var y = bordsCoeur(p);                                                   /* six bords, en centièmes de la hauteur */
     rougeCoeur.setAttribute('height', Math.max(0, y[0] * .9 + 5.4).toFixed(2));      /* (rien de rouge sous les bandes : pas de liseré au bord) */
     for(var i = 0; i < 5; i++){
       var haut = y[i] * .9, bas = i < 4 ? y[i + 1] * .9 : 95;                /* la dernière bande ne repart pas : elle reste, couleur de la page */
       voilesCoeur[i].setAttribute('y', haut.toFixed(2));
       voilesCoeur[i].setAttribute('height', Math.max(0, bas - haut + (i < 4 ? .4 : 0)).toFixed(2));
     }
-    if(texteCoeur) texteCoeur.classList.toggle('vu', p >= .98);
-    coeurFuite.style.visibility = p >= .999 ? 'hidden' : '';                 /* effacé : plus rien (ni liseré, ni forme devant le texte) */
   }
+
 
   var etatDecal = 0;
   function pousseEtat(){
@@ -1735,7 +1757,7 @@ html:not(.js) .roule .rl{ transform: none; }
     if(pageOuverte) pousseEtat();
     if(pageOuverte === 'coeur') fuiteCoeur();
     /* « Défiler » : au même endroit que sur le manifeste ; dans les volets, seulement sous le cœur, tant qu'on n'a pas défilé */
-    if(pageOuverte) indice.classList.toggle('cache', !(pageOuverte === 'coeur' && volet.scrollTop <= 30));
+    if(pageOuverte) indice.classList.toggle('cache', !(pageOuverte === 'coeur' && !coeurAnim && coeurEtat === 0));
     if(vAnime){                                              /* le volet glisse vers sa place */
       vCour += (vBut - vCour) * (1 - Math.exp(-dt * 5 / Math.max(.05, DOUCEUR || .4)));
       if(Math.abs(vBut - vCour) < .4){ vCour = vBut; vAnime = false; }
