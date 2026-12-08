@@ -129,6 +129,9 @@ dl.faits dt{ color: var(--gris); }
 /* le pied, comme sur le site */
 .pied{ display: flex; gap: 24px; justify-content: center; padding: 60px var(--marge) 34px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--gris); }
 .pied a{ text-decoration: none; }
+.pied{ display: block; text-align: center; }
+.pied span{ position: relative; }
+.pied a{ position: absolute; margin-left: clamp(40px, 5vw, 80px); }               /* la mention centrée, LLM à sa droite, à l'écart */
 
 @media (max-width: 760px){
   .retour-site{ display: none; }                                  /* sur téléphone, le nom en haut à gauche ramène au site */

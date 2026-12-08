@@ -320,8 +320,9 @@ html:not(.js) .tdm .tl{ transform: none; }
 /* en bas du contact, au centre : la mention et le lien vers la page pour les IA, en grisé */
 .pied-site{
   position: absolute; left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); margin: 0;
-  display: flex; gap: 22px; white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
+  white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
 }
+.pied-site a{ position: absolute; left: 100%; margin-left: clamp(40px, 5vw, 80px); }   /* la mention est centrée ; LLM à sa droite, bien à l'écart */
 .pied-site a{ text-decoration: none; transition: color .3s; }
 .pied-site a:hover{ color: var(--blanc); }
 @media (max-width: 700px){ .pied-site{ bottom: calc(clamp(20px, 3.2vh, 34px) + 26px); } }   /* sur téléphone, une ligne au-dessus de Contact / Écrire */
