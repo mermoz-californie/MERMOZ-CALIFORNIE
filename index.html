@@ -178,11 +178,11 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
   font-size: clamp(34px, 5.6vw, 112px); line-height: 1; letter-spacing: -.025em; max-width: 13em; margin: 0 auto;
 }
 .tdm-bloc{ text-align: center; }
-/* « toudoum » : souligné, il ouvre la page du cœur */
+/* « tu-dum » : souligné, il ouvre la page du cœur */
 .tdm-lien{ text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .1em; transition: opacity .35s var(--ease); }
 .tdm-lien:hover{ opacity: .6; }
-/* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Toudoum » écrit dessus ;
-   au défilement, le texte qui explique le toudoum, mis en page comme le manifeste (en bas à gauche) */
+/* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Tu-dum » écrit dessus ;
+   au défilement, le texte qui explique le tu-dum, mis en page comme le manifeste (en bas à gauche) */
 .vpage--coeur .ecran{ position: relative; z-index: 1; }              /* par sécurité : le texte passe toujours devant le cœur */
 /* le texte du cœur apparaît exactement comme les paragraphes d'Identité et de Design (même montée, mêmes durées, même départ) ;
    il ne repart plus vite qu'au retour, pour que le cœur ne revienne jamais sur lui */
@@ -201,7 +201,7 @@ html.page-coeur .voile{ display: none; }
   animation: battement .5s cubic-bezier(.86, 0, .14, 1) .55s 1 both;
 }
 .coeur svg{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.coeur-mot-svg{ fill: #FFFFFF; font-family: var(--object); font-weight: 700; font-size: 11.8px; letter-spacing: -.12px; text-anchor: middle; dominant-baseline: central; }
+.coeur-mot-svg{ fill: #FFFFFF; font-family: var(--object); font-weight: 700; font-size: 13.6px; letter-spacing: -.14px;   /* TU-DUM, plus court que l'ancien mot : un peu plus grand pour tenir le cœur pareil */ text-anchor: middle; dominant-baseline: central; }
 .coeur-mot{
   position: relative; margin-top: -8%; color: var(--fond); font-family: var(--object); font-weight: 700;
   font-size: calc(var(--c) * .118); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap;
@@ -584,7 +584,7 @@ html:not(.js) .roule .rl{ transform: none; }
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="epingle"><div class="cadre">
       <div class="man" id="man">
-        <p>Mermoz Californie est un studio indépendant de création d’identité. Nous n’inventons rien. Chaque marque a déjà une histoire, des convictions, une singularité. Notre rôle est d’isoler ce qui la distingue vraiment, et de le mettre au premier plan.</p>
+        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous n’inventons rien. Chaque marque a déjà son histoire, ses convictions, sa singularité. Notre rôle est d’isoler ce qui la distingue vraiment, et de le mettre au premier plan.</p>
       </div>
       <template id="man-en">
         <p>Mermoz Californie is an independent brand identity studio. We don’t make things up. Every brand already has its own story, its own beliefs and something no one else has. Our job is to find that something and make it impossible to miss.</p>
@@ -596,7 +596,7 @@ html:not(.js) .roule .rl{ transform: none; }
     <div class="epingle">
       <div class="tdm-bloc">
         <p class="tdm-sur" id="tdm-sur" data-en="Our job:">Notre job&nbsp;:</p>
-        <h2 class="tdm" id="tdm">trouver le <a class="tdm-lien" href="#coeur" data-page="coeur">toudoum</a> de&nbsp;votre&nbsp;marque.</h2>
+        <h2 class="tdm" id="tdm">trouver le <a class="tdm-lien" href="#coeur" data-page="coeur">tu-dum</a> de&nbsp;votre&nbsp;marque.</h2>
       </div>
     </div>
   </section>
@@ -634,24 +634,24 @@ html:not(.js) .roule .rl{ transform: none; }
 <section class="volet" id="volet" aria-hidden="true" tabindex="-1">
   <div class="vpage" data-page="identite" data-nom="Identité" data-nom-en="Identity" role="region" aria-label="Identité">
     <div class="ecran"><div class="bloc">
-        <p data-en="A brand lives through its people. Our method works in two steps. Analysis, to know what to build on. A feel for the whole, to go beyond the obvious.">Une marque, ce sont aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. L’analyse, pour savoir sur quoi s’appuyer. Le ressenti global, pour aller au-delà de l’évidence.</p>
+        <p data-en="A brand lives through its people. Our method works in two steps. Knowing what to build on through analysis, going beyond the obvious through a feel for the whole.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
     </div></div>
     <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
   <div class="vpage" data-page="design" data-nom="Design" data-nom-en="Design" role="region" aria-label="Design">
     <div class="ecran"><div class="bloc">
-        <p data-en="Brand platforms that bring clarity. Visual identities that make their mark. Design systems made to last and work everywhere, from logo to campaign. Everything a brand needs to be recognised, and for the right reasons.">Des plateformes stratégiques qui clarifient, des identités visuelles qui s’imposent, des systèmes graphiques pensés pour durer et s’appliquer partout, du logo à la campagne. Tout ce qui permet à une marque d’être reconnue, et reconnue pour ce qu’elle est.</p>
+        <p data-en="Brand platforms that bring clarity,&#10;visual identities that make their mark,&#10;design systems made to last and work everywhere, from logo to campaign:&#10;everything a brand needs to be recognised, and for the right reasons.">Des plateformes stratégiques qui clarifient,<br>des identités visuelles qui s’imposent,<br>des systèmes graphiques pensés pour durer et s’appliquer partout, du logo à la campagne&nbsp;:<br>tout ce qui permet à une marque d’être reconnue, et reconnue pour ce qu’elle est.</p>
     </div></div>
     <nav class="suite"><a href="#identite" data-page="identite"><span class="lib" data-en="identity">identité</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
-  <div class="vpage vpage--coeur" data-page="coeur" data-nom="Toudoum" data-nom-en="Ta-dum" role="region" aria-label="Toudoum">
+  <div class="vpage vpage--coeur" data-page="coeur" data-nom="Tu-dum" data-nom-en="Tu-dum" role="region" aria-label="Tu-dum">
     <div class="coeur-ecran"><div class="coeur-fuite" id="coeur-fuite"><div class="coeur">
       <!-- un seul dessin, découpé dans la forme du cœur : le rouge, les bandes qui passent, et le mot, qui prend sur chaque bande
            la couleur qui s'y lit (noir ou blanc) et disparaît sur la dernière, couleur de la page -->
-      <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><text class="coeur-mot-svg" x="50" y="41" data-en="TA-DUM">TOUDOUM</text><rect class="cv" x="-5" width="110" y="95" height="0"/></g></svg>
+      <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><text class="coeur-mot-svg" x="50" y="41" data-en="TU-DUM">TU-DUM</text><rect class="cv" x="-5" width="110" y="95" height="0"/></g></svg>
     </div></div></div>
     <div class="ecran"><div class="bloc">
-        <p data-en="Beyond the nod to Netflix’s legendary intro sound design, for us it’s above all a brand’s pulse. What beats behind its name and makes it instantly recognisable. The ta-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Au-delà du clin d’œil au mythique sound design introductif de Netflix, pour nous, c’est surtout le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le toudoum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
+        <p data-en="Beyond the nod to Netflix’s legendary intro sound design, for us it’s above all a brand’s pulse. What beats behind its name and makes it instantly recognisable. The tu-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Au-delà du clin d’œil au mythique sound design introductif de Netflix, pour nous, c’est surtout le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le tu-dum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
     </div></div>
   </div>
 </section>
@@ -677,16 +677,22 @@ html:not(.js) .roule .rl{ transform: none; }
     }
     return L;
   }
-  function lierPhrases(el){                                   /* pour un paragraphe en texte simple */
-    var mots = el.textContent.replace(/\s+/g, ' ').trim().split(' '), L = liaisons(mots), h = '';
+  function lierPhrases(el){                                   /* pour un paragraphe en texte simple ; ses <br> (retours à la ligne voulus) sont gardés */
     var esc = function(t){ return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-    for(var i = 0; i < mots.length; i++){
-      if(L[i] && !(i > 0 && L[i - 1])) h += '<span class="lie">';
-      h += esc(mots[i]);
-      if(!L[i] && i > 0 && L[i - 1]) h += '</span>';
-      if(i < mots.length - 1) h += ' ';
-    }
-    el.innerHTML = h;
+    var tmp = document.createElement('div');
+    el.innerHTML = el.innerHTML.split(/<br\s*\/?>/i).map(function(morceau){
+      tmp.innerHTML = morceau;
+      /* on ne coupe qu'aux espaces ordinaires : une espace insécable (avant « : ») reste dans le mot */
+      var mots = tmp.textContent.replace(/[ \t\r\n]+/g, ' ').trim().split(' '), L = liaisons(mots), h = '';
+      if(mots.length > 2) L[mots.length - 2] = true;   /* et les deux derniers mots restent ensemble : jamais un mot seul sur la dernière ligne */
+      for(var i = 0; i < mots.length; i++){
+        if(L[i] && !(i > 0 && L[i - 1])) h += '<span class="lie">';
+        h += /\S-\S/.test(mots[i]) ? '<span class="lie">' + esc(mots[i]) + '</span>' : esc(mots[i]);   /* tu-dum, au-delà : pas coupés au trait d'union */
+        if(!L[i] && i > 0 && L[i - 1]) h += '</span>';
+        if(i < mots.length - 1) h += ' ';
+      }
+      return h;
+    }).join('<br>');
   }
   /* la langue : index.html (en ligne) et index12.html suivent le pays du visiteur : en France, le français ; ailleurs, l'anglais.
      Le site est statique (GitHub Pages) : le pays se lit au fuseau horaire de l'appareil (France métropolitaine et outre-mer).
@@ -701,14 +707,17 @@ html:not(.js) .roule .rl{ transform: none; }
   (function(){
     var q = /[?&]lang=(fr|en)/.exec(location.search);
     var en = LANGUE_FORCEE ? LANGUE_FORCEE === 'en' : q ? q[1] === 'en' : !enFrance();
-    if(en) [].forEach.call(document.querySelectorAll('#volet [data-en], #fermer [data-en], #burger [data-en], .menu [data-en], #indice'), function(x){ x.textContent = x.getAttribute('data-en'); });
+    if(en) [].forEach.call(document.querySelectorAll('#volet [data-en], #fermer [data-en], #burger [data-en], .menu [data-en], #indice'), function(x){
+      var t = x.getAttribute('data-en'); if(t.indexOf('\n') < 0){ x.textContent = t; return; }
+      x.textContent = ''; t.split('\n').forEach(function(l, i){ if(i) x.appendChild(document.createElement('br')); x.appendChild(document.createTextNode(l)); });
+    });
     if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Write to us '; racine.lang = 'en'; }
     /* la phrase de la page rouge orangé : chaque mot monte derrière son masque (les espaces insécables gardent les mots ensemble) */
     var tdm = document.getElementById('tdm'), tdmSur = document.getElementById('tdm-sur');
     var tdmLien = tdm.querySelector('a');
-    if(en){ tdmSur.textContent = tdmSur.getAttribute('data-en'); tdmLien.textContent = 'ta-dum';
+    if(en){ tdmSur.textContent = tdmSur.getAttribute('data-en'); tdmLien.textContent = 'tu-dum';
       tdm.innerHTML = 'finding your brand’s ' + tdmLien.outerHTML + '.'; }
-    /* chaque mot dans son masque ; le lien « toudoum » reste un lien, masqué comme un mot */
+    /* chaque mot dans son masque ; le lien « tu-dum » reste un lien, masqué comme un mot */
     var mot = function(w){ return '<span class="tm"><span class="tl">' + w + '</span></span>'; };
     tdm.innerHTML = [].map.call(tdm.childNodes, function(n){
       return n.nodeType === 3 ? n.textContent.split(' ').map(function(w){ return w ? mot(w) : ''; }).join(' ') : mot(n.outerHTML);
