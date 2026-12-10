@@ -85,7 +85,7 @@ button{ font: inherit; color: inherit; text-transform: inherit; letter-spacing: 
    Tout est fait avec des transformations : rien ne change de mise en page en cours de route.
    ------------------------------------------------------------ */
 :root{ --f-intro: clamp(15px, 4.7vw, 76px); }   /* la taille du nom à l'arrivée */
-@media (max-width: 700px){ :root{ --f-intro: 7.2vw; } }   /* sur téléphone : plus grand, le nom occupe presque toute la largeur */
+@media (max-width: 700px){ :root{ --f-intro: 7.2vw; } }   /* sur téléphone : plus grand, le nom occupe presque toute la largeur */   /* sur téléphone : plus grand, le nom occupe presque toute la largeur */
 .marque{
   --f: var(--f-intro);                           /* la taille du nom */
   --F: calc(var(--f) * 3.4);                     /* la taille du grand M et du grand C */
@@ -180,7 +180,7 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 .tdm-bloc{ text-align: center; }
 /* « tu-dum » : souligné, il ouvre la page du cœur */
 .tdm-lien{ text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .1em; transition: opacity .35s var(--ease); }
-.tdm-lien:hover{ opacity: .6; }
+.tdm-lien:hover{ opacity: 1; }   /* au survol, « tu-dum » reste tout blanc : c'est le reste de la phrase qui passe en gris */
 /* la page du cœur : fond blanc cassé, un gros cœur rouge au centre qui bat, « Tu-dum » écrit dessus ;
    au défilement, le texte qui explique le tu-dum, mis en page comme le manifeste (en bas à gauche) */
 .vpage--coeur .ecran{ position: relative; z-index: 1; }              /* par sécurité : le texte passe toujours devant le cœur */
@@ -220,6 +220,9 @@ html.page-coeur .voile{ display: none; }
 .scene--tdm.vu .tdm-sur{ opacity: 1; }
 html:not(.js) .tdm-sur{ opacity: 1; }
 .tdm .tm{ display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .02em .14em; margin: -.06em -.02em -.14em; }
+/* survol du mot « tu-dum » : le reste de la phrase passe en gris (même douceur que le menu) */
+.tdm .tm{ transition: opacity .4s cubic-bezier(.25, .46, .45, .94); will-change: opacity; }   /* (avant : .8s) plus rapide */
+.tdm.survol .tm:not(.tm-lien){ opacity: .35; }
 .tdm .tl{ display: inline-block; transform: translateY(110%); transition: transform 1.1s var(--sortie); }
 .tdm .tm:nth-child(2) .tl{ transition-delay: .06s; }
 .tdm .tm:nth-child(3) .tl{ transition-delay: .12s; }
@@ -228,6 +231,15 @@ html:not(.js) .tdm-sur{ opacity: 1; }
 .tdm .tm:nth-child(n+6) .tl{ transition-delay: .3s; }
 .scene--tdm.vu .tdm .tl{ transform: none; }
 html:not(.js) .tdm .tl{ transform: none; }
+/* au défilement vers les mots, « trouver le tu-dum » s'en va : chaque mot remonte hors de son masque, l'un après l'autre,
+   en accélérant ; « Notre job : » s'efface */
+.scene--tdm.part .tdm .tl{ transform: translateY(-125%); transition-duration: .45s; transition-timing-function: cubic-bezier(.333, .133, .667, .467); transition-delay: 0s; }   /* part dès le geste ; -125 % : le bas du q sort aussi */
+.scene--tdm.part .tdm .tm:nth-child(2) .tl{ transition-delay: .03s; }
+.scene--tdm.part .tdm .tm:nth-child(3) .tl{ transition-delay: .06s; }
+.scene--tdm.part .tdm .tm:nth-child(4) .tl{ transition-delay: .09s; }
+.scene--tdm.part .tdm .tm:nth-child(5) .tl{ transition-delay: .12s; }
+.scene--tdm.part .tdm .tm:nth-child(n+6) .tl{ transition-delay: .15s; }
+.scene--tdm.part .tdm-sur{ opacity: 0; transition: opacity .45s var(--ease); }
 .epingle{ position: absolute; top: 0; left: 0; width: 100%; height: var(--vh, 100vh); overflow: hidden; }
 .cadre{ position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--marge); }
 
@@ -272,6 +284,12 @@ html:not(.js) .tdm .tl{ transform: none; }
 }
 .roule .rm{ display: inline-block; vertical-align: bottom; overflow: hidden; padding: .16em .04em .3em; margin: -.16em -.04em -.3em; }   /* en bas de casse : le g descend sous la ligne */
 .roule .rl{ display: inline-block; will-change: transform; transform: translateY(125%); }
+/* la flèche : petite, posée sur la ligne de base, à droite du mot ; son masque, à sa mesure, la cache entièrement en haut
+   comme en bas (ses déplacements se comptent en % de sa propre hauteur) */
+.roule .rm-fl{ display: inline-flex; vertical-align: baseline; margin-left: .1em; padding: .09em .14em .05em .04em; margin-top: -.09em; margin-right: -.14em; margin-bottom: -.05em; }
+.roule .rl-fl .fl{ display: block; transition: transform .5s var(--sortie); }
+.roule .rl-fl .fleche{ display: block; width: .3em; height: .3em; }
+.roule a.rw:hover .rl-fl .fl{ transform: translate(.06em, -.06em); }   /* au survol, elle file un peu vers le haut à droite */
 
 /* la version « pile » (par défaut) : les trois mots, en bas de casse, les uns au-dessus des autres, à gauche ;
    ils arrivent un à un (lettre après lettre, derrière leur masque) et restent ensemble à l'écran */
@@ -281,13 +299,23 @@ html:not(.js) .tdm .tl{ transform: none; }
   font-size: clamp(48px, min(11vw, 17.5vh), 190px); line-height: .98;
 }
 /* index12 : la page des mots est rose, typo noire ; les mots sont calés en bas à gauche, comme le manifeste et le contact */
-.scene--sav .epingle{ color: var(--blanc); }                     /* fond noir, typo blanche */
+.scene--sav .epingle{ color: var(--blanc); }
+/* fond noir, typo blanche */
+/* le contact : son adresse et son paragraphe arrivent comme les paragraphes d'Identité et de Design, et repartent plus vite */
+.scene--ctn .gros, .scene--ctn .ctn-texte p{ opacity: 0; transform: translateY(1.2em); }
+.scene--ctn .gros{ transition: opacity .45s var(--ease), transform .5s var(--ease), background-size .6s var(--sortie); }
+.scene--ctn .ctn-texte p{ transition: opacity .45s var(--ease), transform .5s var(--ease); }
+.scene--ctn.vu .gros, .scene--ctn.vu .ctn-texte p{ opacity: 1; transform: none; }
+.scene--ctn.vu .gros{ transition: opacity 1.2s var(--ease) .1s, transform 1.4s var(--sortie) .1s, background-size .6s var(--sortie); }
+.scene--ctn.vu .ctn-texte p{ transition: opacity 1.2s var(--ease) .3s, transform 1.4s var(--sortie) .3s; }
+html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce){ .scene--ctn .gros, .scene--ctn .ctn-texte p{ opacity: 1 !important; transform: none !important; } }
 .mots-pile .scene--sav .cadre{ justify-content: flex-end; padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 7vh); }
 /* index12 : chaque mot ouvre sa page ; au survol, l'autre s'efface */
 /* identité / design : un peu plus gras que le texte, sur l'accueil comme en bas des pages */
-.mots-pile .roule .rw, .vpage .suite a{ font-weight: 400; -webkit-text-stroke: .02em currentColor; letter-spacing: -.025em; }   /* entre le Regular et le Bold (pas de Medium) : le Regular, épaissi d'un léger contour */
-.mots-pile .roule a.rw{ width: fit-content; cursor: pointer; transition: opacity .45s var(--ease); }
-.mots-pile .roule:hover a.rw:not(:hover){ opacity: .28; }
+.mots-pile .roule .rw, .vpage .suite a{ font-weight: 400; -webkit-text-stroke: .01em currentColor; letter-spacing: -.025em; }   /* entre le Regular et le Bold (pas de Medium) : le Regular, épaissi d'un léger contour */
+.mots-pile .roule a.rw{ width: fit-content; cursor: pointer; transition: opacity .8s cubic-bezier(.25, .46, .45, .94); will-change: opacity; }   /* même survol que le menu */
+.mots-pile .roule.survol a.rw:not(.sur){ opacity: .28; }   /* l'autre mot s'efface seulement quand on survole un mot, pas le vide à côté */
 .mots-pile .roule a.rw:focus-visible{ outline: 1px solid currentColor; outline-offset: .08em; }
 
 /* 3. le contact */
@@ -323,12 +351,13 @@ html:not(.js) .tdm .tl{ transform: none; }
 .ecrire:hover span{ transform: translate(.22em, -.22em); }
 .indice{ left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); opacity: .5; transition: opacity .8s var(--ease); }
 .indice.cache{ opacity: 0; }
+.indice{ pointer-events: none; }   /* « Scroll » ne capte jamais la souris : le lien LLM, juste dessous, reste cliquable */
 /* en bas du contact, en grisé : LLM au centre ; à droite, ©Mermoz-Californie remplace « Écrire » */
 .pied-site{
   position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.2vh, 34px); margin: 0; height: 1.3em;
   white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
 }
-.pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; }
+.pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; z-index: 3; pointer-events: auto; padding: 12px 18px; margin: -12px -18px; }   /* une zone de clic plus large que le mot */
 .pied-site a:hover{ color: var(--blanc); }
 .pied-site span{ position: absolute; right: var(--marge); }
 html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; }
@@ -395,8 +424,13 @@ html.menu-ouvert .rive{ background-image: none !important; }
 html.page-couleur.menu-ouvert{ background-color: var(--fond); }   /* la marge de la barre de défilement reste noire sous le menu */
 html.menu-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* la page dessous ne bouge plus */
 .menu ul{ margin: 0; padding: 0; list-style: none; }
-.menu a{ display: block; font-size: clamp(44px, 5.6vw, 104px); line-height: .98; letter-spacing: -.02em; transition: opacity .4s var(--ease); }
-.menu ul:hover a:not(:hover){ opacity: .35; }
+.menu a{ display: block; font-size: clamp(44px, 5.6vw, 104px); line-height: .98; letter-spacing: -.02em; transition: opacity .8s cubic-bezier(.25, .46, .45, .94); will-change: opacity; }   /* part tout de suite, se pose en douceur ; pareil vers le gris et vers le blanc */
+/* le survol, tout simple (classes posées par le script, voir « survolSimple ») : souris sur un mot, les autres en gris ;
+   souris ailleurs, tout en blanc */
+.menu ul.survol a:not(.sur){ opacity: .35; }
+/* menu ouvert : la page dessous, cachée par lui, n'est plus dessinée (le survol reste fluide même sur un grand écran) */
+#sc{ transition: visibility 0s; }
+html.menu-ouvert #sc{ visibility: hidden; transition: visibility 0s linear .5s; }
 .menu .mm{ display: block; overflow: hidden; padding: .04em 0 .12em; margin: -.04em 0 -.12em; }     /* chaque mot monte derrière son masque */
 .menu .mt{ display: block; white-space: nowrap; transform: translateY(112%); transition: transform .5s var(--ease); }
 .menu-ouvert .menu .mt{ transform: none; transition: transform .9s var(--sortie) calc(.12s + var(--i) * .08s); }
@@ -459,11 +493,20 @@ html.volet-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* l'accu
   opacity: 0; transform: translateY(.4em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie);
 }
 .vpage p.vu, .vpage .suite a.vu{ opacity: 1; transform: none; }
+/* la vague : le paragraphe reste en place, ses mots apparaissent ; ils repartent ensemble, vite */
+.vpage p.vague, .scene--ctn .ctn-texte p.vague{ opacity: 1 !important; transform: none !important; transition: none !important; }
+.vague .mv{ display: inline-block; opacity: 0; transform: translateY(.45em); transition: opacity .4s var(--ease), transform .5s var(--ease); }
+.vpage p.vu .mv, .scene--ctn.vu .vague .mv{
+  opacity: 1; transform: none;
+  transition: opacity 1.4s cubic-bezier(.33, 0, .25, 1) var(--d, 0s), transform 1.8s cubic-bezier(.2, .6, .25, 1) var(--d, 0s);
+}
+html:not(.js) .vague .mv{ opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce){ .vague .mv{ opacity: 1 !important; transform: none !important; transition: none !important; } }
 .vpage .suite .fl{ display: inline-block; font-size: .5em; transition: transform .5s var(--sortie); }
 /* les flèches sont dessinées : le caractère ↗ s'affichait en émoji sur iPhone */
 .fleche{ display: block; width: .8em; height: .8em; overflow: visible; }
 .vpage .suite .fl .fleche{ width: .62em; height: .62em; }
-.vpage .suite .fl .fleche path{ stroke-width: 1.45; }                 /* la flèche suit la graisse du mot */
+.vpage .suite .fl .fleche path, .roule .rl-fl .fleche path{ stroke-width: 1.3; }                 /* la flèche suit la graisse du mot */
 .ecrire .fleche{ width: .78em; height: .78em; }
 .vpage .suite a:hover .fl{ transform: translate(.2em, -.2em); }
 .voile{                                                     /* sous l'en-tête : le texte qui remonte passe dessous sans gêner le logo */
@@ -618,10 +661,10 @@ html:not(.js) .roule .rl{ transform: none; }
     <div class="epingle"><div class="cadre">
       <a class="gros" href="mailto:creation@mermoz-californie.com">creation@mermoz-californie.com</a>
       <div class="ctn-texte" id="ctn-texte">
-        <p>Un studio resserré, où la réflexion et la création avancent d’un même pas.</p>
+        <p>Un studio de branding global, où réflexion et création avancent d’un même pas.</p>
       </div>
       <template id="ctn-en">
-        <p>We’re small on purpose. Strategy and design go hand in hand.</p>
+        <p>A global branding studio, where thinking and making move in step.</p>
       </template>
     </div>  <p class="pied-site"><a href="llm.html">LLM</a><span>©Mermoz-Californie</span></p>
     </div>
@@ -659,7 +702,7 @@ html:not(.js) .roule .rl{ transform: none; }
 <button class="fermer" id="fermer" type="button"><span class="lib" data-en="Close">Fermer</span><i aria-hidden="true"></i></button>
 <p class="etat" aria-hidden="true"><span class="lib" id="etat-lib">Manifeste</span></p>
 <a class="ecrire" href="mailto:creation@mermoz-californie.com">Écrire <span aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></a>
-<p class="indice" id="indice" aria-hidden="true" data-en="Scroll">Défiler</p>
+<p class="indice" id="indice" aria-hidden="true" data-en="Scroll">Scroll</p>
 
 <script>
 (function(){
@@ -676,6 +719,33 @@ html:not(.js) .roule .rl{ transform: none; }
       L[i] = !premiere && k < 2 && i < mots.length - 1 && !fin.test(mots[i]);
     }
     return L;
+  }
+  /* ---------- l'apparition des paragraphes, en vague ----------
+     Chaque mot devient un petit bloc. Au moment d'apparaître, on mesure les lignes telles qu'elles tombent à l'écran :
+     chaque ligne part un peu après la précédente, et dans une ligne, chaque mot un rien après le précédent. Les mots
+     montent à peine et s'allument très doucement : une vague, de haut en bas et de gauche à droite. */
+  function vague(p){
+    var w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), t, nodes = [];
+    while((t = w.nextNode())) nodes.push(t);
+    nodes.forEach(function(n){
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(/( +)/).forEach(function(x){
+        if(!x) return;
+        if(/^ +$/.test(x)){ frag.appendChild(document.createTextNode(x)); return; }
+        var m = document.createElement('span'); m.className = 'mv'; m.textContent = x; frag.appendChild(m);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+    p.classList.add('vague');
+  }
+  function lignes(p, decal){                                     /* les retards de la vague, d'après les lignes réelles */
+    if(!p || !p.classList.contains('vague')) return;
+    var top = null, l = -1, i = 0;
+    [].forEach.call(p.querySelectorAll('.mv'), function(m){
+      var y = m.offsetTop;
+      if(top === null || Math.abs(y - top) > 4){ top = y; l++; i = 0; }
+      m.style.setProperty('--d', ((decal || 0) + l * .11 + i * .03).toFixed(3) + 's'); i++;
+    });
   }
   function lierPhrases(el){                                   /* pour un paragraphe en texte simple ; ses <br> (retours à la ligne voulus) sont gardés */
     var esc = function(t){ return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
@@ -722,6 +792,13 @@ html:not(.js) .roule .rl{ transform: none; }
     tdm.innerHTML = [].map.call(tdm.childNodes, function(n){
       return n.nodeType === 3 ? n.textContent.split(' ').map(function(w){ return w ? mot(w) : ''; }).join(' ') : mot(n.outerHTML);
     }).join('');
+    /* au survol du mot « tu-dum », le reste de la phrase passe en gris, en douceur ; la souris partie, tout redevient blanc */
+    var lienTdm = tdm.querySelector('a');
+    if(lienTdm){
+      var tmLien = lienTdm.closest('.tm'); if(tmLien) tmLien.classList.add('tm-lien');
+      lienTdm.addEventListener('pointerenter', function(e){ if(e.pointerType !== 'touch') tdm.classList.add('survol'); });
+      lienTdm.addEventListener('pointerleave', function(){ tdm.classList.remove('survol'); });
+    }
     tdm.addEventListener('click', function(e){
       var a = e.target.closest ? e.target.closest('a[data-page]') : null;
       if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
@@ -731,7 +808,8 @@ html:not(.js) .roule .rl{ transform: none; }
     if(en && ctnEn) document.getElementById('ctn-texte').innerHTML = ctnEn.innerHTML;     /* la fin du manifeste, dans le contact */
     var modele = document.getElementById('man-en');
     if(en && modele){ document.getElementById('man').innerHTML = modele.innerHTML; racine.lang = 'en'; }
-    [].forEach.call(document.querySelectorAll('.vpage .bloc p, .ctn-texte p'), lierPhrases);   /* le manifeste : au découpage en mots */
+    [].forEach.call(document.querySelectorAll('.vpage .bloc p, .ctn-texte p'), lierPhrases);
+    [].forEach.call(document.querySelectorAll('.vpage .bloc p, .ctn-texte p'), vague);   /* le manifeste : au découpage en mots */
   })();
   if('scrollRestoration' in history) history.scrollRestoration = 'manual';   /* l'arrivée se joue toujours en haut de page */
   window.scrollTo(0, 0);
@@ -982,6 +1060,17 @@ html:not(.js) .roule .rl{ transform: none; }
      3. il réapparaît en fondu, en petit, tout en haut, où il reste ;
      4. le premier paragraphe du manifeste s'allume alors mot après mot, tout seul ; la suite vient au défilement. */
   var introFinie = false, revelT0 = null, MOTS_PAR_S = 15;
+  /* si l'on défile pendant l'arrivée du nom, elle se presse : les animations en cours passent en accéléré, les attentes
+     sautent, et le manifeste arrive tout de suite. Sans geste, l'arrivée se joue comme avant. */
+  var presse = false, animsIntro = [], attentes = [], ACCEL = 2;   /* (avant : 3) le nom s'efface un peu plus lentement */
+  function anime(el, kf, opt){ var a = el.animate(kf, opt); animsIntro.push(a); if(presse) a.playbackRate = ACCEL; return a; }
+  function attendI(ms){ return new Promise(function(r){ if(presse){ setTimeout(r, Math.min(ms, 60)); return; } var t = setTimeout(r, ms); attentes.push(function(){ clearTimeout(t); r(); }); }); }
+  function presser(){
+    if(presse || introFinie) return;
+    presse = true;
+    animsIntro.forEach(function(a){ try{ a.playbackRate = ACCEL; }catch(_){} });
+    attentes.splice(0).forEach(function(f){ f(); });
+  }
   /* le contour du nom une fois posé en haut à gauche : 0,75 px à l'écran (celui de l'arrivée, au centre, ne change pas) */
   var TRAIT_HAUT = .75;
   function placeFin(){
@@ -1012,24 +1101,24 @@ html:not(.js) .roule .rl{ transform: none; }
     /* 1. le nom s'écrit */
     var centre = (lettres.length) / 2;
     lettres.forEach(function(x, k){
-      x.l.animate([{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
+      anime(x.l, [{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
         { duration: 1250, delay: 80 + Math.abs(k - centre) * 46, easing: EXPO, fill: 'forwards' });
     });
-    mid.animate([{ letterSpacing: '.18em' }, { letterSpacing: '.01em' }],
+    anime(mid, [{ letterSpacing: '.18em' }, { letterSpacing: '.01em' }],
       { duration: 2100, easing: EXPO, fill: 'forwards' });
 
     var signature = document.getElementById('signature');                      /* « Global branding » se pose sous le nom */
-    signature.animate([{ opacity: 0, transform: 'translateX(-50%) translateY(40%)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
+    anime(signature, [{ opacity: 0, transform: 'translateX(-50%) translateY(40%)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
       { duration: 900, delay: 1300, easing: EXPO, fill: 'forwards' });
-    attend(2200).then(function(){ mesure(); return attend(1300); })            /* 2. il reste affiché… */
+    attendI(2200).then(function(){ mesure(); return attendI(1300); })            /* 2. il reste affiché… */
     .then(function(){
-      signature.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
-      return marque.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;   /* …puis s'efface */
+      anime(signature, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
+      return anime(marque, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;   /* …puis s'efface */
     })
     .then(function(){
       placeFin();                                                               /* 3. en petit, tout en haut */
-      marque.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 200, easing: 'ease-in-out', fill: 'forwards' });
-      return attend(700);
+      anime(marque, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 200, easing: 'ease-in-out', fill: 'forwards' });
+      return attendI(700);
     })
     .then(function(){
       introFinie = true;                                                        /* 4. le manifeste s'allume */
@@ -1078,6 +1167,8 @@ html:not(.js) .roule .rl{ transform: none; }
     paras.push({ el: par, mots: ws, haut: 0, px: 6.5, depart: .6, sortie: .21, lignes: [] });
   });
   var PX_PAR_MOT = 6.5, FONDU_MOTS = 3.4, DEPART = .6;
+  var ligneMan = 0, RETARD_MAN = .25;                              /* le manifeste apparaît un quart de seconde plus tard qu'avant */
+  var vagueOpacite = bezier(.33, 0, .25, 1), vagueMontee = bezier(.2, .6, .25, 1);
   /* Le paragraphe se pose au centre de l'écran, y reste un moment (TENUE), puis repart : il ralentit en douceur (sur RAMPE) avant
      de s'arrêter, et repart de même. perdu(u) = la distance de défilement « absorbée » : u = 0 au début de l'arrêt. */
   var TENUE = 0, RAMPE = 0, pinMan = 0;
@@ -1105,6 +1196,7 @@ html:not(.js) .roule .rl{ transform: none; }
   /* la page rouge orangé : sous le ruban, elle prend la place ; le logo, le menu et les pieds de page passent en noir */
   function pageToudoum(vis){
     sTdm.classList.toggle('vu', vis);
+    if(!vis) sTdm.classList.remove('part');                    /* une fois recouverte, elle est prête à revenir par le bas */
     couleurScene();
   }
   /* les pages de couleur de l'accueil : rouge orangé (« Notre job ») et rose (les mots) ; logo, menu et pieds de page en noir */
@@ -1135,30 +1227,68 @@ html:not(.js) .roule .rl{ transform: none; }
       var l = document.createElement('span'); l.className = 'rl'; l.textContent = ch;
       m.appendChild(l); rw.appendChild(m); ls.push(l);
     });
+    /* une petite flèche qui monte, à droite du mot (comme en bas des pages Identité et Design) : elle arrive et repart avec
+       les lettres, comme une lettre de plus */
+    var mf = document.createElement('span'); mf.className = 'rm rm-fl'; mf.setAttribute('aria-hidden', 'true');
+    var lf = document.createElement('span'); lf.className = 'rl rl-fl';
+    lf.innerHTML = '<span class="fl"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.45"/></svg></span>';
+    mf.appendChild(lf); rw.appendChild(mf); ls.push(lf);
     motsR.push(ls);
   });
   /* la pile (index12) : les mots ne suivent plus le défilement. Dès que le ruban a mis la rubrique en place, ils arrivent seuls,
      l'un après l'autre (leurs lettres montent de gauche à droite derrière leur masque), et restent. Chaque arrivée sur la
      rubrique, par le haut, par le bas ou par le menu, les rejoue. */
-  var MOTS_RETARD = .15, MOTS_DUREE = 1, MOTS_ECART = .32;          /* secondes : attente après le ruban, durée d'un mot, écart entre deux mots */
-  var motsT0 = null, motsEnCours = false;
+  var MOTS_RETARD = .1, MOTS_ECART = .32;                          /* secondes : attente une fois la rubrique en place, écart entre deux mots */
+  var MOTS_AVANCE = .3;                                              /* en descendant depuis « Notre job » : départ des mots, après le geste */
+  var LETTRE_ECART = .035, LETTRE_DUREE = 1.3;                     /* chaque lettre part un peu après la précédente et monte en 1,3 s */
+  /* la courbe d'une lettre : elle démarre lentement (la latence), monte sans à-coup et se pose longuement, en douceur */
+  var arriveeDouce = bezier(.42, 0, .1, 1), sortieMots_ = bezier(.333, .133, .667, .467);   /* la sortie part tout de suite, puis accélère */
+  var motsT0 = null, motsEnCours = false, motsSortie = null;
+  function bezier(x1, y1, x2, y2){
+    return function(x){
+      if(x <= 0) return 0; if(x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for(var k = 0; k < 22; k++){ t = (lo + hi) / 2; var bx = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if(bx < x) lo = t; else hi = t; }
+      return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+    };
+  }
+  function finPile(){ var m = 0; motsR.forEach(function(ls, i){ m = Math.max(m, i * MOTS_ECART + (ls.length - 1) * LETTRE_ECART); }); return m + LETTRE_DUREE; }
+  function sortieMots(dir){                                        /* dir -1 : les lettres remontent hors du masque ; 1 : elles y redescendent */
+    if(!sSav._vis || calme){ return; }
+    motsR.forEach(function(ls){ ls.forEach(function(l){ l._de = parseFloat(l._tr || 125); }); });
+    motsSortie = { t0: performance.now(), dir: dir }; motsEnCours = true;
+  }
   function majPileTemps(visible){
     if(!visible){
-      if(motsT0 !== null){ motsT0 = null; motsEnCours = false; majPile(-1); }   /* rubrique quittée : les mots se remettent sous leur masque */
+      if(motsT0 !== null || motsSortie){ motsT0 = null; motsSortie = null; motsEnCours = false; majPile(-1); }   /* rubrique quittée : les mots se remettent sous leur masque */
       return;
     }
     var n = performance.now();
-    if(motsT0 === null){ motsT0 = n + MOTS_RETARD * 1000; motsEnCours = !calme; }
+    if(motsSortie){                                                /* ils s'en vont, l'un après l'autre, en accélérant */
+      var s = (n - motsSortie.t0) / 1000, vers = motsSortie.dir < 0 ? -145 : 125;   /* -145 % : le bas du g sort aussi du masque */
+      motsR.forEach(function(ls, i){
+        ls.forEach(function(l, j){
+          var fl = l.classList.contains('rl-fl');                /* la petite flèche part en premier, les lettres juste après */
+          var k = sortieMots_(borne((s - i * .04 - (fl ? 0 : .12 + j * .015)) / .45));
+          var tr = (l._de + (vers - l._de) * k).toFixed(2);
+          if(tr !== l._tr){ l._tr = tr; l.style.transform = 'translateY(' + tr + '%)'; }
+        });
+      });
+      motsEnCours = true;
+      return;
+    }
+    if(motsT0 === null){
+      var descend = passage && scenes[passage.q] === sSav && passage.sens > 0;
+      motsT0 = n + (descend ? MOTS_AVANCE : MOTS_RETARD) * 1000; motsEnCours = !calme;
+    }
     var e = calme ? 99 : (n - motsT0) / 1000;
     majPile(e);
-    if(e > (motsR.length - 1) * MOTS_ECART + MOTS_DUREE) motsEnCours = false;
+    if(e > finPile()) motsEnCours = false;
   }
   function majPile(e){                                             /* e : les secondes écoulées depuis le départ du premier mot */
     motsR.forEach(function(ls, i){
-      var u = (e - i * MOTS_ECART) / MOTS_DUREE, n = ls.length;
       ls.forEach(function(l, j){
-        var d = .4 * j / Math.max(1, n - 1);
-        var entre = doux(borne((u - d) / .6));
+        var entre = e < 0 ? 0 : arriveeDouce(borne((e - i * MOTS_ECART - j * LETTRE_ECART) / LETTRE_DUREE));
         var tr = (125 * (1 - entre)).toFixed(2);
         if(tr !== l._tr){ l._tr = tr; l.style.transform = 'translateY(' + tr + '%)'; }
       });
@@ -1304,8 +1434,11 @@ html:not(.js) .roule .rl{ transform: none; }
      tout seul, dans le sens où l'on allait, en DUREE_PASSAGE secondes : on ne peut pas s'arrêter sur le ruban. Il part à la
      vitesse du geste (pas d'à-coup) et finit en douceur. Pendant le passage, le défilement est bloqué ; ensuite, l'élan qui
      reste du même geste est absorbé, et un nouveau geste repart normalement. */
-  var DUREE_PASSAGE = .8;                                        /* secondes, pour un passage complet */
+  var DUREE_PASSAGE = 1.1;                                       /* (avant : .8) un peu plus lent, le ruban après le manifeste */
+  var DUREE_PASSAGE_ANCIENNE = .8;                              /* secondes : les volets des pages (Identité, Design, cœur) gardent .8 */
   var passage = null, posAvant = 0, sensReprise = 0, finAbsorbe = 0, dernierRoulement = 0, dernierDelta = 0, figeJusqua = 0, posFige = 0;
+  var SANS_RUBAN = { 'savoir-faire': 1, 'contact': 1 };       /* après « trouver le tu-dum » et après les mots : pas de ruban */
+  var DUREE_SANS_RUBAN = 1.5;                                    /* secondes : le temps que ce qui part s'en aille, avant l'arrivée */
   function zoneDe(y){                                             /* la section dont on est en train de croiser le ruban, ou -1 */
     for(var q = 2; q < scenes.length; q++){
       var a = y - (scenes[q]._top - VH);                          /* 3 px de marge : un écart d'arrondi au bord ne relance pas le ruban */
@@ -1321,6 +1454,9 @@ html:not(.js) .roule .rl{ transform: none; }
     else if(sensReprise) sens = sensReprise;                     /* un passage interrompu (fenêtre redimensionnée) reprend */
     else sens = cible > pos + 1 ? 1 : cible < pos - 1 ? -1 : (pos - debut > VH / 2 ? 1 : -1);
     sensReprise = 0;
+    /* sans ruban, ce qui part s'en va d'abord en motion : vers le bas de la page, en montant ; vers le haut, en redescendant */
+    if(scenes[q].id === 'savoir-faire'){ if(sens > 0) sTdm.classList.add('part'); else sortieMots(1); }
+    if(scenes[q].id === 'contact'){ if(sens > 0) sortieMots(-1); else scenes[q].classList.remove('vu'); }
     /* vers la page rouge orangé, le ruban finit par elle ; en la quittant (vers les mots), il commence par elle */
     var idQ = scenes[q].id;
     /* entre deux pages de couleur, le ruban commence par celle qu'on quitte et finit par celle où l'on arrive */
@@ -1328,7 +1464,7 @@ html:not(.js) .roule .rl{ transform: none; }
     ordreRuban(DEP[idQ] || null, VERS[idQ] || null);
     var x1 = sens > 0 ? fin : debut, d = Math.abs(x1 - pos);
     if(calme || d < 1){ pos = x1; vitesse = 0; poseDefilement(x1); return; }   /* mouvement réduit : on saute */
-    var T = DUREE_PASSAGE * (.25 + .75 * d / VH);
+    var T = (SANS_RUBAN[idQ] ? DUREE_SANS_RUBAN : DUREE_PASSAGE) * (.25 + .75 * d / VH);
     passage = {
       q: q, sens: sens, t0: t, T: T * 1000, x0: pos, x1: x1,
       m0: Math.min(2, Math.max(0, vitesse * sens) * T / d),      /* la vitesse de départ : celle du geste */
@@ -1341,10 +1477,10 @@ html:not(.js) .roule .rl{ transform: none; }
     finAbsorbe = n + 3000;
   }
   var elanIntro = false;
-  window.addEventListener('touchmove', function(e){ if(!introFinie) e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', function(e){ if(!introFinie){ e.preventDefault(); presser(); } }, { passive: false });
   window.addEventListener('scroll', function(){ if(!introFinie && window.scrollY) window.scrollTo(0, 0); });
   document.addEventListener('keydown', function(e){
-    if(!introFinie && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)) e.preventDefault();
+    if(!introFinie && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)){ e.preventDefault(); presser(); }
   });
   window.addEventListener('wheel', function(e){
     var n = performance.now(), d = Math.abs(e.deltaY);
@@ -1355,7 +1491,7 @@ html:not(.js) .roule .rl{ transform: none; }
     if(e.ctrlKey) return;                                                    /* le zoom du trackpad */
     /* pendant l'intro (le nom, « Global branding »), le défilement ne fait rien : le ruban ne part qu'une fois le manifeste
        affiché ; l'élan d'un geste commencé pendant l'intro est absorbé jusqu'au bout */
-    if(!introFinie){ e.preventDefault(); elanIntro = true; return; }
+    if(!introFinie){ e.preventDefault(); elanIntro = true; if(Math.abs(e.deltaY) > 2) presser(); return; }
     if(elanIntro){ if(memeGeste){ e.preventDefault(); return; } elanIntro = false; }
     if(trans){ e.preventDefault(); return; }
     if(pageOuverte === 'coeur'){                                             /* la page du cœur : un geste, une animation */
@@ -1385,6 +1521,14 @@ html:not(.js) .roule .rl{ transform: none; }
     if(!tactile && !e.ctrlKey && !racine.classList.contains('menu-ouvert')){         /* le défilement ralenti */
       e.preventDefault();
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+      /* posé sur une section fixe (« Notre job », les mots, le contact), il n'y a rien à faire défiler : dès les premiers
+         pixels du geste, le passage part, sans attendre que la page ait bougé */
+      var kR = sceneCourante();
+      if(kR >= 2 && Math.abs(pos - scenes[kR]._top) < 2 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)){
+        cumulRoue = (n - dernierCumul < 250 && cumulRoue * dy > 0) ? cumulRoue + dy : dy; dernierCumul = n;
+        if(Math.abs(cumulRoue) >= 6){ cumulRoue = 0; passeDirect(dy > 0 ? 1 : -1); }
+        return;
+      }
       window.scrollBy(0, dy * VITESSE_MOLETTE);
     }
   }, { passive: false });
@@ -1396,6 +1540,13 @@ html:not(.js) .roule .rl{ transform: none; }
     var k = 1;
     for(var i = 2; i < scenes.length; i++) if(scenes[i]._top <= pos + 2) k = i;
     return k;
+  }
+  var cumulRoue = 0, dernierCumul = 0;
+  function passeDirect(dir){                                   /* le passage vers la section suivante (1) ou précédente (-1), tout de suite */
+    var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
+    if(passage || trans || q < 2 || q >= scenes.length) return;
+    vitesse = dir * 600; posAvant = dir > 0 ? scenes[q]._top - VH : scenes[q]._top;
+    demarrePassage(q, performance.now(), pos);
   }
   function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
     if(passage || trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
@@ -1455,7 +1606,7 @@ html:not(.js) .roule .rl{ transform: none; }
     return true;
   }
   function joueTransition(t){                                 /* à chaque image : le ruban passe, d'un seul mouvement */
-    var s = Math.max(0, (t - trans.t0) / (DUREE_PASSAGE * 1000));
+    var s = Math.max(0, (t - trans.t0) / (DUREE_PASSAGE_ANCIENNE * 1000));
     if(s >= PARTAGE && !trans.fait){ trans.fait = true; trans.auMilieu(); }
     if(s >= 1){ trans = null; masqueRuban(); ordreRuban(null, null); return; }
     placeRuban(s);
@@ -1481,6 +1632,7 @@ html:not(.js) .roule .rl{ transform: none; }
       es.forEach(function(x){
         if(!x.isIntersecting) return;
         x.target.style.transitionDelay = (.04 + rang++ * .1) + 's';
+        lignes(x.target, .04);
         x.target.classList.add('vu'); ioVolet.unobserve(x.target);
       });
       rang = 0;
@@ -1488,6 +1640,7 @@ html:not(.js) .roule .rl{ transform: none; }
     cibles.forEach(function(c){ ioVolet.observe(c); });
   }
   function montrePage(nom){                                   /* sous le ruban : le volet prend la place */
+    finSurvol();
     for(var k in vpages) vpages[k].classList.toggle('active', k === nom);
     pageOuverte = nom;
     racine.classList.toggle('page-coeur', nom === 'coeur'); fuiteAvant = -1;
@@ -1545,7 +1698,7 @@ html:not(.js) .roule .rl{ transform: none; }
            voit bouger) */
         p = lisse(Math.min(1, t / T_BANDES));
         st = t >= T_BANDES ? max : 0;
-        if(t >= T_BANDES - T_AVANCE && texteCoeur && !texteCoeur.classList.contains('vu')) texteCoeur.classList.add('vu');
+        if(t >= T_BANDES - T_AVANCE && texteCoeur && !texteCoeur.classList.contains('vu')){ lignes(texteCoeur, .04); texteCoeur.classList.add('vu'); }
         if(t >= T_BANDES){ coeurEtat = 1; coeurAnim = null; }
       } else {
         /* le texte s'efface d'abord ; une fois parti, la page revient d'un coup en haut, puis les couleurs rendent le cœur */
@@ -1579,6 +1732,7 @@ html:not(.js) .roule .rl{ transform: none; }
     if(Math.abs(d - etatDecal) > .25){ etatDecal = d; etat.style.transform = d ? 'translateY(' + (-d).toFixed(1) + 'px)' : ''; }
   }
   function cachePage(){                                       /* sous le ruban : retour sur les mots, qui se rejouent */
+    finSurvol();
     var avait = pageOuverte;
     etatDecal = 0; etat.style.transform = '';
     pageOuverte = null; racine.classList.remove('volet-ouvert', 'page-couleur', 'page-coeur'); volet.setAttribute('aria-hidden', 'true');
@@ -1695,6 +1849,7 @@ html:not(.js) .roule .rl{ transform: none; }
     paras.forEach(function(pa){
       var rp = pa.el.getBoundingClientRect();
       pa.haut = rp.top + pos;   /* le haut du paragraphe dans la page */
+      if(pa === paras[0]) ligneMan = 0;
       /* les lignes : les mots qui ont le même haut. Pour chacune, son milieu dans la page et la place de chaque mot (0 à 1) */
       pa.lignes = [];
       var courant = null, hautL = -Infinity;                 /* (avant : -999, qu'un mot placé juste là pouvait égaler : plantage) */
@@ -1703,6 +1858,9 @@ html:not(.js) .roule .rl{ transform: none; }
         if(!courant || Math.abs(r.top - hautL) > 6){ courant = { mots: [], centre: r.top + r.height / 2 + pos }; pa.lignes.push(courant); hautL = r.top; }
         courant.mots.push(w);
       });
+      /* l'apparition en vague, comme les autres paragraphes : chaque ligne un peu après la précédente, chaque mot un rien
+         après le précédent (les lignes se comptent sur tout le manifeste) */
+      pa.lignes.forEach(function(L){ L.mots.forEach(function(w, i){ w._d = ligneMan * .11 + i * .03; }); ligneMan++; });
       /* la place de chaque lettre dans sa ligne (0 à 1) : c'est elle qui donne la vague */
       pa.lignes.forEach(function(L){
         var g = 1e9, d = -1e9; L.lettres = [];
@@ -1801,11 +1959,14 @@ html:not(.js) .roule .rl{ transform: none; }
           var motsAvant = 0;                                  /* à l'arrivée, les paragraphes s'allument l'un après l'autre */
           paras.forEach(function(pa){
             /* index12 : les mots s'allument au fil du temps à l'arrivée, puis restent allumés (le paragraphe est à l'écran dès le départ) */
-            var lit = revelT0 === false ? 1e9 : revelT0 === null ? -FONDU_MOTS : (performance.now() - revelT0) / 1000 * MOTS_PAR_S - motsAvant;
-            motsAvant += pa.mots.length;
+            /* index12 : la vague, comme les paragraphes des pages : chaque mot monte à peine et s'allume très doucement */
+            var tV = revelT0 === false ? 1e9 : revelT0 === null ? -1 : (performance.now() - revelT0) / 1000 - RETARD_MAN;
             for(var i = 0; i < pa.mots.length; i++){
-              var o = borne((lit - i) / FONDU_MOTS);
-              if(o !== pa.mots[i]._o){ pa.mots[i]._o = o; pa.mots[i].style.opacity = o.toFixed(3); }
+              var w = pa.mots[i], u = tV - (w._d || 0);
+              var o = u <= 0 ? 0 : vagueOpacite(Math.min(1, u / 1.4)), m = u <= 0 ? 0 : vagueMontee(Math.min(1, u / 1.8));
+              if(o !== w._o){ w._o = o; w.style.opacity = o.toFixed(3); }
+              var tr = m >= 1 ? '' : 'translateY(' + (.45 * (1 - m)).toFixed(3) + 'em)';
+              if(tr !== w._trv){ w._trv = tr; w.style.transform = tr; }
             }
             /* la sortie : une ligne qui monte vers le haut de l'écran s'en va lettre après lettre, en vague de gauche à droite */
             pa.lignes.forEach(function(L){
@@ -1837,9 +1998,13 @@ html:not(.js) .roule .rl{ transform: none; }
         if(k >= 2){
           /* les sections suivantes ne glissent plus : elles restent collées à l'écran, et le ruban les découvre. Visible de l'instant
              où le ruban la recouvre à celui où il recouvre la suivante. */
+          /* sans ruban (vers les mots, vers le contact), rien ne glisse non plus : ce qui était là s'en va d'abord, en motion,
+             puis la section suivante prend sa place, l'écran vide, et son contenu arrive doucement */
           dy = pos - sn._top;
-          var vis = pos >= sn._swap && (k === scenes.length - 1 || pos < scenes[k + 1]._swap);
-          if(vis !== sn._vis){ sn._vis = vis; sn._ep.style.visibility = vis ? '' : 'hidden'; if(sn === sTdm) pageToudoum(vis); else if(sn === sSav) couleurScene(); if(sn.id === 'contact') racine.classList.toggle('sur-contact', vis); }
+          /* les mots, eux, sont là dès le début du passage (l'écran n'a pas de fond) : ils peuvent commencer à monter pendant que
+             « trouver le tu-dum » finit de partir, au lieu d'attendre le milieu du passage */
+          var vis = pos >= (sn === sSav ? sn._top - VH + 1 : sn._swap) && (k === scenes.length - 1 || pos < scenes[k + 1]._swap);
+          if(vis !== sn._vis){ sn._vis = vis; sn._ep.style.visibility = vis ? '' : 'hidden'; if(sn === sTdm) pageToudoum(vis); else if(sn === sSav) couleurScene(); if(sn.id === 'contact'){ racine.classList.toggle('sur-contact', vis); if(vis) [].forEach.call(sn.querySelectorAll('.ctn-texte p'), function(q){ lignes(q, .35); }); sn.classList.toggle('vu', vis); } }
         }
         sn._ep.style.transform = 'translate3d(0,' + dy.toFixed(2) + 'px,0)';
         if(sn === sSav){                               /* les grands mots */
@@ -1851,7 +2016,7 @@ html:not(.js) .roule .rl{ transform: none; }
         }
       });
       /* le ruban : pendant l'arrivée de la section 2 (savoir-faire) ou 3 (contact) */
-      if(passage) placeRuban((pos - (scenes[passage.q]._top - VH)) / VH); else if(!trans) masqueRuban();
+      if(passage && !SANS_RUBAN[scenes[passage.q].id]) placeRuban((pos - (scenes[passage.q]._top - VH)) / VH); else if(!trans) masqueRuban();
       /* le deuxième temps de l'arrivée suit le défilement */
       if(deuxPrets){
         var ct = pIntro * TOTAL;
@@ -1890,7 +2055,34 @@ html:not(.js) .roule .rl{ transform: none; }
   var burger = document.getElementById('burger'), menu = document.getElementById('menu');
   /* le menu s'ouvre et se ferme comme on change de page : le ruban passe d'un seul mouvement, et c'est sous lui, quand il
      couvre l'écran, que le menu apparaît ou disparaît (et qu'on saute à la rubrique choisie) */
+  /* ---------- le survol simple (menu ; identité / design) ----------
+     La souris entre sur un mot : il est « sur », la liste est « en survol » (les autres passent en gris). Elle passe sur un
+     autre mot : celui qu'elle quitte repasse en gris, le nouveau en blanc. Elle sort des mots : tout repasse en blanc. */
+  function survolSimple(liste, sel){
+    if(!liste) return;
+    var liens = liste.querySelectorAll(sel);
+    [].forEach.call(liens, function(a){
+      a.addEventListener('pointerenter', function(e){
+        if(e.pointerType === 'touch') return;
+        liste.classList.add('survol');
+        [].forEach.call(liens, function(b){ b.classList.toggle('sur', b === a); });
+      });
+      a.addEventListener('pointerleave', function(e){
+        if(e.pointerType === 'touch') return;
+        a.classList.remove('sur');
+        var vers = e.relatedTarget;
+        if(!(vers && vers.closest && vers.closest(sel) && liste.contains(vers))) liste.classList.remove('survol');
+      });
+    });
+  }
+  function finSurvol(){
+    [].forEach.call(document.querySelectorAll('.survol'), function(l){ l.classList.remove('survol'); });
+    [].forEach.call(document.querySelectorAll('.sur'), function(a){ a.classList.remove('sur'); });
+  }
+  survolSimple(document.querySelector('.menu ul'), 'a');
+  survolSimple(document.getElementById('roule'), 'a.rw');
   function basculeMenu(ouvre, auMilieu){
+    finSurvol();
     /* plus de ruban pour le menu : il apparaît et disparaît en fondu ; un choix saute à la rubrique sous le menu encore opaque */
     var ok = !trans && !passage;
     if(ok){
