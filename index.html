@@ -198,7 +198,7 @@ html.page-coeur .voile{ display: none; }
   /* un seul battement, une fois le ruban passé, puis il s'arrête. Il grossit en partant tout doucement, accélère fort,
      ralentit jusqu'à presque s'arrêter, puis revient à sa taille de la même façon : très lent, très rapide, très lent
      (la courbe s'applique à chaque étape : grossir, revenir) */
-  animation: battement .5s cubic-bezier(.86, 0, .14, 1) .55s 1 both;
+  animation: battement .5s cubic-bezier(.86, 0, .14, 1) .7s 1 both;   /* (avant : .55s) le volet dure plus longtemps : le battement attend qu'il soit passé */
 }
 .coeur svg{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .coeur-mot-svg{ fill: #FFFFFF; font-family: var(--object); font-weight: 700; font-size: 13.6px; letter-spacing: -.14px;   /* TU-DUM, plus court que l'ancien mot : un peu plus grand pour tenir le cœur pareil */ text-anchor: middle; dominant-baseline: central; }
@@ -1435,7 +1435,7 @@ html:not(.js) .roule .rl{ transform: none; }
      vitesse du geste (pas d'à-coup) et finit en douceur. Pendant le passage, le défilement est bloqué ; ensuite, l'élan qui
      reste du même geste est absorbé, et un nouveau geste repart normalement. */
   var DUREE_PASSAGE = 1.1;                                       /* (avant : .8) un peu plus lent, le ruban après le manifeste */
-  var DUREE_PASSAGE_ANCIENNE = .8;                              /* secondes : les volets des pages (Identité, Design, cœur) gardent .8 */
+  var DUREE_PASSAGE_ANCIENNE = .8;                              /* (plus utilisé : tous les volets du site ont maintenant la durée du premier) */
   var passage = null, posAvant = 0, sensReprise = 0, finAbsorbe = 0, dernierRoulement = 0, dernierDelta = 0, figeJusqua = 0, posFige = 0;
   var SANS_RUBAN = { 'savoir-faire': 1, 'contact': 1 };       /* après « trouver le tu-dum » et après les mots : pas de ruban */
   var DUREE_SANS_RUBAN = 1.5;                                    /* secondes : le temps que ce qui part s'en aille, avant l'arrivée */
@@ -1606,7 +1606,7 @@ html:not(.js) .roule .rl{ transform: none; }
     return true;
   }
   function joueTransition(t){                                 /* à chaque image : le ruban passe, d'un seul mouvement */
-    var s = Math.max(0, (t - trans.t0) / (DUREE_PASSAGE_ANCIENNE * 1000));
+    var s = Math.max(0, (t - trans.t0) / (DUREE_PASSAGE * 1000));   /* calé sur le ruban après le manifeste : même durée, même mouvement */
     if(s >= PARTAGE && !trans.fait){ trans.fait = true; trans.auMilieu(); }
     if(s >= 1){ trans = null; masqueRuban(); ordreRuban(null, null); return; }
     placeRuban(s);
