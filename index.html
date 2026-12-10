@@ -352,14 +352,15 @@ html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity
 .indice{ left: 50%; bottom: clamp(20px, 3.2vh, 34px); transform: translateX(-50%); opacity: .5; transition: opacity .8s var(--ease); }
 .indice.cache{ opacity: 0; }
 .indice{ pointer-events: none; }   /* « Scroll » ne capte jamais la souris : le lien LLM, juste dessous, reste cliquable */
-/* en bas du contact, en grisé : LLM au centre ; à droite, ©Mermoz-Californie remplace « Écrire » */
+/* en bas du contact, en grisé : LLM au centre ; à droite, ©Mermoz Californie remplace « Écrire » */
 .pied-site{
   position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.2vh, 34px); margin: 0; height: 1.3em;
   white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
 }
 .pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; z-index: 3; pointer-events: auto; padding: 12px 18px; margin: -12px -18px; }   /* une zone de clic plus large que le mot */
 .pied-site a:hover{ color: var(--blanc); }
-.pied-site span{ position: absolute; right: var(--marge); }
+.pied-site > span{ position: absolute; right: var(--marge); }
+.pied-site .copy{ display: inline-block; transform: translateY(-.12em); margin-right: .12em; }   /* le © remonte, aligné sur les capitales */
 html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; }
 @media (max-width: 700px){ .pied-site a{ bottom: 26px; } }   /* sur téléphone, LLM une ligne au-dessus */
 .js .etat, .js .ecrire, .js .indice{ opacity: 0; }
@@ -666,7 +667,7 @@ html:not(.js) .roule .rl{ transform: none; }
       <template id="ctn-en">
         <p>A global branding studio, where thinking and making move in step.</p>
       </template>
-    </div>  <p class="pied-site"><a href="llm.html">LLM</a><span>©Mermoz-Californie</span></p>
+    </div>  <p class="pied-site"><a href="llm.html">LLM</a><span><span class="copy">©</span>Mermoz Californie</span></p>
     </div>
   </section>
 
