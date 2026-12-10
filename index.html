@@ -361,7 +361,7 @@ html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity
 .pied-site a:hover{ color: var(--blanc); }
 .pied-site > span{ position: absolute; right: var(--marge); }
 .pied-site .copy{ display: inline-block; transform: translateY(-.12em); margin-right: .12em; }   /* le © remonte, aligné sur les capitales */
-html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; }
+html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; transition: opacity .3s var(--ease) !important; }   /* il part vite, dès le début du passage vers le contact */
 @media (max-width: 700px){ .pied-site a{ bottom: 26px; } }   /* sur téléphone, LLM une ligne au-dessus */
 .js .etat, .js .ecrire, .js .indice{ opacity: 0; }
 .js.ui .etat, .js.ui .ecrire{ opacity: 1; transition: opacity 1s var(--ease) .3s; }
@@ -1457,7 +1457,12 @@ html:not(.js) .roule .rl{ transform: none; }
     sensReprise = 0;
     /* sans ruban, ce qui part s'en va d'abord en motion : vers le bas de la page, en montant ; vers le haut, en redescendant */
     if(scenes[q].id === 'savoir-faire'){ if(sens > 0) sTdm.classList.add('part'); else sortieMots(1); }
-    if(scenes[q].id === 'contact'){ if(sens > 0) sortieMots(-1); else scenes[q].classList.remove('vu'); }
+    if(scenes[q].id === 'contact'){
+      /* vers le contact, « Écrire » s'efface dès le geste ; en remontant, il ne revient qu'une fois le contact parti (au milieu
+         du passage, puis avec son petit retard) : jamais en même temps que ©Mermoz Californie */
+      if(sens > 0){ racine.classList.add('sur-contact'); sortieMots(-1); }
+      else scenes[q].classList.remove('vu');
+    }
     /* vers la page rouge orangé, le ruban finit par elle ; en la quittant (vers les mots), il commence par elle */
     var idQ = scenes[q].id;
     /* entre deux pages de couleur, le ruban commence par celle qu'on quitte et finit par celle où l'on arrive */
