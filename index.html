@@ -253,6 +253,17 @@ html:not(.js) .tdm .tl{ transform: none; }
   line-height: 1.32; letter-spacing: -.012em; text-transform: uppercase;     /* l'interlignage : plus ouvert qu'avant (1,1) */
 }
 .man p{ margin: 0; }
+/* la vidéo du manifeste : ferrée à gauche sur les colonnes 1 à 4 (3 colonnes sur 4 sur téléphone), juste au-dessus du texte ;
+   sans barre de lecture, sans son.
+   Sa place et sa taille sont posées par le script (placeVideo) : elle ne touche jamais l'en-tête et rapetisse si la place manque.
+   Le voile en « éclaircir » relève son noir au noir du site (#111) sans toucher au reste de l'image. */
+.man-video{ position: absolute; left: var(--marge); top: 0; width: calc(4 * var(--col) + 3 * var(--gout)); height: 0; overflow: hidden; isolation: isolate; opacity: 0; pointer-events: none; }
+.man-video video{ display: block; width: 100%; height: 100%; object-fit: cover; background: var(--fond); }
+.man-video video::-webkit-media-controls, .man-video video::-webkit-media-controls-start-playback-button,
+.man-video video::-webkit-media-controls-overlay-play-button{ display: none !important; -webkit-appearance: none; }
+.man-video-voile{ position: absolute; inset: 0; background: var(--fond); mix-blend-mode: lighten; }
+html:not(.js) .man-video{ display: none; }
+@media (max-width: 1023px){ .man-video{ width: calc(3 * var(--col) + 2 * var(--gout)); } }
 .man p + p{ margin-top: 1.1em; }                                      /* l’air entre les paragraphes du manifeste */
 .man .w{ display: inline-block; vertical-align: bottom; opacity: 0; white-space: nowrap; }
 /* chaque lettre a son masque : elle sort par le haut sans fondu, en vague le long de la ligne */
@@ -627,6 +638,12 @@ html:not(.js) .roule .rl{ transform: none; }
 
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="epingle"><div class="cadre">
+      <div class="man-video" id="man-video" aria-hidden="true">
+        <video muted loop playsinline preload="auto" poster="assets/Videos/uni-acronym.jpg" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" tabindex="-1">
+          <source src="assets/Videos/uni-acronym.mp4" type="video/mp4">
+        </video>
+        <span class="man-video-voile"></span>
+      </div>
       <div class="man" id="man">
         <p>Mermoz Californie est un studio de création d’identité indépendant. Nous n’inventons rien. Chaque marque a déjà son histoire, ses convictions, sa singularité. Notre rôle est d’isoler ce qui la distingue vraiment, et de le mettre en avant.</p>
       </div>
@@ -695,7 +712,7 @@ html:not(.js) .roule .rl{ transform: none; }
       <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><text class="coeur-mot-svg" x="50" y="41" data-en="TU-DUM">TU-DUM</text><rect class="cv" x="-5" width="110" y="95" height="0"/></g></svg>
     </div></div></div>
     <div class="ecran"><div class="bloc">
-        <p data-en="Beyond the nod to Netflix’s legendary intro sound design, for us it’s above all a brand’s pulse. What beats behind its name and makes it instantly recognisable. The tu-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Au-delà du clin d’œil au mythique sound design introductif de Netflix, pour nous, c’est surtout le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le tu-dum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
+        <p data-en="For us, it’s a brand’s pulse. What beats behind its name and makes it instantly recognisable. The tu-dum is the resonance, the visual and verbal markers a brand sends out, which should linger long after. Every brand has one, whether it’s more or less powerful, poetic or promotional.">Pour nous, c’est le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le tu-dum, c’est la résonance, les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, qu’il soit plus ou moins puissant, poétique ou promotionnel.</p>
     </div></div>
   </div>
 </section>
@@ -1829,6 +1846,26 @@ html:not(.js) .roule .rl{ transform: none; }
     for(var i = 1; i < scenes.length; i++){ var d = Math.abs(scenes[i]._top - y); if(d < e){ e = d; k = i; } }
     return k;
   }
+  /* ---------- la vidéo du manifeste ---------- */
+  var manVideo = document.getElementById('man-video'), vidMan = manVideo && manVideo.querySelector('video');
+  function placeVideo(){
+    if(!manVideo) return;
+    manVideo.style.display = ''; manVideo.style.width = ''; manVideo.style.height = '';
+    var man = document.getElementById('man'), rc = manVideo.parentNode.getBoundingClientRect(), rm = man.getBoundingClientRect();
+    var fs = parseFloat(getComputedStyle(man).fontSize) || 30;
+    var large = manVideo.offsetWidth;                             /* sa largeur : 4 colonnes (3 sur téléphone), posée par le style */
+    var bas = rm.top - 1.25 * fs;                                 /* elle s'arrête un peu plus d'une ligne au-dessus du texte */
+    var hautMin = Math.max(VH * .13, 90);                         /* et ne monte jamais jusqu'à l'en-tête */
+    var h = Math.min(large / 4, bas - hautMin);                   /* au format de la vidéo (4:1), plus petite si la place manque */
+    if(h < 32){ manVideo.style.display = 'none'; return; }
+    manVideo.style.width = (4 * h).toFixed(1) + 'px'; manVideo.style.height = h.toFixed(1) + 'px';
+    manVideo.style.top = (bas - h - rc.top).toFixed(1) + 'px';
+  }
+  function lanceVideo(oui){
+    if(!vidMan) return;
+    if(oui && !calme){ vidMan.muted = true; var p = vidMan.play(); if(p && p.catch) p.catch(function(){}); }
+    else vidMan.pause();
+  }
   function mesure(){
     /* sur écran tactile, après un redimensionnement, on se recale sur la section affichée (ou celle où allait le ruban) */
     var garde = tactile && scenes[1] && scenes[1]._top !== undefined ? (passage ? sceneDe(passage.x1) : sceneCourante()) : -1;
@@ -1889,6 +1926,7 @@ html:not(.js) .roule .rl{ transform: none; }
     if(deuxPrets){ construisDeuxiemeTemps(); }
     if(garde >= 1){ sensReprise = 0; pos = posTactile = scenes[garde]._top; vitesse = 0; masqueRuban(); }
     derniere = -1;
+    placeVideo();
   }
 
   /* ---------- à chaque image ---------- */
@@ -1958,10 +1996,18 @@ html:not(.js) .roule .rl{ transform: none; }
       scenes.forEach(function(sn, k){
         if(k === 1){                                          /* le manifeste défile normalement, sauf une pause au centre ; ses mots apparaissent */
           var vis1 = pos < scenes[2]._swap;                   /* le ruban l'a recouvert : il est retiré */
-          if(vis1 !== sn._vis){ sn._vis = vis1; sn._ep.style.visibility = vis1 ? '' : 'hidden'; }
+          if(vis1 !== sn._vis){ sn._vis = vis1; sn._ep.style.visibility = vis1 ? '' : 'hidden'; if(manVideo && manVideo._lancee) lanceVideo(vis1); }   /* recouverte : la vidéo se met en pause */
           if(!vis1) return;                                   /* recouvert : rien à calculer (ses mots finissent de s'allumer à son retour) */
           var perte = Math.max(0, pos), pe = pos - perte;             /* index12 : le paragraphe ne bouge pas (il absorbe tout le défilement) */
           if(perte !== sn._perte){ sn._perte = perte; sn._ep.style.transform = 'translate3d(0,' + perte.toFixed(2) + 'px,0)'; }
+          if(manVideo){                                       /* la vidéo apparaît avec le texte, en douceur, et se lance à ce moment-là */
+            var tVv = revelT0 === false ? 1e9 : revelT0 === null ? -1 : (performance.now() - revelT0) / 1000 - RETARD_MAN;
+            var ov = tVv <= 0 ? 0 : vagueOpacite(Math.min(1, tVv / 1.6)), mv = tVv <= 0 ? 0 : vagueMontee(Math.min(1, tVv / 2));
+            if(ov !== manVideo._o){ manVideo._o = ov; manVideo.style.opacity = ov.toFixed(3); }
+            var tvv = mv >= 1 ? '' : 'translateY(' + (14 * (1 - mv)).toFixed(2) + 'px)';
+            if(tvv !== manVideo._tv){ manVideo._tv = tvv; manVideo.style.transform = tvv; }
+            if(ov > 0 && !manVideo._lancee){ manVideo._lancee = true; lanceVideo(true); }
+          }
           var motsAvant = 0;                                  /* à l'arrivée, les paragraphes s'allument l'un après l'autre */
           paras.forEach(function(pa){
             /* index12 : les mots s'allument au fil du temps à l'arrivée, puis restent allumés (le paragraphe est à l'écran dès le départ) */
