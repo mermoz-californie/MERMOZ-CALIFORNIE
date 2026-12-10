@@ -368,12 +368,13 @@ html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity
   position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.2vh, 34px); margin: 0; height: 1.3em;
   white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.42);
 }
-.pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; z-index: 3; pointer-events: auto; padding: 12px 18px; margin: -12px -18px; }   /* une zone de clic plus large que le mot */
+.pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; z-index: 3; pointer-events: auto; padding: 12px 18px; margin: -12px 0; }   /* une zone de clic plus large que le mot (sans le décaler : il reste centré) */
 .pied-site a:hover{ color: var(--blanc); }
 .pied-site > span{ position: absolute; right: var(--marge); }
+.pied-site a, .pied-site > span{ bottom: 0; }   /* posés sur le bas de la ligne, comme le nom de la rubrique (en bas à gauche) : même ligne de base */
 .pied-site .copy{ display: inline-block; transform: translateY(-.12em); margin-right: .12em; }   /* le © remonte, aligné sur les capitales */
 html.sur-contact .ecrire{ opacity: 0 !important; pointer-events: none; transition: opacity .3s var(--ease) !important; }   /* il part vite, dès le début du passage vers le contact */
-@media (max-width: 700px){ .pied-site a{ bottom: 26px; } }   /* sur téléphone, LLM une ligne au-dessus */
+@media (max-width: 700px){ .pied-site a{ left: calc(50% - 49px); } }   /* sur téléphone, LLM reste sur la ligne du bas, au milieu entre « Contact » et ©Mermoz Californie */
 .js .etat, .js .ecrire, .js .indice{ opacity: 0; }
 .js.ui .etat, .js.ui .ecrire{ opacity: 1; transition: opacity 1s var(--ease) .3s; }
 .js.ui .etat.cache{ opacity: 0; transition: opacity .5s var(--ease); }
@@ -602,7 +603,7 @@ html:not(.js) .roule .rl{ transform: none; }
 
 <!-- LE NOM : il arrive au centre, se réduit à « M — C » et monte dans l'en-tête -->
 <div class="marque" id="marque">
-  <a href="#" aria-label="Mermoz Californie, retour en haut"><span class="lock" aria-hidden="true"><span class="mid"></span><span class="gk gm"><span class="gl">M</span></span><span class="gk gc"><span class="gl">C</span></span><span class="tiret"></span></span></a>
+  <a href="#" aria-label="Mermoz Californie, retour à l’accueil"><span class="lock" aria-hidden="true"><span class="mid"></span><span class="gk gm"><span class="gl">M</span></span><span class="gk gc"><span class="gl">C</span></span><span class="tiret"></span></span></a>
 </div>
 <p class="signature" id="signature" aria-hidden="true">Global branding</p>
 
@@ -1816,11 +1817,30 @@ html:not(.js) .roule .rl{ transform: none; }
     e.preventDefault(); ouvrePage(a.getAttribute('data-page'));
   });
   fermer.addEventListener('click', fermePage);
-  marque.querySelector('a').addEventListener('click', function(e){             /* le logo : ferme le volet, ou remonte tout en haut */
-    e.preventDefault();
-    if(pageOuverte){ fermePage(); return; }
+  /* le logo : retour à l'accueil (le manifeste, en haut de page), de partout : d'un volet, du menu ouvert, du contact… */
+  var accueilEssais = 0;
+  function nettoieAdresse(){
+    try{ if(location.hash || (history.state && history.state.page)) history.replaceState(null, '', location.pathname + location.search); }catch(_){}
+  }
+  function allerAccueil(){
+    if(!introFinie){ presser(); return; }                       /* pendant l'arrivée : elle se presse, l'accueil est au bout */
+    if(trans || passage){                                       /* un ruban passe déjà : on attend qu'il ait fini, puis on remonte */
+      if(++accueilEssais < 40) setTimeout(allerAccueil, 100);
+      return;
+    }
+    accueilEssais = 0;
+    if(racine.classList.contains('menu-ouvert')){                /* menu ouvert : on saute en haut sous le menu, qui s'efface */
+      basculeMenu(false, function(){ if(pageOuverte) cachePage(); saute(0); });
+      nettoieAdresse(); return;
+    }
+    if(pageOuverte){                                            /* un volet : le ruban passe et on ressort directement en haut */
+      if(lanceTransition(function(){ cachePage(); saute(0); }, null, PAGES[pageOuverte])) nettoieAdresse();
+      return;
+    }
     if(pos > 4) lanceTransition(function(){ saute(0); });
-  });
+    nettoieAdresse();
+  }
+  marque.querySelector('a').addEventListener('click', function(e){ e.preventDefault(); allerAccueil(); });
   document.addEventListener('keydown', function(e){
     if(trans && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)){ e.preventDefault(); return; }
     if(e.key === 'Escape' && pageOuverte) fermePage();
