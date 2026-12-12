@@ -646,7 +646,7 @@ html:not(.js) .roule .rl{ transform: none; }
         <span class="man-video-voile"></span>
       </div>
       <div class="man" id="man">
-        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous n’inventons rien. Chaque marque a déjà son histoire, ses convictions, sa singularité.</p>
+        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous n’inventons rien. Chaque marque a déjà son histoire, ses convictions, sa&nbsp;singularité.</p>
       </div>
       <template id="man-en">
         <p>Mermoz Californie is an independent brand identity studio. We don’t make things up. Every brand already has its own story, its own beliefs and something no one else has.</p>
@@ -1161,7 +1161,7 @@ html:not(.js) .roule .rl{ transform: none; }
   }
   var paras = [];
   [].forEach.call(document.querySelectorAll('#man p'), function(par){
-    var texte = par.textContent.replace(/\s+/g, ' ').trim();
+    var texte = par.textContent.replace(/[ \t\r\n]+/g, ' ').trim();   /* les espaces insécables (sa singularité) restent : les deux mots ne se séparent pas */
     par.textContent = '';
     var lu = document.createElement('span'); lu.className = 'sr'; lu.textContent = texte; par.appendChild(lu);
     var ws = [], Lm = liaisons(texte.split(' ')), grp = null;
