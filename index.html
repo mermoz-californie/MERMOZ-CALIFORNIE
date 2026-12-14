@@ -494,6 +494,13 @@ html.volet-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* l'accu
 }
 .vpage p{ margin: 0; opacity: 0; transform: translateY(1.2em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie); }
 .vpage p + p{ margin-top: 1.32em; }                                   /* une ligne sautée entre deux paragraphes, pas plus */
+/* page design : après l'introduction, deux blocs de détail côte à côte (l'un sous l'autre sur téléphone) */
+.vpage .details{ display: grid; grid-template-columns: repeat(2, calc(5 * var(--col) + 4 * var(--gout))); column-gap: calc(2 * var(--col) + 2 * var(--gout)); row-gap: 9vh; padding: 14vh 0 4vh; }
+.vpage .det{ max-width: none; font-size: clamp(16px, 1.2vw, 21px); line-height: 1.5; letter-spacing: 0; text-transform: none; }
+.vpage .det .det-titre{ font-size: clamp(22px, min(2.8vw, 4.5vh), 54px); line-height: 1.1; letter-spacing: -.012em; text-transform: uppercase; }
+.vpage .det p + p{ margin-top: .9em; }
+.vpage .det .det-sur{ font-size: 12px; line-height: 1.3; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 1.4em; }
+.vpage .det .det-sur + p{ margin-top: 0; }
 .vpage .suite{ display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(20px, 3.2vh, 34px); }
 /* le lien, tant qu'il n'est pas apparu, est décalé vers le bas : sans ce masque, ce décalage allongeait la page, et quand il
    remontait, la page raccourcissait d'un coup (le petit saut vers le bas en arrivant tout en bas) */
@@ -542,6 +549,9 @@ html:not(.js) .vague .mv{ opacity: 1; transform: none; }
 .volet-ouvert .burger{ visibility: hidden; }                 /* le trait du menu cède la place à « Fermer » */
 @media (max-width: 1023px){
   .vpage .bloc{ font-size: clamp(19px, 5.2vw, 36px); line-height: 1.34; }
+  .vpage .details{ grid-template-columns: 1fr; padding-top: 10vh; }
+  .vpage .det{ font-size: clamp(16px, 4.3vw, 20px); line-height: 1.5; }
+  .vpage .det .det-titre{ font-size: clamp(19px, 5.2vw, 36px); }
   .vpage .suite a{ font-size: clamp(48px, min(20vw, 23vh), 150px); }      /* sur téléphone : le lien vers l'autre page en grand */
   .vpage .suite{ padding-bottom: calc(clamp(20px, 3.2vh, 34px) + 12px + 2vh); }   /* sur téléphone, il reste au-dessus d'« Écrire » */
 }
@@ -698,12 +708,20 @@ html:not(.js) .roule .rl{ transform: none; }
     <div class="ecran"><div class="bloc">
         <p data-en="A brand is also its people, the ones who bring it to life every day. We work in two steps: analysis, to know what to build on, then instinct, to see past the obvious.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
     </div></div>
+    <div class="details">
+      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="We hate explaining sh*t">We hate explaining sh*t</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="No flat form">No flat form</p><p data-en="Too many brand platforms look the same: all the right words, but no story and no edge. We set out to give them rhythm, attitude and a real fit between strategy and voice, so the people behind the brand actually want to bring it to life.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
+    </div>
     <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
   <div class="vpage" data-page="design" data-nom="Design" data-nom-en="Design" role="region" aria-label="Design">
     <div class="ecran"><div class="bloc">
         <p data-en="When it comes to form, we work with the brand to find what fits it like a glove: a logo, colours, a typeface, a way of carrying itself. And we stick around so it all lives and breathes as it should, from the smallest label to a full-blown campaign.">Pour la mise en forme. Nous cherchons, avec la marque, ce qui lui ressemble&nbsp;: un logo, des couleurs, une typographie, une façon de se tenir. Puis nous l’accompagnons pour que tout cela vive bien, du petit format à la campagne.</p>
     </div></div>
+    <div class="details">
+      <div class="bloc det"><p class="det-titre" data-en="Pimp my brand!">Pimp my brand&nbsp;!</p><p data-en="Some brands are already well established, with a logo and an identity that have stood the test of time. We love helping them evolve without losing themselves: sharpening what works, strengthening what carries them, and bringing it all up to date, just enough.">Certaines marques sont déjà installées, avec un logo et une identité qui ont fait leurs preuves. Nous aimons les faire évoluer sans les trahir&nbsp;: affirmer ce qui fonctionne, renforcer ce qui porte, et leur donner juste ce qu’il faut d’actualité.</p></div>
+      <div class="bloc det"><p class="det-titre" data-en="On your mark!">On your mark&nbsp;!</p><p data-en="We also design logos and identities from scratch. More often than not, the best logo is the one the founder already has in mind, but can’t quite draw yet. Our job is to give it shape: a logo first, then a design system that’s coherent, current and smart.">Nous dessinons aussi des logos et des identités à partir de zéro. Souvent, le meilleur logo est celui que le fondateur a déjà en tête, sans encore pouvoir le dessiner. Notre rôle est de lui donner forme&nbsp;: un logo, puis un système graphique cohérent, actuel et intelligent.</p></div>
+    </div>
     <nav class="suite"><a href="#identite" data-page="identite"><span class="lib" data-en="identity">identité</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
   <div class="vpage vpage--coeur" data-page="coeur" data-nom="Tu-dum" data-nom-en="Tu-dum" role="region" aria-label="Tu-dum">
@@ -1642,7 +1660,8 @@ html:not(.js) .roule .rl{ transform: none; }
     if(!suite) return;                                        /* la page du cœur : un seul écran, rien à caler */
     var PB = parseFloat(getComputedStyle(ecr).paddingBottom) || 0, PBs = parseFloat(getComputedStyle(suite).paddingBottom) || 0;
     var T = marque.getBoundingClientRect().bottom + 36;
-    var S = Math.max(suite.querySelector('a').offsetHeight + PBs + 24, window.innerHeight - T - PB - bloc.offsetHeight);
+    var det = v.querySelector('.details');                    /* page design : ce sont les détails qui finissent sous l'en-tête */
+    var S = Math.max(suite.querySelector('a').offsetHeight + PBs + 24, det ? window.innerHeight - T - det.offsetHeight : window.innerHeight - T - PB - bloc.offsetHeight);
     suite.style.height = S + 'px';
   }
   function revelePage(v){                                     /* les paragraphes montent dès que le ruban les découvre, puis au défilement */
