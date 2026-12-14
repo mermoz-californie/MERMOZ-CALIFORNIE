@@ -56,7 +56,7 @@
   /* ---------- la grille de mise en page (invisible) : 12 colonnes (4 sur téléphone) entre les deux marges ---------- */
   --cols: 12;
   --gout: clamp(12px, 1.4vw, 24px);            /* la gouttière entre deux colonnes */
-  --col: calc((100vw - 2 * var(--marge) - (var(--cols) - 1) * var(--gout)) / var(--cols));   /* la largeur d'une colonne */
+  --col: calc((var(--larg, 100vw) - 2 * var(--marge) - (var(--cols) - 1) * var(--gout)) / var(--cols));   /* --larg : la largeur utile, sans barre de défilement */   /* la largeur d'une colonne */
   --logo-bas: 14px;                            /* le logo et le menu descendent un peu sous le milieu de l'en-tête */
 }
 *{ box-sizing: border-box; }
@@ -253,6 +253,10 @@ html:not(.js) .tdm .tl{ transform: none; }
   line-height: 1.32; letter-spacing: -.012em; text-transform: uppercase;     /* l'interlignage : plus ouvert qu'avant (1,1) */
 }
 .man p{ margin: 0; }
+/* le sous-paragraphe du manifeste : texte courant sur 4 colonnes, sous le grand paragraphe ; au premier geste, le grand monte et lui apparaît */
+.man-sous{ position: absolute; margin: 0; left: var(--marge); width: calc(4 * var(--col) + 3 * var(--gout));
+  font-size: clamp(15px, 1.15vw, 20px); line-height: 1.5; opacity: 0; }
+@media (max-width: 1023px){ .man-sous{ font-size: 15px; line-height: 1.45; } }
 /* la vidéo du manifeste : ferrée à gauche sur les colonnes 1 à 4 (3 colonnes sur 4 sur téléphone), juste au-dessus du texte ;
    sans barre de lecture, sans son.
    Sa place et sa taille sont posées par le script (placeVideo) : elle ne touche jamais l'en-tête et rapetisse si la place manque.
@@ -481,6 +485,7 @@ html.menu-ouvert #sc{ visibility: hidden; transition: visibility 0s linear .5s; 
   visibility: hidden; outline: none;
 }
 .volet-ouvert .volet{ visibility: visible; }
+.volet{ --col: calc((var(--larg, 100vw) - 2 * var(--marge) - (var(--cols) - 1) * var(--gout)) / var(--cols)); }   /* les colonnes du volet : sa largeur à lui, sans sa barre */
 html.volet-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* l'accueil, dessous, ne bouge plus */
 .vpage{ display: none; padding: 0 var(--marge); }
 .vpage.active{ display: block; }
@@ -495,10 +500,11 @@ html.volet-ouvert{ overflow: hidden; scrollbar-gutter: stable; }       /* l'accu
 .vpage p{ margin: 0; opacity: 0; transform: translateY(1.2em); transition: opacity 1.2s var(--ease), transform 1.4s var(--sortie); }
 .vpage p + p{ margin-top: 1.32em; }                                   /* une ligne sautée entre deux paragraphes, pas plus */
 /* page design : après l'introduction, deux blocs de détail côte à côte (l'un sous l'autre sur téléphone) */
-.vpage .details{ display: grid; grid-template-columns: repeat(2, calc(5 * var(--col) + 4 * var(--gout))); column-gap: calc(2 * var(--col) + 2 * var(--gout)); row-gap: 9vh; padding: 14vh 0 4vh; }
+.vpage .details{ display: grid; grid-template-columns: repeat(2, calc(5 * var(--col) + 4 * var(--gout))); column-gap: calc(var(--col) + 2 * var(--gout)); row-gap: 9vh; padding: 14vh 0 4vh; }
 .vpage .det{ max-width: none; font-size: clamp(16px, 1.2vw, 21px); line-height: 1.5; letter-spacing: 0; text-transform: none; }
 .vpage .det .det-titre{ font-size: clamp(22px, min(2.8vw, 4.5vh), 54px); line-height: 1.1; letter-spacing: -.012em; text-transform: uppercase; }
 .vpage .det p + p{ margin-top: .9em; }
+.vpage .det p:not(.det-titre):not(.det-sur){ max-width: calc(4 * var(--col) + 3 * var(--gout)); }   /* le texte courant sur 4 colonnes : des lignes de 50 à 60 signes */
 .vpage .det .det-sur{ font-size: 12px; line-height: 1.3; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 1.4em; }
 .vpage .det .det-sur + p{ margin-top: 0; }
 .vpage .suite{ display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(20px, 3.2vh, 34px); }
@@ -529,6 +535,8 @@ html:not(.js) .vague .mv{ opacity: 1; transform: none; }
 .vpage .suite .fl .fleche path, .roule .rl-fl .fleche path{ stroke-width: 1.3; }                 /* la flèche suit la graisse du mot */
 .ecrire .fleche{ width: .78em; height: .78em; }
 .vpage .suite a:hover .fl{ transform: translate(.2em, -.2em); }
+.vpage .suite a .lib{ margin-left: -.05em; }                          /* calage optique : la panse du d et le fût du i tombent sur la marge */
+.vpage .suite a[data-page="identite"] .lib{ margin-left: -.07em; }
 .voile{                                                     /* sous l'en-tête : le texte qui remonte passe dessous sans gêner le logo */
   position: fixed; z-index: 52; top: 0; left: 0; right: 0; pointer-events: none; visibility: hidden;
   height: calc(clamp(44px, 3.4vw, 54px) + var(--logo-bas) + 22px);
@@ -607,9 +615,20 @@ html:not(.js) .roule .rl{ transform: none; }
 @media (prefers-reduced-motion: reduce){
   .etat .lib, .gros{ transition: none !important; }
 }
+
+/* la grille de mise en page, pour vérifier les calages : touche G, ou ?grille dans l'adresse */
+.grille{ position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: none; padding: 0 var(--marge);
+  grid-template-columns: repeat(var(--cols), 1fr); column-gap: var(--gout); }
+html.voir-grille .grille{ display: grid; }
+.grille i{ background: rgba(249, 65, 68, .14); border-left: 1px solid rgba(249, 65, 68, .45); border-right: 1px solid rgba(249, 65, 68, .45); }
+html.voir-grille .grille{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
+html.voir-grille.volet-ouvert .grille{ background-image: none; right: var(--sbv, 0px); }
+html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
 </style>
 </head>
 <body>
+<div class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
 
 <!-- LE NOM : il arrive au centre, se réduit à « M — C » et monte dans l'en-tête -->
 <div class="marque" id="marque">
@@ -649,15 +668,10 @@ html:not(.js) .roule .rl{ transform: none; }
 
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="epingle"><div class="cadre">
-      <div class="man-video" id="man-video" aria-hidden="true">
-        <video muted loop playsinline preload="auto" poster="assets/Videos/uni-acronym.jpg" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" tabindex="-1">
-          <source src="assets/Videos/uni-acronym.mp4" type="video/mp4">
-        </video>
-        <span class="man-video-voile"></span>
-      </div>
       <div class="man" id="man">
         <p>Mermoz Californie est un studio de création d’identité indépendant. Nous révélons ce qu’une marque a&nbsp;déjà, ou imaginons ce qu’elle pourrait&nbsp;devenir.</p>
       </div>
+      <p class="man-sous" id="man-sous" data-en="Mermoz Californie grew out of a passion for brands and the role they play today, in society and in the ethical choices they make. Everything we make carries our name too: beautiful isn’t optional, it’s our own brand on the line.">Mermoz Californie est né d’une passion pour les marques et pour le rôle qu’elles jouent aujourd’hui, dans la société comme dans leurs choix éthiques. Tout ce que nous produisons porte aussi notre nom&nbsp;: faire beau n’est pas une option, c’est notre propre marque qui est en jeu.</p>
       <template id="man-en">
         <p>Mermoz Californie is an independent brand identity studio. We uncover what a brand already is, or imagine what it could&nbsp;be.</p>
       </template>
@@ -709,7 +723,7 @@ html:not(.js) .roule .rl{ transform: none; }
         <p data-en="A brand is also its people, the ones who bring it to life every day. We work in two steps: analysis, to know what to build on, then instinct, to see past the obvious.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
     </div></div>
     <div class="details">
-      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="We hate explaining sh*t">We hate explaining sh*t</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="Less data, more direction">Less data, more direction</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
       <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="No flat form">No flat form</p><p data-en="Too many brand platforms look the same: all the right words, but no story and no edge. We set out to give them rhythm, attitude and a real fit between strategy and voice, so the people behind the brand actually want to bring it to life.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
     </div>
     <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
@@ -818,6 +832,7 @@ html:not(.js) .roule .rl{ transform: none; }
       var t = x.getAttribute('data-en'); if(t.indexOf('\n') < 0){ x.textContent = t; return; }
       x.textContent = ''; t.split('\n').forEach(function(l, i){ if(i) x.appendChild(document.createElement('br')); x.appendChild(document.createTextNode(l)); });
     });
+    if(en){ var ms = document.getElementById('man-sous'); if(ms) ms.textContent = ms.getAttribute('data-en'); }
     if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Write to us '; racine.lang = 'en'; }
     /* la phrase de la page rouge orangé : chaque mot monte derrière son masque (les espaces insécables gardent les mots ensemble) */
     var tdm = document.getElementById('tdm'), tdmSur = document.getElementById('tdm-sur');
@@ -1528,13 +1543,17 @@ html:not(.js) .roule .rl{ transform: none; }
     var n = performance.now(), d = Math.abs(e.deltaY);
     /* pendant le passage, et ensuite tant que l'élan du même geste continue (des crans rapprochés qui ne grossissent pas),
        la molette ne fait rien ; un nouveau geste (après une pause, ou plus fort) repart normalement */
-    var memeGeste = n - dernierRoulement < 160 && d <= dernierDelta * 1.5 + 4;
+    var memeGeste = n - dernierRoulement < 160 && d <= dernierDelta * 1.5 + 4, ecartRoue = n - dernierRoulement;
     dernierRoulement = n; dernierDelta = d;
     if(e.ctrlKey) return;                                                    /* le zoom du trackpad */
     /* pendant l'intro (le nom, « Global branding »), le défilement ne fait rien : le ruban ne part qu'une fois le manifeste
        affiché ; l'élan d'un geste commencé pendant l'intro est absorbé jusqu'au bout */
     if(!introFinie){ e.preventDefault(); elanIntro = true; if(Math.abs(e.deltaY) > 2) presser(); return; }
     if(elanIntro){ if(memeGeste){ e.preventDefault(); return; } elanIntro = false; }
+    if(sousVerrou){                                                          /* le petit paragraphe vient d'apparaître : on le laisse lire */
+      if(ecartRoue < 300 || n - sousT0 < 900){ e.preventDefault(); return; }    /* l'élan du geste est absorbé jusqu'au bout */
+      sousVerrou = false;                                                    /* un nouveau geste : le volet peut partir */
+    }
     if(trans){ e.preventDefault(); return; }
     if(pageOuverte === 'coeur'){                                             /* la page du cœur : un geste, une animation */
       e.preventDefault();
@@ -1560,6 +1579,7 @@ html:not(.js) .roule .rl{ transform: none; }
     }
     if(passage || (n < finAbsorbe && memeGeste)){ e.preventDefault(); return; }
     finAbsorbe = 0;
+    if(!racine.classList.contains('menu-ouvert') && e.deltaY > 2 && Math.abs(e.deltaY) >= Math.abs(e.deltaX) && retientPourSous(1)){ e.preventDefault(); finAbsorbe = n + 3000; return; }
     if(!tactile && !e.ctrlKey && !racine.classList.contains('menu-ouvert')){         /* le défilement ralenti */
       e.preventDefault();
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
@@ -1592,6 +1612,8 @@ html:not(.js) .roule .rl{ transform: none; }
   }
   function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
     if(passage || trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
+    if(retientPourSous(dir)) return;
+    if(sousT0 !== null && performance.now() - sousT0 < 900) return;     /* le temps de voir le paragraphe arriver */
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
     if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
     vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
@@ -1663,6 +1685,7 @@ html:not(.js) .roule .rl{ transform: none; }
     var det = v.querySelector('.details');                    /* page design : ce sont les détails qui finissent sous l'en-tête */
     var S = Math.max(suite.querySelector('a').offsetHeight + PBs + 24, det ? window.innerHeight - T - det.offsetHeight : window.innerHeight - T - PB - bloc.offsetHeight);
     suite.style.height = S + 'px';
+    caleTrame();
   }
   function revelePage(v){                                     /* les paragraphes montent dès que le ruban les découvre, puis au défilement */
     var cibles = [].slice.call(v.querySelectorAll('.bloc p, .suite a')).filter(function(c){ return !c.closest('.vpage--coeur'); });   /* le texte du cœur : voir fuiteCoeur */
@@ -1893,17 +1916,94 @@ html:not(.js) .roule .rl{ transform: none; }
     var man = document.getElementById('man'), rc = manVideo.parentNode.getBoundingClientRect(), rm = man.getBoundingClientRect();
     var fs = parseFloat(getComputedStyle(man).fontSize) || 30;
     var large = manVideo.offsetWidth;                             /* sa largeur : 4 colonnes (3 sur téléphone), posée par le style */
+    var epT = (man.closest('.epingle') || document.body).getBoundingClientRect().top;   /* mesures prises comme au repos, quel que soit le défilement */
+    rm = { top: rm.top - epT }; rc = { top: rc.top - epT };
     var bas = rm.top - 1.25 * fs;                                 /* elle s'arrête un peu plus d'une ligne au-dessus du texte */
     var hautMin = Math.max(VH * .13, 90);                         /* et ne monte jamais jusqu'à l'en-tête */
     var h = Math.min(large / 4, bas - hautMin);                   /* au format de la vidéo (4:1), plus petite si la place manque */
-    if(h < 32){ manVideo.style.display = 'none'; return; }
+    if(h < 32){ manVideo.style.display = 'none'; placeSous(); return; }
     manVideo.style.width = (4 * h).toFixed(1) + 'px'; manVideo.style.height = h.toFixed(1) + 'px';
     manVideo.style.top = (bas - h - rc.top).toFixed(1) + 'px';
+    placeSous();
+  }
+  var manSous = document.getElementById('man-sous');
+  var sousT0 = null, sousVerrou = false;                                         /* le sous-paragraphe : découvert au premier geste vers le bas sur le manifeste */
+  function retientPourSous(dir){                               /* vrai si ce geste sert à découvrir le sous-paragraphe (et ne va pas plus loin) */
+    if(!manSous || sousT0 !== null || dir <= 0 || !introFinie || pageOuverte || passage || trans) return false;
+    if(sceneCourante() !== 1 || pos > 4) return false;
+    sousT0 = performance.now(); sousVerrou = true; derniere = -1; return true;
+  }
+  function ajusteTel(){                                       /* téléphone : le manifeste remonte pour laisser la place au sous-paragraphe */
+    var man = document.getElementById('man'); if(!man || !manSous) return;
+    man.style.translate = '';
+    if(window.innerWidth > 1023) return;
+    var ep = man.closest('.epingle'), bas = man.getBoundingClientRect().bottom - (ep ? ep.getBoundingClientRect().top : 0);   /* sa place à l'écran, au repos */
+    var et = document.querySelector('.etat').getBoundingClientRect().top;
+    var besoin = bas + 12 + manSous.offsetHeight - (et - 18);
+    if(besoin > 0) man.style.translate = '0 ' + (-besoin).toFixed(1) + 'px';   /* un simple glissement : la mise en page (et le défilement) ne bouge pas */
+  }
+  function placeSous(){
+    if(!manSous) return;
+    manSous.style.translate = '';
+    var man = document.getElementById('man'), rc = manSous.parentNode.getBoundingClientRect(), rm = man.getBoundingClientRect();
+    var b = pasTrame || 8, ecart = 3 * b;
+    manSous.style.top = (rm.bottom - rc.top + ecart).toFixed(1) + 'px';       /* juste sous le grand paragraphe */
+    manSous._D = Math.round((ecart + manSous.offsetHeight) / b) * b;           /* de combien le tout monte : un nombre entier de lignes de trame */
   }
   function lanceVideo(oui){
     if(!vidMan) return;
     if(oui && !calme){ vidMan.muted = true; var p = vidMan.play(); if(p && p.catch) p.catch(function(){}); }
     else vidMan.pause();
+  }
+  /* ---------- la trame (ligne de base) : chaque texte pose sa ligne de base sur une ligne de la trame ----------
+     Le pas de la trame (--b) suit l'écran : 6 px sur téléphone, de 6 à 12 px sur ordinateur. Chaque bloc de texte prend
+     un interlignage multiple du pas, puis glisse de moins d'un pas (propriété translate, qui ne gêne ni la mise en page
+     ni les animations) pour que sa première ligne de base tombe pile sur la trame de son écran. */
+  var CALES = [['#man p','.epingle'],['#tdm-sur','.epingle'],['#tdm','.epingle'],['#roule .rw','.epingle'],['.scene--ctn .gros','.epingle'],
+               ['.ctn-texte p','.epingle'],['#man-sous','.epingle'],['.pied-site','.scene'],['.vpage .bloc p','.vpage'],['.vpage .suite a','.vpage'],
+               ['.etat',null],['.ecrire',null],['.indice',null],['.fermer',null]];
+  var rapportBase = {};
+  function basePolice(el){                                   /* où tombe la ligne de base dans une ligne de hauteur = corps */
+    var cs = getComputedStyle(el), cle = cs.fontFamily + cs.fontWeight;
+    if(cle in rapportBase) return rapportBase[cle];
+    var d = document.createElement('div'), s = document.createElement('span'), m = document.createElement('span');
+    d.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;font-size:100px;line-height:100px;white-space:nowrap;font-family:' + cs.fontFamily + ';font-weight:' + cs.fontWeight;
+    m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    s.textContent = 'H'; d.appendChild(s); d.appendChild(m); document.body.appendChild(d);
+    var r = (m.getBoundingClientRect().top - d.getBoundingClientRect().top) / 100; d.remove();
+    return rapportBase[cle] = r;
+  }
+  function decalage(el, O){                                   /* les translations des parents faussent la mesure : on les retire */
+    var y = 0, n = el;
+    while(n && n !== O && n !== document.body){ var t = getComputedStyle(n).transform; if(t && t !== 'none'){ var mm = new DOMMatrix(t); y += mm.m42; } n = n.parentElement; }
+    return y;
+  }
+  var pasTrame = 8;
+  function caleTrame(){
+    var r = document.documentElement, W = window.innerWidth, H = window.innerHeight;
+    pasTrame = W <= 1023 ? 6 : Math.round(Math.max(6, Math.min(12, Math.min(W * .00616, H * .0099))));
+    r.style.setProperty('--b', pasTrame + 'px');
+    r.style.setProperty('--larg', r.clientWidth + 'px');
+    var vol = document.getElementById('volet');
+    if(vol){ vol.style.setProperty('--larg', (vol.clientWidth || r.clientWidth) + 'px'); r.style.setProperty('--sbv', Math.max(0, vol.offsetWidth - vol.clientWidth) + 'px'); }
+    var els = [];
+    CALES.forEach(function(c){ [].forEach.call(document.querySelectorAll(c[0]), function(el){ els.push([el, c[1]]); el.style.translate = ''; el.style.lineHeight = ''; }); });
+    els.forEach(function(p){                                  /* l'interlignage, arrondi au pas */
+      var el = p[0], lh = parseFloat(getComputedStyle(el).lineHeight); if(!lh) return;
+      el.style.lineHeight = Math.max(1, Math.round(lh / pasTrame)) * pasTrame + 'px';
+    });
+    els.forEach(function(p){                                  /* puis la ligne de base, posée sur la trame (mesurée par une sonde) */
+      var el = p[0], O = p[1] ? el.closest(p[1]) : null;
+      if(p[1] && !O) return;
+      var cible = el.querySelector('.w, .lib, .tl, .mv') || el;
+      var sonde = document.createElement('span'); sonde.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      cible.insertBefore(sonde, cible.firstChild);
+      var base = sonde.getBoundingClientRect().top - (O ? O.getBoundingClientRect().top : 0) - decalage(cible, O);
+      sonde.remove();
+      var d = ((pasTrame - (base % pasTrame)) % pasTrame + pasTrame) % pasTrame;
+      if(d > pasTrame / 2) d -= pasTrame;                     /* au plus près : vers le haut ou vers le bas */
+      el.style.translate = d ? '0 ' + d.toFixed(2) + 'px' : '';
+    });
   }
   function mesure(){
     /* sur écran tactile, après un redimensionnement, on se recale sur la section affichée (ou celle où allait le ruban) */
@@ -1966,6 +2066,8 @@ html:not(.js) .roule .rl{ transform: none; }
     if(garde >= 1){ sensReprise = 0; pos = posTactile = scenes[garde]._top; vitesse = 0; masqueRuban(); }
     derniere = -1;
     placeVideo();
+    caleTrame();
+    placeSous(); caleTrame();          /* le sous-paragraphe se cale sur le manifeste une fois l'interlignage arrondi */
   }
 
   /* ---------- à chaque image ---------- */
@@ -2039,6 +2141,15 @@ html:not(.js) .roule .rl{ transform: none; }
           if(!vis1) return;                                   /* recouvert : rien à calculer (ses mots finissent de s'allumer à son retour) */
           var perte = Math.max(0, pos), pe = pos - perte;             /* index12 : le paragraphe ne bouge pas (il absorbe tout le défilement) */
           if(perte !== sn._perte){ sn._perte = perte; sn._ep.style.transform = 'translate3d(0,' + perte.toFixed(2) + 'px,0)'; }
+          if(manSous){                                        /* le sous-paragraphe arrive juste après le manifeste */
+            var tS = sousT0 === null ? -1 : (performance.now() - sousT0) / 1000;      /* il n'arrive qu'au premier geste vers le bas */
+            var oS = tS <= 0 ? 0 : vagueOpacite(Math.min(1, tS / 1.4)), mS = tS <= 0 ? 0 : vagueMontee(Math.min(1, tS / 1.8));
+            if(oS !== manSous._o){ manSous._o = oS; manSous.style.opacity = oS.toFixed(3); }
+            var cad = manSous.parentNode, dy = -(manSous._D || 0) * mS;                /* le grand paragraphe (et la vidéo) monte, le nouveau prend sa place */
+            var trS = dy ? '0 ' + dy.toFixed(2) + 'px' : '';
+            if(trS !== cad._tr){ cad._tr = trS; cad.style.translate = trS; }
+            if(tS >= 0 && tS < 2) derniere = -1;               /* l'animation continue même sans défilement */
+          }
           if(manVideo){                                       /* la vidéo apparaît avec le texte, en douceur, et se lance à ce moment-là */
             var tVv = revelT0 === false ? 1e9 : revelT0 === null ? -1 : (performance.now() - revelT0) / 1000 - RETARD_MAN;
             var ov = tVv <= 0 ? 0 : vagueOpacite(Math.min(1, tVv / 1.6)), mv = tVv <= 0 ? 0 : vagueMontee(Math.min(1, tVv / 2));
@@ -2221,6 +2332,13 @@ html:not(.js) .roule .rl{ transform: none; }
   });
   window.addEventListener('resize', mesure);
 })();
+</script>
+<script>
+(function(){ var r=document.documentElement; if(/[?&]grille/.test(location.search)) r.classList.add('voir-grille');
+  document.addEventListener('keydown', function(e){ if((e.key==='g'||e.key==='G') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) r.classList.toggle('voir-grille'); });
+  var g=document.querySelector('.grille'), n=getComputedStyle(r).getPropertyValue('--cols').trim();
+  function maj(){ var c=parseInt(getComputedStyle(r).getPropertyValue('--cols'))||12; [].forEach.call(g.children,function(x,i){ x.style.display = i<c ? '' : 'none'; }); }
+  maj(); window.addEventListener('resize', maj); })();
 </script>
 </body>
 </html>
