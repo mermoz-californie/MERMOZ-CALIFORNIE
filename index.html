@@ -98,7 +98,7 @@ button{ font: inherit; color: inherit; text-transform: inherit; letter-spacing: 
   color: var(--blanc);
   /* un contour de 2 px à l'arrivée, de 0,5 px une fois le logo en haut ; angles vifs, jamais arrondis. Le logo rapetisse par
      transformation : le script règle --trait à chaque image pour que le trait vu à l'écran soit exactement 2 px, puis 1 px. */
-  -webkit-text-stroke: var(--trait, 2px) currentColor;
+  -webkit-text-stroke: var(--trait, 2.6px) currentColor;
   stroke-linejoin: miter; stroke-miterlimit: 4;
 }
 .marque a{ display: block; }
@@ -146,7 +146,7 @@ html:not(.js) .logo-haut{ display: none; }
 }
 
 /* l'état final : « M — C » à la place du logo (le nom, caché, ne sert plus qu'à garder la place du trait) */
-.marque.fin{ --f: calc(26px / 3.4); --trait: .5px; top: var(--haut-logo, 56px); }
+.marque.fin{ --f: calc(26px / 3.4); --trait: .7px; top: var(--haut-logo, 56px); }
 .marque.fin .mid{ display: inline-block; width: calc(.5 * var(--F)); height: 1px; overflow: hidden; visibility: hidden; transform: none; }
 .marque.fin .gl{ transform: none; clip-path: none; }
 .marque.fin .gk{ transform: none; }
@@ -669,7 +669,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="epingle"><div class="cadre">
       <div class="man" id="man">
-        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous révélons ce qu’une marque a&nbsp;déjà, ou imaginons ce qu’elle pourrait&nbsp;devenir.</p>
+        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous révélons ce qu’une marque a&nbsp;déjà, ou&nbsp;imaginons ce qu’elle pourrait&nbsp;devenir.</p>
       </div>
       <p class="man-sous" id="man-sous" data-en="Mermoz Californie grew out of a passion for brands and the role they play today, in society and in the ethical choices they make. Everything we make carries our name too: beautiful isn’t optional, it’s our own brand on the line.">Mermoz Californie est né d’une passion pour les marques et pour le rôle qu’elles jouent aujourd’hui, dans la société comme dans leurs choix éthiques. Tout ce que nous produisons porte aussi notre nom&nbsp;: faire beau n’est pas une option, c’est notre propre marque qui est en jeu.</p>
       <template id="man-en">
@@ -730,7 +730,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
   </div>
   <div class="vpage" data-page="design" data-nom="Design" data-nom-en="Design" role="region" aria-label="Design">
     <div class="ecran"><div class="bloc">
-        <p data-en="When it comes to form, we work with the brand to find what fits it like a glove: a logo, colours, a typeface, a way of carrying itself. And we stick around so it all lives and breathes as it should, from the smallest label to a full-blown campaign.">Pour la mise en forme. Nous cherchons, avec la marque, ce qui lui ressemble&nbsp;: un logo, des couleurs, une typographie, une façon de se tenir. Puis nous l’accompagnons pour que tout cela vive bien, du petit format à la campagne.</p>
+        <p data-en="We work with the brand to find what fits it like a glove: a logo, colours, a typeface, a way of carrying itself. And we stick around so it all lives and breathes as it should, from the smallest label to a full-blown campaign.">Nous cherchons, avec la marque, ce qui lui ressemble&nbsp;: un logo, des couleurs, une typographie, une façon de se tenir. Puis nous l’accompagnons pour que tout cela vive bien, du petit format à la campagne.</p>
     </div></div>
     <div class="details">
       <div class="bloc det"><p class="det-titre" data-en="Pimp my brand!">Pimp my brand&nbsp;!</p><p data-en="Some brands are already well established, with a logo and an identity that have stood the test of time. We love helping them evolve without losing themselves: sharpening what works, strengthening what carries them, and bringing it all up to date, just enough.">Certaines marques sont déjà installées, avec un logo et une identité qui ont fait leurs preuves. Nous aimons les faire évoluer sans les trahir&nbsp;: affirmer ce qui fonctionne, renforcer ce qui porte, et leur donner juste ce qu’il faut d’actualité.</p></div>
@@ -896,10 +896,10 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 
   /* Le contour du logo est proportionnel à sa taille : 2 px sur un écran d'ordinateur (grand M de 230 px), et moins quand
      l'écran est plus petit (0,8 px sur un téléphone), sinon le nom devient trop gras. */
-  var traitDebut = 2;
+  var traitDebut = 2.6;
   function reglerTrait(){
     var f = parseFloat(getComputedStyle(marque).fontSize);
-    traitDebut = Math.max(.8, 2 * Math.min(1, 3.4 * f / 230));      /* jamais moins de 0,8 px (téléphone) */
+    traitDebut = Math.max(1.05, 2.6 * Math.min(1, 3.4 * f / 230));      /* jamais moins de 0,8 px (téléphone) */
     marque.style.setProperty('--trait', traitDebut.toFixed(3) + 'px');
   }
   reglerTrait();
@@ -1124,7 +1124,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
     attentes.splice(0).forEach(function(f){ f(); });
   }
   /* le contour du nom une fois posé en haut à gauche : 0,75 px à l'écran (celui de l'arrivée, au centre, ne change pas) */
-  var TRAIT_HAUT = .75;
+  var TRAIT_HAUT = 1.05;
   function placeFin(){
     var f = parseFloat(getComputedStyle(marque).fontSize), petit = Math.max(13, Math.min(16, window.innerWidth * .011));
     marque.style.transform = etatFinal(f);
@@ -1540,7 +1540,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
     if(!introFinie && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)){ e.preventDefault(); presser(); }
   });
   window.addEventListener('wheel', function(e){
-    var n = performance.now(), d = Math.abs(e.deltaY);
+    var n = e.timeStamp || performance.now(), d = Math.abs(e.deltaY);   /* l'heure du geste lui-même, même si la page est occupée */
     /* pendant le passage, et ensuite tant que l'élan du même geste continue (des crans rapprochés qui ne grossissent pas),
        la molette ne fait rien ; un nouveau geste (après une pause, ou plus fort) repart normalement */
     var memeGeste = n - dernierRoulement < 160 && d <= dernierDelta * 1.5 + 4, ecartRoue = n - dernierRoulement;
