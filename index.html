@@ -624,6 +624,20 @@ html.voir-grille .grille{ display: grid; }
 html.voir-grille .grille{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
 html.voir-grille.volet-ouvert .grille{ background-image: none; right: var(--sbv, 0px); }
 html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
+@font-face{ font-family:'Gatwick'; src:url('assets/fonts/PPGatwick/PPGatwick-Regular.woff2') format('woff2'); font-weight:400; font-display:block; }
+:root{ --gros:'Gatwick'; }
+/* PP Gatwick Regular pour les gros paragraphes */
+.man, .man p, .tdm, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; }
+/* gros paragraphes : bas de casse */
+.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre, .tdm{ text-transform: none !important; letter-spacing: -.01em !important; }
+.man{ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
+.ctn-texte{ font-size: clamp(18px, 2.2vw, 42px) !important; line-height: 1.15 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
+.vpage .bloc:not(.det){ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
+@media (max-width: 1023px){
+  .man, .vpage .bloc:not(.det){ font-size: clamp(20px, 5.6vw, 40px) !important; line-height: 1.2 !important; max-width: none !important; }
+  .ctn-texte{ font-size: clamp(17px, 4.8vw, 32px) !important; }
+  .vpage .bloc .lie, .man .lie{ white-space: normal !important; }
+}
 </style>
 </head>
 <body>
@@ -723,8 +737,8 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
         <p data-en="A brand is also its people, the ones who bring it to life every day. We work in two steps: analysis, to know what to build on, then instinct, to see past the obvious.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
     </div></div>
     <div class="details">
-      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="Less data, more direction">Less data, more direction</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
-      <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="No flat form">No flat form</p><p data-en="Too many brand platforms look the same: all the right words, but no story and no edge. We set out to give them rhythm, attitude and a real fit between strategy and voice, so the people behind the brand actually want to bring it to life.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="Less data, more direction">Moins de data, plus de direction</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="Anything but flat">Pas de plateforme à plat</p><p data-en="Too many brand platforms look the same: all the right words, but no story and no edge. We set out to give them rhythm, attitude and a real fit between strategy and voice, so the people behind the brand actually want to bring it to life.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
     </div>
     <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
@@ -1378,9 +1392,9 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
   var couleurTexte = '255,255,255';
   function masquesLettres(){
     var c = document.createElement('canvas').getContext('2d'), S = 200;
-    c.font = '400 ' + S + 'px Object, "Helvetica Neue", Arial, sans-serif';
-    var m = c.measureText('M'), fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
     var man = document.getElementById('man'), cs = getComputedStyle(man);
+    c.font = '400 ' + S + 'px ' + cs.fontFamily;                         /* la police réelle du manifeste, en bas de casse : les hampes et les accents comptent */
+    var m = c.measureText('ÉÀdlkfi'), fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
     var lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);          /* l'interlignage, en em */
     var haut = (fa && cap) ? (((lh * S - (fa + fd)) / 2 + fa) - cap) / S : .27;   /* le haut des capitales, depuis le haut de la ligne, en em */
     var rgb = /(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(cs.color);
