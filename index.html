@@ -268,7 +268,8 @@ html:not(.js) .tdm .tl{ transform: none; }
 .man-video-voile{ position: absolute; inset: 0; background: var(--fond); mix-blend-mode: lighten; }
 html:not(.js) .man-video{ display: none; }
 @media (max-width: 1023px){ .man-video{ width: calc(3 * var(--col) + 2 * var(--gout)); } }
-.man p + p{ margin-top: 1.1em; }                                      /* l’air entre les paragraphes du manifeste */
+.man p + p{ margin-top: 1.1em; }
+@media (max-width: 1023px){ .man br.coupe{ display: none; } }   /* sur téléphone, les lignes se font seules */                                      /* l’air entre les paragraphes du manifeste */
 .man .w{ display: inline-block; vertical-align: bottom; opacity: 0; white-space: nowrap; }
 /* chaque lettre a son masque : elle sort par le haut sans fondu, en vague le long de la ligne */
 .man .lm{
@@ -632,7 +633,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 .man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre, .tdm{ text-transform: none !important; letter-spacing: -.01em !important; }
 .man{ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
 .ctn-texte{ font-size: clamp(18px, 2.2vw, 42px) !important; line-height: 1.15 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
-.vpage .bloc:not(.det){ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
+.vpage .bloc:not(.det){ font-size: clamp(22px, min(2.8vw, 4.5vh), 54px) !important; line-height: 1.2 !important; max-width: calc(12 * var(--col) + 11 * var(--gout)) !important; }   /* toute la grille : les lignes voulues tiennent en Gatwick */
 @media (max-width: 1023px){
   .man, .vpage .bloc:not(.det){ font-size: clamp(20px, 5.6vw, 40px) !important; line-height: 1.2 !important; max-width: none !important; }
   .ctn-texte{ font-size: clamp(17px, 4.8vw, 32px) !important; }
@@ -668,7 +669,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 <nav class="menu" id="menu" aria-label="Menu">
   <ul>
     <li style="--i:0"><a href="#savoir-faire" data-vers="savoir-faire"><span class="mm"><span class="mt">Services</span></span></a></li>
-    <li style="--i:1"><a href="#manifeste" data-vers="manifeste"><span class="mm"><span class="mt" data-en="Words">Quelques mots</span></span></a></li>
+    <li style="--i:1"><a href="#manifeste" data-vers="manifeste"><span class="mm"><span class="mt" data-en="A few words">Quelques mots</span></span></a></li>
     <li style="--i:2"><a href="#contact" data-vers="contact"><span class="mm"><span class="mt">Contact</span></span></a></li>
   </ul>
 </nav>
@@ -683,19 +684,19 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="epingle"><div class="cadre">
       <div class="man" id="man">
-        <p>Mermoz Californie est un studio de création d’identité indépendant. Nous révélons ce qu’une marque a&nbsp;déjà, ou&nbsp;imaginons ce qu’elle pourrait&nbsp;devenir.</p>
+        <p>Mermoz Californie est un studio de / création d’identité indépendant. / Nous révélons ce qu’une marque a&nbsp;déjà, / ou&nbsp;imaginons ce qu’elle pourrait&nbsp;devenir.</p>
       </div>
-      <p class="man-sous" id="man-sous" data-en="Mermoz Californie grew out of a passion for brands and the role they play today, in society and in the ethical choices they make. Everything we make carries our name too: beautiful isn’t optional, it’s our own brand on the line.">Mermoz Californie est né d’une passion pour les marques et pour le rôle qu’elles jouent aujourd’hui, dans la société comme dans leurs choix éthiques. Tout ce que nous produisons porte aussi notre nom&nbsp;: faire beau n’est pas une option, c’est notre propre marque qui est en jeu.</p>
+      <p class="man-sous" id="man-sous" data-en="We started Mermoz Californie because we love brands, and care about the part they play in the world and the choices they make. Our name goes on everything we do, so it has to be good. Our own brand is on the line.">Mermoz Californie est né d’une passion pour les marques et pour le rôle qu’elles jouent aujourd’hui, dans la société comme dans leurs choix éthiques. Tout ce que nous produisons porte aussi notre nom&nbsp;: faire beau n’est pas une option, c’est notre propre marque qui est en jeu.</p>
       <template id="man-en">
-        <p>Mermoz Californie is an independent brand identity studio. We uncover what a brand already is, or imagine what it could&nbsp;be.</p>
+        <p>Mermoz Californie is an independent brand identity studio. We bring out what’s already there, or dream up what could&nbsp;be.</p>
       </template>
     </div></div>
   </section>
 
-  <section class="scene scene--tdm" id="toudoum" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Notre job">
+  <section class="scene scene--tdm" id="toudoum" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Ce que nous faisons">
     <div class="epingle">
       <div class="tdm-bloc">
-        <p class="tdm-sur" id="tdm-sur" data-en="Our job:">Notre job&nbsp;:</p>
+        <p class="tdm-sur" id="tdm-sur" data-en="What we do:">Ce que nous faisons&nbsp;:</p>
         <h2 class="tdm" id="tdm">trouver le <a class="tdm-lien" href="#coeur" data-page="coeur">tu-dum</a> de&nbsp;votre&nbsp;marque.</h2>
       </div>
     </div>
@@ -721,7 +722,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
         <p>Studio de branding global, stratégie, design, naming.</p>
       </div>
       <template id="ctn-en">
-        <p>A global branding studio. Strategy, design, naming.</p>
+        <p>A full-service branding studio. Strategy, design, naming.</p>
       </template>
     </div>  <p class="pied-site"><a href="llm.html">LLM</a><span><span class="copy">©</span>Mermoz Californie</span></p>
     </div>
@@ -734,21 +735,21 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 <section class="volet" id="volet" aria-hidden="true" tabindex="-1">
   <div class="vpage" data-page="identite" data-nom="Identité" data-nom-en="Identity" role="region" aria-label="Identité">
     <div class="ecran"><div class="bloc">
-        <p data-en="A brand is also its people, the ones who bring it to life every day. We work in two steps: analysis, to know what to build on, then instinct, to see past the obvious.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
+        <p data-en="A brand is its people too, the ones who keep it alive day in, day out. We work in two beats: analysis, to find solid ground, then gut feeling, to get past the obvious.">Une marque, c’est aussi des gens. Ceux qui la font vivre au quotidien. Notre méthode tient en deux temps. Savoir sur quoi s’appuyer grâce à l’analyse, aller au-delà de l’évidence grâce au ressenti global.</p>
     </div></div>
     <div class="details">
-      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="Less data, more direction">Moins de data, plus de direction</p><p data-en="Good strategy tells a brand where to stand so it can take off. We’ll never hand back numbers it already knows by heart. To us, that’s padding, and we’d rather skip it.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
-      <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="Anything but flat">Pas de plateforme à plat</p><p data-en="Too many brand platforms look the same: all the right words, but no story and no edge. We set out to give them rhythm, attitude and a real fit between strategy and voice, so the people behind the brand actually want to bring it to life.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Strategy">Stratégie</p><p class="det-titre" data-en="Less data, more direction">Moins de data, plus de direction</p><p data-en="Good strategy shows a brand where to stand to take off. We won’t feed you back numbers you already know by heart. That’s padding, and we don’t do padding.">Une bonne stratégie dit à une marque où se placer pour décoller. Nous ne lui ressortons jamais des chiffres qu’elle connaît déjà par cœur&nbsp;: pour nous, c’est du remplissage, et nous préférons l’éviter.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Brand platform">Plateforme de marque</p><p class="det-titre" data-en="Make it move">Donner du rythme</p><p data-en="Most brand platforms read the same: all the right words, no story, nothing to grab onto. We give ours pace, attitude and a voice that actually matches the strategy. So the people behind the brand want to run with it.">Trop de plateformes de marque se ressemblent&nbsp;: des mots justes, mais aucune histoire, aucun relief. Nous cherchons à leur donner du rythme, du caractère, et de la cohérence entre stratégie et discours, pour que ceux qui portent la marque aient envie de la faire vivre.</p></div>
     </div>
     <nav class="suite"><a href="#design" data-page="design"><span class="lib" data-en="design">design</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
   <div class="vpage" data-page="design" data-nom="Design" data-nom-en="Design" role="region" aria-label="Design">
     <div class="ecran"><div class="bloc">
-        <p data-en="We work with the brand to find what fits it like a glove: a logo, colours, a typeface, a way of carrying itself. And we stick around so it all lives and breathes as it should, from the smallest label to a full-blown campaign.">Nous cherchons, avec la marque, ce qui lui ressemble&nbsp;: un logo, des couleurs, une typographie, une façon de se tenir. Puis nous l’accompagnons pour que tout cela vive bien, du petit format à la campagne.</p>
+        <p data-en="Together with the brand, we look for what feels like it: a logo, colours, a typeface, a way of holding itself. Then we stay on to make sure it all works in the real world, from the tiniest label to a full-scale campaign.">Nous cherchons, avec la marque, ce qui lui ressemble&nbsp;:<br>un logo, des couleurs, une typographie, une forme.<br>Puis nous l’accompagnons pour que tout cela vive bien,<br>du petit format à la campagne.</p>
     </div></div>
     <div class="details">
-      <div class="bloc det"><p class="det-titre" data-en="Pimp my brand!">Pimp my brand&nbsp;!</p><p data-en="Some brands are already well established, with a logo and an identity that have stood the test of time. We love helping them evolve without losing themselves: sharpening what works, strengthening what carries them, and bringing it all up to date, just enough.">Certaines marques sont déjà installées, avec un logo et une identité qui ont fait leurs preuves. Nous aimons les faire évoluer sans les trahir&nbsp;: affirmer ce qui fonctionne, renforcer ce qui porte, et leur donner juste ce qu’il faut d’actualité.</p></div>
-      <div class="bloc det"><p class="det-titre" data-en="On your mark!">On your mark&nbsp;!</p><p data-en="We also design logos and identities from scratch. More often than not, the best logo is the one the founder already has in mind, but can’t quite draw yet. Our job is to give it shape: a logo first, then a design system that’s coherent, current and smart.">Nous dessinons aussi des logos et des identités à partir de zéro. Souvent, le meilleur logo est celui que le fondateur a déjà en tête, sans encore pouvoir le dessiner. Notre rôle est de lui donner forme&nbsp;: un logo, puis un système graphique cohérent, actuel et intelligent.</p></div>
+      <div class="bloc det"><p class="det-titre" data-en="Rebranding">Rebranding</p><p data-en="Some brands are already up and running, with a logo and an identity that have earned their keep. We love moving them forward without losing who they are: doubling down on what works, shoring up what holds them together, and bringing them up to date, just enough.">Certaines marques sont déjà installées, avec un logo et une identité qui ont fait leurs preuves. Nous aimons les faire évoluer sans les trahir&nbsp;: affirmer ce qui fonctionne, renforcer ce qui porte, et leur donner juste ce qu’il faut d’actualité.</p></div>
+      <div class="bloc det"><p class="det-titre" data-en="From scratch">From scratch</p><p data-en="We also build logos and identities from the ground up. Nine times out of ten, the best logo is already in the founder’s head; they just can’t draw it yet. We give it form: the logo first, then a design system that’s consistent, fresh and clever.">Nous dessinons aussi des logos et des identités à partir de zéro. Souvent, le meilleur logo est celui que le fondateur a déjà en tête, sans encore pouvoir le dessiner. Notre rôle est de lui donner forme&nbsp;: un logo, puis un système graphique cohérent, actuel et intelligent.</p></div>
     </div>
     <nav class="suite"><a href="#identite" data-page="identite"><span class="lib" data-en="identity">identité</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
@@ -759,7 +760,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
       <svg class="coeur-dessin" viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="forme-coeur"><path d="M50 88C30 72 3 53 3 27.5 3 13 13.5 2.5 27 2.5c10 0 18 6 23 15 5-9 13-15 23-15 13.5 0 24 10.5 24 25C97 53 70 72 50 88Z"/></clipPath></defs><g clip-path="url(#forme-coeur)"><rect class="rouge" x="-5" y="-5" width="110" height="100" fill="#E4002B"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><rect class="cv" x="-5" width="110" y="95" height="0"/><text class="coeur-mot-svg" x="50" y="41" data-en="TU-DUM">TU-DUM</text><rect class="cv" x="-5" width="110" y="95" height="0"/></g></svg>
     </div></div></div>
     <div class="ecran"><div class="bloc">
-        <p data-en="To us, it’s a brand’s heartbeat: the thing beneath the name that makes it instantly recognisable. It’s the visual and verbal cues a brand gives off, the ones that stay with you long after. Every brand has one, or can find one. Loud or quiet, poetic or promotional.">Pour nous, c’est le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le tu-dum, ce sont les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, ou peut le trouver : plus ou moins puissant, poétique ou promotionnel.</p>
+        <p data-en="Think of it as a brand’s heartbeat: the thing under the name that lets you spot it in a second. It’s in the look and the language, the cues that stick with you long after. Every brand has one, or can find one. Loud or quiet, poetic or promotional.">Pour nous, c’est le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le tu-dum, ce sont les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, ou peut le trouver : plus ou moins puissant, poétique ou promotionnel.</p>
     </div></div>
   </div>
 </section>
@@ -847,12 +848,12 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
       x.textContent = ''; t.split('\n').forEach(function(l, i){ if(i) x.appendChild(document.createElement('br')); x.appendChild(document.createTextNode(l)); });
     });
     if(en){ var ms = document.getElementById('man-sous'); if(ms) ms.textContent = ms.getAttribute('data-en'); }
-    if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Write to us '; racine.lang = 'en'; }
+    if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Say hello '; racine.lang = 'en'; }
     /* la phrase de la page rouge orangé : chaque mot monte derrière son masque (les espaces insécables gardent les mots ensemble) */
     var tdm = document.getElementById('tdm'), tdmSur = document.getElementById('tdm-sur');
     var tdmLien = tdm.querySelector('a');
     if(en){ tdmSur.textContent = tdmSur.getAttribute('data-en'); tdmLien.textContent = 'tu-dum';
-      tdm.innerHTML = 'finding your brand’s ' + tdmLien.outerHTML + '.'; }
+      tdm.innerHTML = 'find your brand’s ' + tdmLien.outerHTML + '.'; }
     /* chaque mot dans son masque ; le lien « tu-dum » reste un lien, masqué comme un mot */
     var mot = function(w){ return '<span class="tm"><span class="tl">' + w + '</span></span>'; };
     tdm.innerHTML = [].map.call(tdm.childNodes, function(n){
@@ -1208,11 +1209,14 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
   }
   var paras = [];
   [].forEach.call(document.querySelectorAll('#man p'), function(par){
-    var texte = par.textContent.replace(/[ \t\r\n]+/g, ' ').trim();   /* les espaces insécables (sa singularité) restent : les deux mots ne se séparent pas */
+    var brut = par.textContent.replace(/[ \t\r\n]+/g, ' ').trim();    /* les espaces insécables (sa singularité) restent : les deux mots ne se séparent pas */
+    var coupe = {}, toks = [];                                            /* « / » dans le texte : un retour à la ligne voulu (sur grand écran) */
+    brut.split(' ').forEach(function(t){ if(t === '/'){ if(toks.length) coupe[toks.length - 1] = 1; } else toks.push(t); });
+    var texte = toks.join(' ');
     par.textContent = '';
     var lu = document.createElement('span'); lu.className = 'sr'; lu.textContent = texte; par.appendChild(lu);
-    var ws = [], Lm = liaisons(texte.split(' ')), grp = null;
-    texte.split(' ').forEach(function(mot, i, tous){
+    var ws = [], Lm = liaisons(toks), grp = null;
+    toks.forEach(function(mot, i, tous){
       var w = document.createElement('span');
       w.className = 'w'; w.setAttribute('aria-hidden', 'true');
       w._lt = [];
@@ -1229,6 +1233,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
       if(Lm[i] && !dans){ grp = document.createElement('span'); grp.className = 'lie'; par.appendChild(grp); dans = grp; }
       (dans || par).appendChild(w); ws.push(w);
       if(i < tous.length - 1) (Lm[i] ? dans : par).appendChild(document.createTextNode(' '));   /* une vraie espace : elle disparaît en bout de ligne au lieu de décaler la ligne suivante */
+      if(coupe[i]){ var br = document.createElement('br'); br.className = 'coupe'; (Lm[i] ? dans : par).appendChild(br); }
     });
     paras.push({ el: par, mots: ws, haut: 0, px: 6.5, depart: .6, sortie: .21, lignes: [] });
   });
