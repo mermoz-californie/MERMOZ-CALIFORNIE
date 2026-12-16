@@ -171,7 +171,7 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 .scene--ctn{ height: calc(var(--vh, 100vh) * 1); }
 /* après le manifeste : la dernière bande du ruban (rouge orangé) devient la page, avec une seule phrase au centre */
 .scene--tdm{ height: var(--vh, 100vh); }
-.scene--tdm .epingle{ color: var(--blanc); background: #E2312B; display: grid; place-items: center; }   /* fond rouge (franc, ni orangé ni brun), typo blanche */
+.scene--tdm .epingle{ color: var(--blanc); background: #F60018; display: grid; place-items: center; }   /* fond rouge (franc, ni orangé ni brun), typo blanche */
 .tdm{
   margin: 0; padding: 0 var(--marge); max-width: 100%; text-align: center;
   font-family: var(--object); font-weight: 400; -webkit-text-stroke: .008em currentColor; text-transform: none;   /* un peu moins gras qu'identité / design */
@@ -625,19 +625,25 @@ html.voir-grille .grille{ display: grid; }
 html.voir-grille .grille{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
 html.voir-grille.volet-ouvert .grille{ background-image: none; right: var(--sbv, 0px); }
 html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to bottom, rgba(129, 221, 255, .55) 0 1px, transparent 1px var(--b, 8px)); }
-@font-face{ font-family:'Gatwick'; src:url('assets/fonts/PPGatwick/PPGatwick-Regular.woff2') format('woff2'); font-weight:400; font-display:block; }
-:root{ --gros:'Gatwick'; }
-/* PP Gatwick Regular pour les gros paragraphes */
+@font-face{ font-family:'Editorial'; src:url('assets/fonts/PPEditorialOld/PPEditorialOld-Ultralight.woff2') format('woff2'); font-weight:400; font-display:block; }
+:root{ --gros:'Editorial'; }
+/* PP Editorial Old Ultralight pour les gros paragraphes */
+/* les lettres un peu plus larges (sans toucher à l'interlettrage) : la ligne est étirée de 14 %, et sa boîte rétrécie d'autant pour que les retours à la ligne tombent au même endroit */
+:root{ --large: 1.14; }
+.man p, .ctn-texte p, .vpage .bloc:not(.det) p, .vpage .det .det-titre{ transform: scaleX(var(--large)); transform-origin: 0 0; width: calc(100% / var(--large)); }
+.vpage .bloc:not(.det) p.vague, .vpage .det p.det-titre.vague, .scene--ctn .ctn-texte p.vague{ transform: scaleX(var(--large)) !important; }   /* l'apparition remet transform à none : on garde l'élargissement */
+.man, .ctn-texte, .vpage .bloc:not(.det), .vpage .det .det-titre, .tdm .tdm-lien{ font-variant-ligatures: common-ligatures discretionary-ligatures; font-feature-settings: "liga" 1, "dlig" 1; }   /* les ligatures facultatives d'Editorial Old */
 .man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; }
-.tdm .tdm-lien{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; letter-spacing: -.01em; }   /* le mot tu-dum en Gatwick, le reste de la phrase en Object */
+.tdm .tdm-lien{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; letter-spacing: -.01em; }   /* le mot tu-dum en Editorial Old, le reste de la phrase en Object */
 /* gros paragraphes : bas de casse */
-.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ text-transform: none !important; letter-spacing: -.01em !important; }
-.man{ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
-.ctn-texte{ font-size: clamp(18px, 2.2vw, 42px) !important; line-height: 1.15 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
-.vpage .bloc:not(.det){ font-size: clamp(22px, min(2.6vw, 4.5vh), 50px) !important; line-height: 1.2 !important; max-width: calc(12 * var(--col) + 11 * var(--gout)) !important; }   /* toute la grille : les lignes voulues tiennent en Gatwick */
+.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ text-transform: none !important; letter-spacing: -.005em !important; }
+.man{ font-size: clamp(33px, min(4.23vw, 6.8vh), 81px) !important; line-height: 1.12 !important; max-width: calc(12 * var(--col) + 11 * var(--gout)) !important; }
+.ctn-texte{ font-size: clamp(24px, 3vw, 58px) !important; line-height: 1.15 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
+.vpage .bloc:not(.det){ font-size: clamp(31px, min(3.74vw, 6.4vh), 73px) !important; line-height: 1.12 !important; max-width: calc(12 * var(--col) + 11 * var(--gout)) !important; }   /* toute la grille : les lignes voulues tiennent en Gatwick */
 @media (max-width: 1023px){
-  .man, .vpage .bloc:not(.det){ font-size: clamp(20px, 5.6vw, 40px) !important; line-height: 1.2 !important; max-width: none !important; }
-  .ctn-texte{ font-size: clamp(17px, 4.8vw, 32px) !important; }
+  .man{ font-size: clamp(30px, 8.6vw, 60px) !important; line-height: 1.12 !important; max-width: none !important; }
+  .vpage .bloc:not(.det){ font-size: clamp(24px, 6.8vw, 48px) !important; line-height: 1.14 !important; max-width: none !important; }
+  .ctn-texte{ font-size: clamp(26px, 7.4vw, 48px) !important; }
   .vpage .bloc .lie, .man .lie{ white-space: normal !important; }
 }
 </style>
@@ -1221,14 +1227,11 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
       var w = document.createElement('span');
       w.className = 'w'; w.setAttribute('aria-hidden', 'true');
       w._lt = [];
-      mot.split('').forEach(function(ch, q, lettresMot){
-        var lm = document.createElement('span'); lm.className = 'lm';
-        var lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = ch;
-        /* découper en lettres supprime l'approche entre deux lettres : on la rend (mesurée sur la police) */
-        if(q > 0){ var k = approche(lettresMot[q - 1], ch); if(k) lm.style.marginLeft = 'calc(-.01em + ' + k.toFixed(4) + 'em)'; }
-        lt._acc = /[ÀÂÄÉÈÊËÎÏÔÖÙÛÜŸ]/.test(ch.toUpperCase());                /* une capitale accentuée a besoin de plus de place au-dessus */
-        lm.appendChild(lt); w.appendChild(lm); w._lt.push(lt);
-      });
+      /* un mot entier par masque (et plus une lettre) : les ligatures d'Editorial Old ne se forment qu'entre lettres voisines du même texte */
+      var lm = document.createElement('span'); lm.className = 'lm';
+      var lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = mot;
+      lt._acc = /[ÀÂÄÉÈÊËÎÏÔÖÙÛÜŸ]/.test(mot.toUpperCase());               /* une capitale accentuée a besoin de plus de place au-dessus */
+      lm.appendChild(lt); w.appendChild(lm); w._lt.push(lt);
       /* les trois premiers mots d'une phrase (après un point) restent ensemble : un .lie, qui ne se coupe pas */
       var dans = i > 0 && Lm[i - 1] ? grp : null;
       if(Lm[i] && !dans){ grp = document.createElement('span'); grp.className = 'lie'; par.appendChild(grp); dans = grp; }
