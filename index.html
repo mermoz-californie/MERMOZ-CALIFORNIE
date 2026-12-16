@@ -171,7 +171,7 @@ html.js:not(.pret){ overflow: hidden; }                       /* pas de défilem
 .scene--ctn{ height: calc(var(--vh, 100vh) * 1); }
 /* après le manifeste : la dernière bande du ruban (rouge orangé) devient la page, avec une seule phrase au centre */
 .scene--tdm{ height: var(--vh, 100vh); }
-.scene--tdm .epingle{ color: var(--blanc); display: grid; place-items: center; }   /* fond noir, typo blanche */
+.scene--tdm .epingle{ color: var(--blanc); background: #E3352B; display: grid; place-items: center; }   /* fond rouge (franc, ni orangé ni brun), typo blanche */
 .tdm{
   margin: 0; padding: 0 var(--marge); max-width: 100%; text-align: center;
   font-family: var(--object); font-weight: 400; -webkit-text-stroke: .008em currentColor; text-transform: none;   /* un peu moins gras qu'identité / design */
@@ -628,9 +628,10 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 @font-face{ font-family:'Gatwick'; src:url('assets/fonts/PPGatwick/PPGatwick-Regular.woff2') format('woff2'); font-weight:400; font-display:block; }
 :root{ --gros:'Gatwick'; }
 /* PP Gatwick Regular pour les gros paragraphes */
-.man, .man p, .tdm, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; }
+.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; }
+.tdm .tdm-lien{ font-family: var(--gros), var(--object) !important; -webkit-text-stroke: 0 !important; letter-spacing: -.01em; }   /* le mot tu-dum en Gatwick, le reste de la phrase en Object */
 /* gros paragraphes : bas de casse */
-.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre, .tdm{ text-transform: none !important; letter-spacing: -.01em !important; }
+.man, .man p, .ctn-texte, .ctn-texte p, .vpage .bloc:not(.det), .vpage .bloc:not(.det) p, .vpage .det .det-titre{ text-transform: none !important; letter-spacing: -.01em !important; }
 .man{ font-size: clamp(24px, min(3vw, 4.8vh), 58px) !important; line-height: 1.2 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
 .ctn-texte{ font-size: clamp(18px, 2.2vw, 42px) !important; line-height: 1.15 !important; max-width: calc(10 * var(--col) + 9 * var(--gout)) !important; }
 .vpage .bloc:not(.det){ font-size: clamp(22px, min(2.6vw, 4.5vh), 50px) !important; line-height: 1.2 !important; max-width: calc(12 * var(--col) + 11 * var(--gout)) !important; }   /* toute la grille : les lignes voulues tiennent en Gatwick */
