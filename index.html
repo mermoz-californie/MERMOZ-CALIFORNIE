@@ -1280,7 +1280,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     }
     if(calme || !marque.animate){
       lettres.forEach(function(x){ x.l.style.transform = 'none'; });
-      placeFin(); introFinie = true; revelT0 = false; sousAutoA = performance.now() + 600; racine.classList.add('pret', 'ui'); mesure(); return;
+      placeFin(); introFinie = true; revelT0 = false; racine.classList.add('pret', 'ui'); mesure(); return;
     }
     var f = parseFloat(getComputedStyle(marque).fontSize), dEm = ecartCapitales();
     marque.style.setProperty('--cap', (dEm * f) + 'px');
@@ -1311,7 +1311,6 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     .then(function(){
       introFinie = true;                                                        /* 4. le manifeste s'allume */
       revelT0 = performance.now();
-      sousAutoA = performance.now() + 2300;                                     /* le sous-paragraphe arrive tout seul, une fois le manifeste allumé */
       racine.classList.add('pret', 'ui');
     });
   }
@@ -1679,7 +1678,6 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0;
     poseDefilement(pa.x1);                                        /* le geste qui a lancé le passage s'arrête là */
     finAbsorbe = n + 3000;
-    if(sousT0 === null && pa.x1 >= scenes[2]._top - 2) sousT0 = n - 10000;   /* parti avant l'arrivée du sous-paragraphe : au retour, il est là */
     var dir = enAttente > 0 ? 1 : enAttente < 0 ? -1 : 0; enAttente -= dir;
     if(dir) requestAnimationFrame(function(){ if(tactile) allerVers(dir, 1500); else passeDirect(dir); });
   }
@@ -1757,7 +1755,8 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
       if(kR >= 1 && Math.abs(pos - scenes[kR]._top) < 2 && vertical){          /* le manifeste aussi : il part dès le premier geste */
         if(!rg.utilise && Math.abs(rg.somme) >= 4){
           var dR = rg.somme > 0 ? 1 : -1, qR = dR > 0 ? kR + 1 : kR;
-          if(qR >= 2 && qR < scenes.length){ rg.utilise = true; passeDirect(dR); }
+          if(!racine.classList.contains('menu-ouvert') && retientPourSous(dR)) rg.utilise = true;   /* le premier geste sur le manifeste : le sous-paragraphe */
+          else if(qR >= 2 && qR < scenes.length){ rg.utilise = true; passeApresSous(dR); }
         }
         return;
       }
@@ -1773,7 +1772,8 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     if(!dK) return;
     e.preventDefault();
     if(passage){ retiens(dK); return; }
-    passeDirect(dK);
+    if(retientPourSous(dK)) return;
+    passeApresSous(dK);
   });
   /* ---------- écran tactile : un geste, un passage ---------- */
   var SEUIL_GESTE = 22, geste = null, roueLancee = false;
@@ -1792,6 +1792,9 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
     if(trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
     if(passage){ retiens(dir); return; }                        /* pendant un passage : la suite part dès l'arrivée */
+    if(retientPourSous(dir)) return;                            /* le premier geste sur le manifeste : le sous-paragraphe */
+    var rS = resteSous(dir);
+    if(rS > 0){ if(!attenteSous) attenteSous = setTimeout(function(){ attenteSous = 0; allerVers(dir, v); }, rS); return; }
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
     if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
     vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
@@ -2111,12 +2114,20 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     placeSous();
   }
   var manSous = document.getElementById('man-sous');
-  var sousT0 = null, sousVerrou = false, sousAutoA = 0;                                         /* le sous-paragraphe : découvert au premier geste vers le bas sur le manifeste */
-  function retientPourSous(dir){                               /* (plus utilisé : le sous-paragraphe arrive tout seul ; chaque geste change de section) */
-    return false;
+  var sousT0 = null, sousVerrou = false;                                         /* le sous-paragraphe : découvert au premier geste vers le bas sur le manifeste */
+  function retientPourSous(dir){                               /* vrai si ce geste sert à découvrir le sous-paragraphe (et ne va pas plus loin) */
     if(!manSous || sousT0 !== null || dir <= 0 || !introFinie || pageOuverte || passage || trans) return false;
     if(sceneCourante() !== 1 || pos > 4) return false;
-    sousT0 = performance.now(); sousVerrou = true; derniere = -1; return true;
+    sousT0 = performance.now(); derniere = -1; return true;      /* (son élan est absorbé comme celui de tout geste qui a servi) */
+  }
+  /* le geste suivant part vers la section d'après ; s'il vient très vite, il attend que le paragraphe ait eu le temps d'arriver
+     (il n'est jamais perdu) */
+  var attenteSous = 0, DELAI_SOUS = 600;
+  function resteSous(dir){ return (sousT0 !== null && dir > 0 && sceneCourante() === 1 && pos < 4) ? DELAI_SOUS - (performance.now() - sousT0) : 0; }
+  function passeApresSous(dir){
+    var r = resteSous(dir);
+    if(r > 0){ if(!attenteSous) attenteSous = setTimeout(function(){ attenteSous = 0; if(!pageOuverte && !racine.classList.contains('menu-ouvert')) passeDirect(dir); }, r); return; }
+    passeDirect(dir);
   }
   function ajusteTel(){                                       /* téléphone : le manifeste remonte pour laisser la place au sous-paragraphe */
     var man = document.getElementById('man'); if(!man || !manSous) return;
@@ -2302,7 +2313,6 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     }
     if(trans) joueTransition(t);
     if(pageOuverte) pousseEtat();
-    if(sousT0 === null && sousAutoA && introFinie && !pageOuverte && !passage && !trans && performance.now() >= sousAutoA && pos < 4 && sceneCourante() === 1){ sousT0 = performance.now(); derniere = -1; }
     if(pageOuverte === 'coeur') fuiteCoeur();
     /* « Défiler » : au même endroit que sur le manifeste ; dans les volets, seulement sous le cœur, tant qu'on n'a pas défilé */
     if(pageOuverte) indice.classList.toggle('cache', !(pageOuverte === 'coeur' && !coeurAnim && coeurEtat === 0));
