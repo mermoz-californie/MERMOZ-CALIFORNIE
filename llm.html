@@ -71,6 +71,10 @@
 }
 </script>
 <style>
+:root{ --bleu: #0A3BFF; --bleu-rgb: 10 59 255; }
+/* sur téléphone (écrans OLED), le même bleu tire vers le violet : on le décale un peu vers le cyan */
+@media (hover: none) and (pointer: coarse){ :root{ --bleu: #0A50FF; --bleu-rgb: 10 80 255; } }
+
 @font-face{
   font-family: 'Object';
   src: url('assets/fonts/PPObjectSans/PPObjectSans-Regular.woff2') format('woff2'),
@@ -79,7 +83,7 @@
   font-weight: 400; font-style: normal; font-display: swap;
 }
 :root{
-  --fond: #0B0B0B; --blanc: #0A3BFF; --gris: rgba(10,59,255,.6); --filet: rgba(10,59,255,.25);
+  --fond: #0B0B0B; --blanc: var(--bleu); --gris: rgb(var(--bleu-rgb) / .6); --filet: rgb(var(--bleu-rgb) / .25);
   --object: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --marge: clamp(20px, 3vw, 48px);
 }
@@ -100,7 +104,7 @@ li{ list-style: none; }
   padding: 26px var(--marge) 18px; background: linear-gradient(var(--fond) 70%, rgba(17,17,17,0)); }
 /* le logo du site : IvyPresto Display, bleu électrique, contour arrondi, crénage lettre par lettre */
 .logo{ white-space: nowrap; font-family: 'ivypresto-display', 'Times New Roman', serif; font-weight: 400; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.1;
-  color: #0A3BFF; text-decoration: none; -webkit-text-stroke: .02em #0A3BFF; stroke-linejoin: round; paint-order: stroke fill; }
+  color: var(--bleu); text-decoration: none; -webkit-text-stroke: .02em var(--bleu); stroke-linejoin: round; paint-order: stroke fill; }
 .logo .mid{ display: inline-block; letter-spacing: .01em; }
 .logo .m{ display: inline-block; padding: .02em .04em; margin: -.02em -.06em -.02em -.04em; }
 .logo .m + .m{ margin-left: -.0152em; }

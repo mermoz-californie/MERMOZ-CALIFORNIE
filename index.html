@@ -10,6 +10,10 @@
 <script>document.documentElement.classList.add('js')</script>
 
 <style>
+:root{ --bleu: #0A3BFF; --bleu-rgb: 10 59 255; }
+/* sur téléphone (écrans OLED), le même bleu tire vers le violet : on le décale un peu vers le cyan */
+@media (hover: none) and (pointer: coarse){ :root{ --bleu: #0A50FF; --bleu-rgb: 10 80 255; } }
+
 /* ============================================================
    MERMOZ CALIFORNIE, page d'accueil : « le fil », version au logo STATIQUE avec des COULEURS (index11).
    Le changement de section se fait par un ruban de cinq bandes de couleur (les couleurs d'index6 : bleu, cyan, jaune, rose,
@@ -343,7 +347,7 @@ html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity
 .gros{
   display: inline-block;
   font-size: clamp(22px, 2.7vw, 52px); line-height: 1.15; letter-spacing: -.015em; white-space: nowrap;
-  background: linear-gradient(rgba(10,59,255,.5), rgba(10,59,255,.5)) 0 100% / 100% 1px no-repeat; padding-bottom: .08em;
+  background: linear-gradient(rgb(var(--bleu-rgb) / .5), rgb(var(--bleu-rgb) / .5)) 0 100% / 100% 1px no-repeat; padding-bottom: .08em;
   transition: background-size .6s var(--sortie);
 }
 .gros:hover{ background-size: 100% .07em; background-image: linear-gradient(currentColor, currentColor); }
@@ -371,7 +375,7 @@ html:not(.js) .scene--ctn .gros, html:not(.js) .scene--ctn .ctn-texte p{ opacity
 /* en bas du contact, en grisé : LLM au centre ; à droite, ©Mermoz Californie remplace « Écrire » */
 .pied-site{
   position: absolute; left: 0; right: 0; bottom: clamp(20px, 3.2vh, 34px); margin: 0; height: 1.3em;
-  white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgba(10,59,255,.55);
+  white-space: nowrap; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: rgb(var(--bleu-rgb) / .55);
 }
 .pied-site a{ position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; transition: color .3s; z-index: 3; pointer-events: auto; padding: 12px 18px; margin: -12px 0; }   /* une zone de clic plus large que le mot (sans le décaler : il reste centré) */
 .pied-site a:hover{ color: var(--blanc); }
@@ -621,7 +625,7 @@ html:not(.js) .roule .rl{ transform: none; }
 .grille{ position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: none; padding: 0 var(--marge);
   grid-template-columns: repeat(var(--cols), 1fr); column-gap: var(--gout); }
 html.voir-grille .grille{ display: grid; }
-.grille i{ background: rgba(10,59,255, .04); border-left: 1px solid rgba(10,59,255, .18); border-right: 1px solid rgba(10,59,255, .18); }
+.grille i{ background: rgb(var(--bleu-rgb) / .04); border-left: 1px solid rgb(var(--bleu-rgb) / .18); border-right: 1px solid rgb(var(--bleu-rgb) / .18); }
 html.voir-grille .grille{ background-image: repeating-linear-gradient(to bottom, rgba(110, 135, 255, .13) 0 1px, transparent 1px var(--b, 8px)); }
 html.voir-grille.volet-ouvert .grille{ background-image: none; right: var(--sbv, 0px); }
 html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to bottom, rgba(110, 135, 255, .13) 0 1px, transparent 1px var(--b, 8px)); }
@@ -651,7 +655,7 @@ html.voir-grille .vpage.active{ background-image: repeating-linear-gradient(to b
 html, body{ background-color: #0B0B0B; }
 body::after{ content: ''; position: fixed; inset: -50%; z-index: 9999; pointer-events: none; opacity: .055;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
-.marque{ font-family: var(--gros) !important; text-transform: none !important; letter-spacing: -.05em !important; -webkit-text-stroke: .02em #0A3BFF !important; stroke-linejoin: round !important; paint-order: stroke fill; color: #0A3BFF !important; font-weight: 400 !important; }   /* bleu électrique, IvyPresto Display Regular */
+.marque{ font-family: var(--gros) !important; text-transform: none !important; letter-spacing: -.05em !important; -webkit-text-stroke: .02em var(--bleu) !important; stroke-linejoin: round !important; paint-order: stroke fill; color: var(--bleu) !important; font-weight: 400 !important; }   /* bleu électrique, IvyPresto Display Regular */
 .scene--tdm .epingle{ background: transparent !important; }
 .marque .m{ overflow: visible !important; clip-path: inset(-1em -1em 0 -1em); margin-right: -.06em !important; }   /* l’interlettrage du nom : chaque lettre est une boîte à part, on resserre les boîtes */   /* le masque ne coupe que par le bas : le crochet du f d'IvyPresto n'est jamais rogné pendant la montée */
 .marque.fin .m{ clip-path: none; }
@@ -670,9 +674,9 @@ body::after{ content: ''; position: fixed; inset: -50%; z-index: 9999; pointer-e
 .marque .mid > .m:nth-child(15){ margin-right: -.045em !important; }  /* le deuxième i un peu plus à droite... */
 .marque .mid > .m:nth-child(16){ margin-right: -.09em !important; }  /* ... sans bouger le e final */
 .marque .mid > .m + .m{ margin-left: -.0152em; }   /* toutes les lettres resserrées (2 px pour 132 px de corps), en em : ça suit la taille */
-.signature{ color: #0A3BFF !important; }   /* « Global branding » en bleu, comme le nom */
-:root{ --blanc: #0A3BFF; }   /* index2 : tous les textes en bleu */
-html, body{ color: #0A3BFF; }
+.signature{ color: var(--bleu) !important; }   /* « Global branding » en bleu, comme le nom */
+:root{ --blanc: var(--bleu); }   /* index2 : tous les textes en bleu */
+html, body{ color: var(--bleu); }
 
 /* « trouver le tu-dum » plus petit */
 .tdm{ font-size: clamp(26px, 4vw, 78px) !important; }
@@ -685,17 +689,17 @@ html, body{ color: #0A3BFF; }
   display: flex; flex-direction: column; gap: clamp(14px, 2vh, 22px); opacity: 0; transform: translateY(1.2em); transition: opacity .45s var(--ease), transform .5s var(--ease); }
 .scene--ctn.vu .ctn-form{ opacity: 1; transform: none; transition: opacity 1.2s var(--ease) .45s, transform 1.4s var(--sortie) .45s; }
 html:not(.js) .ctn-form{ opacity: 1; transform: none; }
-.ctn-champ{ appearance: none; -webkit-appearance: none; width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(10,59,255,.45); border-radius: 0;
-  padding: .45em 0; color: #0A3BFF; font: 400 clamp(16px, 1.25vw, 21px)/1.35 var(--object); letter-spacing: -.005em; outline: none; resize: none; transition: border-color .3s var(--ease); }
-.ctn-champ::placeholder{ color: rgba(10,59,255,.55); }
-.ctn-champ:focus{ border-bottom-color: #0A3BFF; }
+.ctn-champ{ appearance: none; -webkit-appearance: none; width: 100%; background: none; border: 0; border-bottom: 1px solid rgb(var(--bleu-rgb) / .45); border-radius: 0;
+  padding: .45em 0; color: var(--bleu); font: 400 clamp(16px, 1.25vw, 21px)/1.35 var(--object); letter-spacing: -.005em; outline: none; resize: none; transition: border-color .3s var(--ease); }
+.ctn-champ::placeholder{ color: rgb(var(--bleu-rgb) / .55); }
+.ctn-champ:focus{ border-bottom-color: var(--bleu); }
 .ctn-champ.erreur{ border-bottom-color: #F94144; }
 .ctn-ligne{ display: flex; align-items: flex-end; gap: 1em; }
 .ctn-message{ flex: 1; overflow: hidden; min-height: 4.2em; }   /* une vraie zone de message, plus haute */
-.ctn-envoi{ background: none; border: 0; padding: .55em 0; color: #0A3BFF; cursor: pointer; transition: transform .35s var(--ease); }
+.ctn-envoi{ background: none; border: 0; padding: .55em 0; color: var(--bleu); cursor: pointer; transition: transform .35s var(--ease); }
 .ctn-envoi:hover{ transform: translateX(4px); }
 .ctn-form{ padding-bottom: 0; }
-.ctn-retour{ position: absolute; left: 0; top: 100%; margin: .8em 0 0; min-height: 1.2em; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: #0A3BFF; }
+.ctn-retour{ position: absolute; left: 0; top: 100%; margin: .8em 0 0; min-height: 1.2em; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--bleu); }
 .ctn-form.envoye .ctn-champ, .ctn-form.envoye .ctn-envoi{ opacity: .35; pointer-events: none; }
 
 @media (min-width: 1024px){
@@ -708,8 +712,8 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   .ctn-form{ position: static; width: 100%; margin-top: 2em; }
 }
 .scene--ctn .gros{ font-size: clamp(18px, 2vw, 38px) !important; }   /* index2 : l'adresse un peu plus petite */
-.ctn-champ::-webkit-contacts-auto-fill-button, .ctn-champ::-webkit-credentials-auto-fill-button, .ctn-champ::-webkit-strong-password-auto-fill-button{ background-color: #0A3BFF !important; }   /* le picto de remplissage auto de Safari, en bleu */
-.ctn-champ:-webkit-autofill, .ctn-champ:-webkit-autofill:focus{ -webkit-text-fill-color: #0A3BFF; -webkit-box-shadow: 0 0 0 1000px #101010 inset; caret-color: #0A3BFF; }   /* un champ prérempli garde nos couleurs */
+.ctn-champ::-webkit-contacts-auto-fill-button, .ctn-champ::-webkit-credentials-auto-fill-button, .ctn-champ::-webkit-strong-password-auto-fill-button{ background-color: var(--bleu) !important; }   /* le picto de remplissage auto de Safari, en bleu */
+.ctn-champ:-webkit-autofill, .ctn-champ:-webkit-autofill:focus{ -webkit-text-fill-color: var(--bleu); -webkit-box-shadow: 0 0 0 1000px #101010 inset; caret-color: var(--bleu); }   /* un champ prérempli garde nos couleurs */
 :root{ --fond: #0B0B0B; }   /* index2 : un fond un peu plus profond, pas tout à fait noir */
 /* index2 : la page du tu-dum sans le cœur ; un texte plus étroit, sur plus de lignes */
 .vpage--coeur .coeur-ecran{ display: none !important; }
