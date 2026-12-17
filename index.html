@@ -725,6 +725,11 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 /* gros paragraphes : même corps que le manifeste partout */
 .vpage .bloc:not(.det), .ctn-texte{ font-size: clamp(26px, min(3.2vw, 5.2vh), 62px) !important; line-height: 1.14 !important; }
 @media (max-width: 700px){ .vpage .bloc:not(.det), .ctn-texte{ font-size: clamp(24px, 6.6vw, 46px) !important; line-height: 1.16 !important; } }
+/* téléphone : les retours à la ligne forcés des pages sautent (le texte se recompose seul, sans mots orphelins) */
+@media (max-width: 700px){ .vpage .bloc:not(.det) p:not(.lignes-mob) br{ display: none; } }
+/* téléphone : un fondu noir sous les mentions du bas (rubrique, Écrire), pour que le texte qui défile ne passe pas dessous */
+@media (max-width: 700px){ html::after{ content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(clamp(20px, 3.2vh, 34px) + 52px); z-index: 54; pointer-events: none;
+  background: linear-gradient(to top, var(--fond, #0B0B0B) 55%, rgba(11,11,11,0)); } }
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
@@ -867,6 +872,19 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 <p class="indice" id="indice" aria-hidden="true" data-en="Scroll">Scroll</p>
 
 <script>
+/* téléphone (360 à 700 px) : des retours à la ligne pensés pour l'écran étroit, à la place de ceux de l'ordinateur */
+(function(){
+  var w = window.innerWidth; if(w > 700 || w < 360) return;
+  var M = {"identite": {"fr": "Une marque, c’est aussi\ndes gens. Ceux qui la\nfont vivre au quotidien.\nNotre méthode tient\nen deux temps.\nSavoir sur quoi s’appuyer\ngrâce à l’analyse,\naller au-delà de l’évidence\ngrâce au ressenti global.", "en": "A brand is its people too,\nthe ones who keep it\nalive day in, day out.\nWe work in two beats:\nanalysis, to find\nsolid ground,\nthen gut feeling,\nto get past the obvious."}, "design": {"fr": "Nous cherchons, avec\nla marque, ce qui\nlui ressemble :\nun logo, des couleurs,\nune typographie,\nune forme.\nPuis nous l’accompagnons\npour que tout cela\nvive bien, du petit format\nà la campagne.", "en": "Together with the brand,\nwe look for what feels\nlike it: a logo, colours,\na typeface, a way\nof holding itself.\nThen we stay on to make\nsure it all works,\nfrom the tiniest label\nto a full-scale campaign."}, "coeur": {"fr": "Le tu-dum, ce sont\nles marqueurs visuels\net rédactionnels\nqu’une marque envoie\net qui résonnent.\nChaque marque a le sien,\nou peut le trouver :\nplus ou moins puissant,\npoétique ou institutionnel.\nC’est le pouls d’une marque.\nCe qui bat derrière\nson enseigne et la rend\nimmédiatement\nreconnaissable.", "en": "A tu-dum is the look\nand the language\na brand gives off,\nthe cues that resonate.\nEvery brand has one,\nor can find one.\nLoud or quiet,\npoetic or corporate.\nIt’s a brand’s heartbeat:\nthe thing under the name\nthat lets you spot it\nin a second."}};
+  Object.keys(M).forEach(function(k){
+    var p = document.querySelector('.vpage[data-page="' + k + '"] .bloc:not(.det) p'); if(!p) return;
+    p.innerHTML = M[k].fr.split('\n').map(function(l){ return l.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }).join('<br>');
+    p.setAttribute('data-en', M[k].en);
+    p.classList.add('lignes-mob');
+  });
+})();
+</script>
+<script>
 (function(){
   var racine = document.documentElement;
   /* ---------- la langue : le manifeste en anglais pour un navigateur réglé en anglais (ou ?lang=en / ?lang=fr pour forcer) ---------- */
@@ -924,7 +942,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
         if(i < mots.length - 1) h += ' ';
       }
       return h;
-    }).join('<br>');
+    }).join(' <br>');   /* une espace avant chaque retour : quand il saute (téléphone), les mots ne se collent pas */
   }
   /* la langue : index.html (en ligne) et index12.html suivent le pays du visiteur : en France, le français ; ailleurs, l'anglais.
      Le site est statique (GitHub Pages) : le pays se lit au fuseau horaire de l'appareil (France métropolitaine et outre-mer).
@@ -941,7 +959,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     var en = LANGUE_FORCEE ? LANGUE_FORCEE === 'en' : q ? q[1] === 'en' : !enFrance();
     if(en) [].forEach.call(document.querySelectorAll('#volet [data-en], #fermer [data-en], #burger [data-en], .menu [data-en], #indice'), function(x){
       var t = x.getAttribute('data-en'); if(t.indexOf('\n') < 0){ x.textContent = t; return; }
-      x.textContent = ''; t.split('\n').forEach(function(l, i){ if(i) x.appendChild(document.createElement('br')); x.appendChild(document.createTextNode(l)); });
+      x.textContent = ''; t.split('\n').forEach(function(l, i){ if(i){ x.appendChild(document.createTextNode(' ')); x.appendChild(document.createElement('br')); } x.appendChild(document.createTextNode(l)); });
     });
     if(en){ var ms = document.getElementById('man-sous'); if(ms) ms.textContent = ms.getAttribute('data-en'); }
     if(en){ var ec = document.querySelector('.ecrire'); if(ec && ec.firstChild && ec.firstChild.nodeType === 3) ec.firstChild.nodeValue = 'Say hello '; racine.lang = 'en'; }
