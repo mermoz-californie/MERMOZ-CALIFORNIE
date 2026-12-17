@@ -718,10 +718,13 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 :root{ --fond: #0B0B0B; }   /* index2 : un fond un peu plus profond, pas tout à fait noir */
 /* index2 : la page du tu-dum sans le cœur ; un texte plus étroit, sur plus de lignes */
 .vpage--coeur .coeur-ecran{ display: none !important; }
-@media (min-width: 1024px){ .vpage--coeur .bloc:not(.det){ max-width: calc(7 * var(--col) + 6 * var(--gout)) !important; } }
+@media (min-width: 1024px){ .vpage--coeur .bloc:not(.det){ max-width: calc(8 * var(--col) + 7 * var(--gout)) !important; } }
 /* formulaire décalé d'une colonne vers la gauche */
 @media (min-width: 1024px){ .ctn-form{ right: calc(var(--marge) + var(--col) + var(--gout)) !important; } }
 @media (max-width: 700px){ .vpage .det .det-titre{ text-transform: uppercase !important; font-size: 7vw !important; line-height: 1.05; letter-spacing: -.01em !important; } }   /* téléphone : titres des pages en capitales, plus gros */
+/* gros paragraphes : même corps que le manifeste partout */
+.vpage .bloc:not(.det), .ctn-texte{ font-size: clamp(26px, min(3.2vw, 5.2vh), 62px) !important; line-height: 1.14 !important; }
+@media (max-width: 700px){ .vpage .bloc:not(.det), .ctn-texte{ font-size: clamp(24px, 6.6vw, 46px) !important; line-height: 1.16 !important; } }
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
