@@ -73,7 +73,7 @@
 <style>
 :root{ --bleu: #0A3BFF; --bleu-rgb: 10 59 255; }
 /* sur téléphone (écrans OLED), le même bleu tire vers le violet : on le décale un peu vers le cyan */
-@media (hover: none) and (pointer: coarse){ :root{ --bleu: #0060E0; --bleu-rgb: 0 96 224; } }
+@media (hover: none) and (pointer: coarse){ :root{ --bleu: #005AD6; --bleu-rgb: 0 90 214; } }
 
 @font-face{
   font-family: 'Object';
@@ -155,6 +155,7 @@ dl.faits dt{ color: var(--gris); }
   dl.faits dd{ margin-bottom: .7em; }
 }
 .nw{ white-space: nowrap; }
+@media (max-width: 699px){ .logo{ font-size: 24px; } }   /* logo plus gros sur téléphone */
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
