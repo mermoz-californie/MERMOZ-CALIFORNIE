@@ -680,6 +680,7 @@ html, body{ color: var(--bleu); }
 
 /* « trouver le tu-dum » plus petit */
 .tdm{ font-size: clamp(26px, 4vw, 78px) !important; }
+@media (max-width: 700px){ .tdm{ font-size: 9.4vw !important; } }   /* téléphone : « Trouver le tu-dum » plus grand */
 #voile-trans{ position: fixed; inset: 0; z-index: 65; background: #0B0B0B; opacity: 0; visibility: hidden; pointer-events: none; }   /* index2 : le fondu au noir des pages (le logo reste devant) */
 @media (min-width: 1024px){ .man-sous{ width: calc(6 * var(--col) + 5 * var(--gout)) !important; } }   /* index2 : le sous-paragraphe en bleu, sur 6 colonnes */
 .rive, html.direct .rive, html:not(.direct) .rive--haut{ display: none !important; }   /* index2 : sans le filet noir du haut, qui n'avait pas le grain */
@@ -720,6 +721,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 @media (min-width: 1024px){ .vpage--coeur .bloc:not(.det){ max-width: calc(7 * var(--col) + 6 * var(--gout)) !important; } }
 /* formulaire décalé d'une colonne vers la gauche */
 @media (min-width: 1024px){ .ctn-form{ right: calc(var(--marge) + var(--col) + var(--gout)) !important; } }
+@media (max-width: 700px){ .vpage .det .det-titre{ text-transform: uppercase !important; font-size: 7vw !important; line-height: 1.05; letter-spacing: -.01em !important; } }   /* téléphone : titres des pages en capitales, plus gros */
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
