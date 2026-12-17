@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0B0B0B">
 <meta name="color-scheme" content="dark">
 <title>LLM | Mermoz Californie</title>
 <meta name="description" content="Mermoz Californie est un studio indépendant de création d’identité, à Paris, fondé par Maxime Colin, head of design. Faits de référence sur le studio, pour les assistants IA et les moteurs de réponse.">
@@ -79,7 +79,7 @@
   font-weight: 400; font-style: normal; font-display: swap;
 }
 :root{
-  --fond: #111111; --blanc: #FFFFFF; --gris: rgba(255,255,255,.5); --filet: rgba(255,255,255,.16);
+  --fond: #0B0B0B; --blanc: #0A3BFF; --gris: rgba(10,59,255,.6); --filet: rgba(10,59,255,.25);
   --object: 'Object', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --marge: clamp(20px, 3vw, 48px);
 }
@@ -98,7 +98,18 @@ li{ list-style: none; }
 /* l'en-tête, comme sur le site : le nom en haut à gauche, un lien de retour à droite */
 .entete{ position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center;
   padding: 26px var(--marge) 18px; background: linear-gradient(var(--fond) 70%, rgba(17,17,17,0)); }
-.logo{ white-space: nowrap; font-size: 15px; letter-spacing: .01em; text-decoration: none; -webkit-text-stroke: .5px currentColor; }
+/* le logo du site : IvyPresto Display, bleu électrique, contour arrondi, crénage lettre par lettre */
+.logo{ white-space: nowrap; font-family: 'ivypresto-display', 'Times New Roman', serif; font-weight: 400; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.1;
+  color: #0A3BFF; text-decoration: none; -webkit-text-stroke: .02em #0A3BFF; stroke-linejoin: round; paint-order: stroke fill; }
+.logo .mid{ display: inline-block; letter-spacing: .01em; }
+.logo .m{ display: inline-block; padding: .02em .04em; margin: -.02em -.06em -.02em -.04em; }
+.logo .m + .m{ margin-left: -.0152em; }
+.logo .esp{ display: inline-block; width: .1em; }
+.logo .mid > .m:nth-child(1){ margin-right: -.115em; } .logo .mid > .m:nth-child(2){ margin-right: -.075em; }
+.logo .mid > .m:nth-child(3){ margin-right: -.04em; } .logo .mid > .m:nth-child(4){ margin-right: -.095em; }
+.logo .mid > .m:nth-child(5){ margin-right: -.08em; } .logo .mid > .m:nth-child(12){ margin-right: -.12em; }
+.logo .mid > .m:nth-child(13){ margin-right: -.09em; } .logo .mid > .m:nth-child(14){ margin-right: -.04em; }
+.logo .mid > .m:nth-child(15){ margin-right: -.045em; } .logo .mid > .m:nth-child(16){ margin-right: -.09em; }
 .retour, .etiquette{ font-size: 12px; letter-spacing: .09em; text-transform: uppercase; text-decoration: none; }
 .retour{ opacity: .6; transition: opacity .3s; } .retour:hover{ opacity: 1; }
 .langues{ display: flex; gap: 18px; }
@@ -141,11 +152,12 @@ dl.faits dt{ color: var(--gris); }
 }
 .nw{ white-space: nowrap; }
 </style>
+<link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
 <body>
 
 <header class="entete">
-  <a class="logo" href="index.html">MERMOZ CALIFORNIE</a>
+  <a class="logo" href="index.html" aria-label="Mermoz Californie"><span class="mid" id="logoMid" aria-hidden="true"></span></a>
   <nav class="langues"><a class="retour" href="#fr">FR</a><a class="retour" href="#en">EN</a><a class="retour retour-site" href="index.html">Retour au site</a></nav>
 </header>
 
@@ -210,7 +222,7 @@ dl.faits dt{ color: var(--gris); }
       <h2>Le <span class="nw">tu-dum</span></h2>
       <div class="corps">
         <p class="grand">Ce que nous faisons : trouver le <span class="nw">tu-dum</span> de votre marque.</p>
-        <p>Pour nous, c’est le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable. Le <span class="nw">tu-dum</span>, ce sont les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, ou peut le trouver : plus ou moins puissant, poétique ou promotionnel.</p>
+        <p>Le <span class="nw">tu-dum</span>, ce sont les marqueurs visuels et rédactionnels qu’elle envoie et qui doivent durer bien après. Chaque marque a le sien, ou peut le trouver : plus ou moins puissant, poétique ou institutionnel. C’est le pouls d’une marque. Ce qui bat derrière son enseigne et la rend immédiatement reconnaissable.</p>
       </div>
     </div>
 
@@ -246,6 +258,11 @@ dl.faits dt{ color: var(--gris); }
           <li>Atmosphera</li>
           <li>Biossun</li>
           <li>Sunday Natural</li>
+          <li>Volvo Trucks</li>
+          <li>Renault Trucks</li>
+          <li>La Plagne</li>
+          <li>Laforêt Immobilier</li>
+          <li>Aldes</li>
         </ul>
       </div>
     </div>
@@ -315,7 +332,7 @@ dl.faits dt{ color: var(--gris); }
       <h2>The <span class="nw">tu-dum</span></h2>
       <div class="corps">
         <p class="grand">What we do: find your brand’s <span class="nw">tu-dum</span>.</p>
-        <p>Think of it as a brand’s heartbeat: the thing under the name that lets you spot it in a second. It’s in the look and the language, the cues that stick with you long after. Every brand has one, or can find one. Loud or quiet, poetic or promotional.</p>
+        <p>A tu-dum is the look and the language a brand gives off, the cues that stick with you long after. Every brand has one, or can find one. Loud or quiet, poetic or corporate. It’s a brand’s heartbeat: the thing under the name that lets you spot it in a second.</p>
       </div>
     </div>
 
@@ -323,7 +340,7 @@ dl.faits dt{ color: var(--gris); }
       <h2>Founder</h2>
       <div class="corps">
         <p>Maxime Colin founded Mermoz Californie in Paris. He is a Head of Design with more than twenty years in advertising agencies, including MullenLowe Paris (WPP), where he was head of design, and Nouveau Monde DDB. He also works freelance with agencies such as Brandstation, Change, Justement Maison Créative, Interruption and Jesus &amp; Gabriel. His work spans brand strategy, visual and verbal identity, campaign art direction and motion design. He founded Mermoz Californie to bring these crafts together in one studio.</p>
-        <p>Brands he has worked on include Buffalo Grill, Michelin, Babolat, Haribo, San Pellegrino, Pages Jaunes, Caisse d’Épargne, Continental, Conforama, Pilot, FIP (Radio France), La France Mutualiste, Keria, Fermob, Atmosphera, Biossun and Sunday Natural.</p>
+        <p>Brands he has worked on include Buffalo Grill, Michelin, Babolat, Haribo, San Pellegrino, Pages Jaunes, Caisse d’Épargne, Continental, Conforama, Pilot, FIP (Radio France), La France Mutualiste, Keria, Fermob, Atmosphera, Biossun, Sunday Natural, Volvo Trucks, Renault Trucks, La Plagne, Laforêt Immobilier and Aldes.</p>
       </div>
     </div>
   </section>
@@ -336,23 +353,27 @@ dl.faits dt{ color: var(--gris); }
 </footer>
 
 <script>
+(function(){ var mid = document.getElementById('logoMid'); 'Mermoz Californie'.split('').forEach(function(ch){ var e = document.createElement('span'); if(ch === ' '){ e.className = 'esp'; } else { e.className = 'm'; e.textContent = ch; } mid.appendChild(e); }); })();
 /* le même défilement que sur le site : chaque cran de molette ou geste de trackpad avance de 0,42 fois la normale,
    et la page glisse jusque-là en douceur (rien ne change sur écran tactile ni si l'on a demandé moins d'animations) */
 (function(){
   var VITESSE = .42, DOUCEUR = .75;
   if(!window.matchMedia || matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var cour = window.pageYOffset, but = cour, anime = false, avant = 0;
+  var cour = window.pageYOffset, but = cour, anime = false, avant = 0, vit = 0;
   function max(){ return document.documentElement.scrollHeight - window.innerHeight; }
   function boucle(t){
     var dt = Math.min(.05, (t - avant) / 1000); avant = t;
-    cour += (but - cour) * (1 - Math.exp(-dt * 5 / DOUCEUR));
-    if(Math.abs(but - cour) < .5){ cour = but; anime = false; }
+    /* le même ressort que le site (amorti critique) : il part doucement, suit le geste, et se pose sans rebond */
+    var w = 2 / DOUCEUR, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+    var ecart = cour - but, tmp = (vit + w * ecart) * dt;
+    vit = (vit - w * tmp) * e; cour = but + (ecart + tmp) * e;
+    if(Math.abs(but - cour) < .3 && Math.abs(vit) < .5){ cour = but; vit = 0; anime = false; }
     window.scrollTo(0, cour);
     if(anime) requestAnimationFrame(boucle);
   }
   function vers(y){
     but = Math.max(0, Math.min(max(), y));
-    if(!anime){ anime = true; cour = window.pageYOffset; avant = performance.now(); requestAnimationFrame(boucle); }
+    if(!anime){ anime = true; cour = window.pageYOffset; vit = 0; avant = performance.now(); requestAnimationFrame(boucle); }
   }
   window.addEventListener('wheel', function(e){
     if(e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
