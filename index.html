@@ -1278,7 +1278,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     }
     if(calme || !marque.animate){
       lettres.forEach(function(x){ x.l.style.transform = 'none'; });
-      placeFin(); introFinie = true; revelT0 = false; racine.classList.add('pret', 'ui'); mesure(); return;
+      placeFin(); introFinie = true; revelT0 = false; sousAutoA = performance.now() + 600; racine.classList.add('pret', 'ui'); mesure(); return;
     }
     var f = parseFloat(getComputedStyle(marque).fontSize), dEm = ecartCapitales();
     marque.style.setProperty('--cap', (dEm * f) + 'px');
@@ -1309,6 +1309,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     .then(function(){
       introFinie = true;                                                        /* 4. le manifeste s'allume */
       revelT0 = performance.now();
+      sousAutoA = performance.now() + 2300;                                     /* le sous-paragraphe arrive tout seul, une fois le manifeste allumé */
       racine.classList.add('pret', 'ui');
     });
   }
@@ -1505,7 +1506,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   function poseDefilement(y){ if(tactile) posTactile = y; else window.scrollTo(0, y); }
   /* la vitesse du défilement : chaque cran de molette ou geste de trackpad fait avancer la page de VITESSE_MOLETTE fois ce
      que ferait le navigateur (plus petit = plus lent), et le contenu glisse jusque-là en DOUCEUR secondes */
-  var VITESSE_MOLETTE = .42;
+  var VITESSE_MOLETTE = .42, VITESSE_VOLET = .7;   /* (les pages : avant .42, trop lent à la molette) */
   var DOUCEUR = calme ? 0 : (tactile ? 0 : .75);
   var VH = window.innerHeight, pos = 0;
 
@@ -1626,7 +1627,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   var DUREE_PASSAGE_ANCIENNE = .8;                              /* (plus utilisé : tous les volets du site ont maintenant la durée du premier) */
   var passage = null, posAvant = 0, sensReprise = 0, finAbsorbe = 0, dernierRoulement = 0, dernierDelta = 0, figeJusqua = 0, posFige = 0;
   var SANS_RUBAN = { 'savoir-faire': 1, 'contact': 1 };       /* après « trouver le tu-dum » et après les mots : pas de ruban */
-  var DUREE_SANS_RUBAN = 1.15;                                    /* secondes : le temps que ce qui part s'en aille, avant l'arrivée */
+  var DUREE_SANS_RUBAN = 1;      /* (avant : 1.15) plus vif                                     /* secondes : le temps que ce qui part s'en aille, avant l'arrivée */
   function zoneDe(y){                                             /* la section dont on est en train de croiser le ruban, ou -1 */
     for(var q = 2; q < scenes.length; q++){
       var a = y - (scenes[q]._top - VH);                          /* 3 px de marge : un écart d'arrondi au bord ne relance pas le ruban */
@@ -1667,10 +1668,18 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
       m1: sens > 0 ? 1 : 0                                       /* en remontant, la section retrouvée s'arrête en douceur */
     };
   }
+  var enAttente = 0;                                             /* un geste fait pendant un passage : la section suivante part dès l'arrivée */
+  function retiens(dir){                                        /* jusqu'à deux sections d'avance ; un geste dans l'autre sens annule */
+    if(!passage || performance.now() - passage.t0 <= passage.T * .2) return;
+    enAttente = enAttente * dir < 0 ? 0 : Math.max(-2, Math.min(2, enAttente + dir));
+  }
   function finPassage(){
     var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0;
     poseDefilement(pa.x1);                                        /* le geste qui a lancé le passage s'arrête là */
     finAbsorbe = n + 3000;
+    if(sousT0 === null && pa.x1 >= scenes[2]._top - 2) sousT0 = n - 10000;   /* parti avant l'arrivée du sous-paragraphe : au retour, il est là */
+    var dir = enAttente > 0 ? 1 : enAttente < 0 ? -1 : 0; enAttente -= dir;
+    if(dir) requestAnimationFrame(function(){ if(tactile) allerVers(dir, 1500); else passeDirect(dir); });
   }
   var elanIntro = false;
   window.addEventListener('touchmove', function(e){ if(!introFinie){ e.preventDefault(); presser(); } }, { passive: false });
@@ -1678,11 +1687,27 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   document.addEventListener('keydown', function(e){
     if(!introFinie && /^(ArrowDown|ArrowUp|PageDown|PageUp|Home|End| |Spacebar)$/.test(e.key)){ e.preventDefault(); presser(); }
   });
+  /* un geste de molette ou de trackpad : il commence après une pause, ou quand ça repart après être retombé (les doigts
+     reviennent sur le trackpad pendant l'élan du geste précédent). Chaque geste fait au plus un passage ; son élan est absorbé. */
+  var rg = { t: -1e9, pic: 0, minPic: 0, somme: 0, utilise: false };
+  function suiteDuGeste(n, d, dy){
+    var ecart = n - rg.t, nouveau = ecart > 140 || ecart < 0;
+    rg.t = n;
+    if(!nouveau){
+      if(d >= rg.pic){ rg.pic = d; rg.minPic = d; }
+      else if(d < rg.minPic) rg.minPic = d;
+      if(rg.minPic <= rg.pic * .6 && d > Math.max(rg.minPic * 1.8, rg.minPic + 8)) nouveau = true;
+    }
+    if(nouveau){ rg.pic = d; rg.minPic = d; rg.somme = 0; rg.utilise = false; }
+    rg.somme += dy;
+    return !nouveau;
+  }
   window.addEventListener('wheel', function(e){
     var n = e.timeStamp || performance.now(), d = Math.abs(e.deltaY);   /* l'heure du geste lui-même, même si la page est occupée */
     /* pendant le passage, et ensuite tant que l'élan du même geste continue (des crans rapprochés qui ne grossissent pas),
        la molette ne fait rien ; un nouveau geste (après une pause, ou plus fort) repart normalement */
-    var memeGeste = n - dernierRoulement < 160 && d <= dernierDelta * 1.5 + 4, ecartRoue = n - dernierRoulement;
+    var ecartRoue = n - dernierRoulement, memeGeste = suiteDuGeste(n, d, e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1));
+    var vertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
     dernierRoulement = n; dernierDelta = d;
     if(e.ctrlKey) return;                                                    /* le zoom du trackpad */
     /* pendant l'intro (le nom, « Global branding »), le défilement ne fait rien : le ruban ne part qu'une fois le manifeste
@@ -1710,24 +1735,28 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     }
     if(tactile){                                                             /* une tablette avec un trackpad : un geste, un passage */
       e.preventDefault();
-      if(passage || (memeGeste && roueLancee)) return;
-      roueLancee = false;
-      if(Math.abs(e.deltaY) < 3 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      roueLancee = true; allerVers(e.deltaY > 0 ? 1 : -1, 1500);
+      if(rg.utilise || Math.abs(rg.somme) < 4 || !vertical) return;
+      rg.utilise = true; allerVers(rg.somme > 0 ? 1 : -1, 1500);             /* pendant un passage : retenu pour la suite */
       return;
     }
-    if(passage || (n < finAbsorbe && memeGeste)){ e.preventDefault(); return; }
+    if(passage){                                                             /* pendant un passage : un nouveau geste est retenu, la suite part dès l'arrivée */
+      e.preventDefault();
+      if(!rg.utilise && Math.abs(rg.somme) >= 4 && vertical && !racine.classList.contains('menu-ouvert')){ rg.utilise = true; retiens(rg.somme > 0 ? 1 : -1); }
+      return;
+    }
+    if(rg.utilise){ e.preventDefault(); return; }                            /* l'élan d'un geste qui a déjà servi : absorbé jusqu'au bout */
     finAbsorbe = 0;
-    if(!racine.classList.contains('menu-ouvert') && e.deltaY > 2 && Math.abs(e.deltaY) >= Math.abs(e.deltaX) && retientPourSous(1)){ e.preventDefault(); finAbsorbe = n + 3000; return; }
     if(!tactile && !e.ctrlKey && !racine.classList.contains('menu-ouvert')){         /* le défilement ralenti */
       e.preventDefault();
       var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
       /* posé sur une section fixe (« Notre job », les mots, le contact), il n'y a rien à faire défiler : dès les premiers
          pixels du geste, le passage part, sans attendre que la page ait bougé */
       var kR = sceneCourante();
-      if(kR >= 2 && Math.abs(pos - scenes[kR]._top) < 2 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)){
-        cumulRoue = (n - dernierCumul < 250 && cumulRoue * dy > 0) ? cumulRoue + dy : dy; dernierCumul = n;
-        if(Math.abs(cumulRoue) >= 6){ cumulRoue = 0; passeDirect(dy > 0 ? 1 : -1); }
+      if(kR >= 1 && Math.abs(pos - scenes[kR]._top) < 2 && vertical){          /* le manifeste aussi : il part dès le premier geste */
+        if(!rg.utilise && Math.abs(rg.somme) >= 4){
+          var dR = rg.somme > 0 ? 1 : -1, qR = dR > 0 ? kR + 1 : kR;
+          if(qR >= 2 && qR < scenes.length){ rg.utilise = true; passeDirect(dR); }
+        }
         return;
       }
       window.scrollBy(0, dy * VITESSE_MOLETTE);
@@ -1735,6 +1764,15 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   }, { passive: false });
   window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });
 
+  if(!tactile) document.addEventListener('keydown', function(e){          /* ordinateur : flèches, Espace, Page suivante : une section par touche */
+    if(!introFinie || pageOuverte || trans || racine.classList.contains('menu-ouvert') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(/^(input|textarea|select|button)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
+    var dK = /^(ArrowDown|PageDown)$/.test(e.key) || ((e.key === ' ' || e.key === 'Spacebar') && !e.shiftKey) ? 1 : /^(ArrowUp|PageUp)$/.test(e.key) || ((e.key === ' ' || e.key === 'Spacebar') && e.shiftKey) ? -1 : 0;
+    if(!dK) return;
+    e.preventDefault();
+    if(passage){ retiens(dK); return; }
+    passeDirect(dK);
+  });
   /* ---------- écran tactile : un geste, un passage ---------- */
   var SEUIL_GESTE = 22, geste = null, roueLancee = false;
   function sceneCourante(){                                    /* la section affichée (1 : le manifeste … dernière : le contact) */
@@ -1750,9 +1788,8 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     demarrePassage(q, performance.now(), pos);
   }
   function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
-    if(passage || trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
-    if(retientPourSous(dir)) return;
-    if(sousT0 !== null && performance.now() - sousT0 < 900) return;     /* le temps de voir le paragraphe arriver */
+    if(trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
+    if(passage){ retiens(dir); return; }                        /* pendant un passage : la suite part dès l'arrivée */
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
     if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
     vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
@@ -1762,7 +1799,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   if(tactile){
     window.addEventListener('touchstart', function(e){
       var p = e.touches[0];
-      geste = { x: p.clientX, y: p.clientY, pts: [[performance.now(), p.clientY]], fait: !!(passage || trans) || e.touches.length > 1 };
+      geste = { x: p.clientX, y: p.clientY, pts: [[performance.now(), p.clientY]], fait: !!trans || e.touches.length > 1 };
     }, { passive: true });
     window.addEventListener('touchmove', function(e){
       if(pageOuverte === 'coeur' && !trans){                     /* la page du cœur : un geste, une animation */
@@ -1775,7 +1812,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
       if(pageOuverte && !trans) return;                          /* le volet ouvert défile lui-même, nativement */
       if(e.cancelable) e.preventDefault();                       /* la page, elle, ne défile jamais toute seule */
       if(!geste || geste.fait || e.touches.length > 1) return;
-      if(passage || trans || !introFinie || racine.classList.contains('menu-ouvert')){ geste.fait = true; return; }
+      if(trans || !introFinie || racine.classList.contains('menu-ouvert')){ geste.fait = true; return; }
       var p = e.touches[0], n = performance.now();
       geste.pts.push([n, p.clientY]); if(geste.pts.length > 6) geste.pts.shift();
       var dy = geste.y - p.clientY, dx = geste.x - p.clientX;
@@ -2035,7 +2072,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   function voletDefile(dy){
     var max = volet.scrollHeight - volet.clientHeight;
     if(!vAnime){ vCour = vBut = volet.scrollTop; }
-    vBut = Math.max(0, Math.min(max, vBut + dy * VITESSE_MOLETTE));
+    vBut = Math.max(0, Math.min(max, vBut + dy * VITESSE_VOLET));
     vAnime = true;
   }
   window.addEventListener('resize', function(){ if(pageOuverte) calePage(); });
@@ -2072,8 +2109,9 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     placeSous();
   }
   var manSous = document.getElementById('man-sous');
-  var sousT0 = null, sousVerrou = false;                                         /* le sous-paragraphe : découvert au premier geste vers le bas sur le manifeste */
-  function retientPourSous(dir){                               /* vrai si ce geste sert à découvrir le sous-paragraphe (et ne va pas plus loin) */
+  var sousT0 = null, sousVerrou = false, sousAutoA = 0;                                         /* le sous-paragraphe : découvert au premier geste vers le bas sur le manifeste */
+  function retientPourSous(dir){                               /* (plus utilisé : le sous-paragraphe arrive tout seul ; chaque geste change de section) */
+    return false;
     if(!manSous || sousT0 !== null || dir <= 0 || !introFinie || pageOuverte || passage || trans) return false;
     if(sceneCourante() !== 1 || pos > 4) return false;
     sousT0 = performance.now(); sousVerrou = true; derniere = -1; return true;
@@ -2262,6 +2300,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     }
     if(trans) joueTransition(t);
     if(pageOuverte) pousseEtat();
+    if(sousT0 === null && sousAutoA && introFinie && !pageOuverte && !passage && !trans && performance.now() >= sousAutoA && pos < 4 && sceneCourante() === 1){ sousT0 = performance.now(); derniere = -1; }
     if(pageOuverte === 'coeur') fuiteCoeur();
     /* « Défiler » : au même endroit que sur le manifeste ; dans les volets, seulement sous le cœur, tant qu'on n'a pas défilé */
     if(pageOuverte) indice.classList.toggle('cache', !(pageOuverte === 'coeur' && !coeurAnim && coeurEtat === 0));
@@ -2523,7 +2562,23 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   function langue(){ champs.forEach(function(c){ if(!c._fr) c._fr = c.placeholder; c.placeholder = en() ? c.getAttribute('data-en') : c._fr; }); }
   setTimeout(langue, 60); new MutationObserver(langue).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   /* taper dans le formulaire ne pilote pas le site (G, espace, flèches…) */
-  ['keydown', 'keyup', 'keypress', 'wheel', 'touchmove'].forEach(function(t){ f.addEventListener(t, function(e){ e.stopPropagation(); }, { passive: true }); });
+  /* les frappes restent dans le formulaire (elles ne déclenchent pas les raccourcis du site) ; la molette et le doigt aussi, mais
+     seulement quand ils servent au formulaire : pendant la saisie, ou pour faire défiler un message long. Sinon, un geste posé
+     sur le formulaire change de section comme partout ailleurs. */
+  ['keydown', 'keyup', 'keypress'].forEach(function(t){ f.addEventListener(t, function(e){ e.stopPropagation(); }, { passive: true }); });
+  function champDefile(el, dy){
+    if(!el || el.tagName !== 'TEXTAREA') return false;
+    var max = el.scrollHeight - el.clientHeight; if(max <= 1) return false;
+    return dy > 0 ? el.scrollTop < max - 1 : el.scrollTop > 1;
+  }
+  function saisieEnCours(){ var a = document.activeElement; return !!(a && f.contains(a) && /^(input|textarea)$/i.test(a.tagName)); }
+  f.addEventListener('wheel', function(e){ if(champDefile(e.target, e.deltaY)) e.stopPropagation(); }, { passive: true });
+  var ctnY = 0;
+  f.addEventListener('touchstart', function(e){ ctnY = e.touches[0] ? e.touches[0].clientY : 0; }, { passive: true });
+  f.addEventListener('touchmove', function(e){
+    var y = e.touches[0] ? e.touches[0].clientY : ctnY;
+    if(saisieEnCours() || champDefile(e.target, ctnY - y)) e.stopPropagation();
+  }, { passive: true });
   msg.addEventListener('input', function(){ if(window.innerWidth >= 1024) return; msg.style.height = 'auto'; msg.style.height = Math.min(msg.scrollHeight, 240) + 'px'; });
   /* sur grand écran, le formulaire a exactement la hauteur du bloc de gauche : son premier filet commence à la hauteur de
      l'adresse, le filet du message finit sur la dernière ligne du texte */
