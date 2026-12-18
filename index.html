@@ -722,7 +722,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 .vpage--coeur .coeur-ecran{ display: none !important; }
 @media (min-width: 1024px){ .vpage--coeur .bloc:not(.det){ max-width: calc(8 * var(--col) + 7 * var(--gout)) !important; } }
 /* formulaire décalé d'une colonne vers la gauche */
-@media (min-width: 1024px){ .ctn-form{ right: calc(var(--marge) + var(--col) + var(--gout)) !important; } }
+@media (min-width: 1024px){ .ctn-form{ right: calc(var(--marge) + var(--col) + var(--gout)) !important; width: calc(5 * var(--col) + 4 * var(--gout)) !important; } }   /* formulaire : bord droit inchangé, une colonne de moins à gauche */
 @media (max-width: 700px){ .vpage .det .det-titre{ text-transform: uppercase !important; font-size: 7vw !important; line-height: 1.05; letter-spacing: -.01em !important; } }   /* téléphone : titres des pages en capitales, plus gros */
 /* gros paragraphes : même corps que le manifeste partout */
 .vpage .bloc:not(.det), .ctn-texte{ font-size: clamp(26px, min(3.2vw, 5.2vh), 62px) !important; line-height: 1.14 !important; }
