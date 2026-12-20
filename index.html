@@ -744,6 +744,25 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 /* home : « tu-dum » souligné (un filet fin ; son masque d'apparition laisse la place au soulignement) */
 .tdm .tdm-lien{ text-decoration: underline !important; text-decoration-thickness: .045em !important; text-underline-offset: .12em !important; text-decoration-skip-ink: none; }
 .tdm .tm-lien{ padding-bottom: .34em !important; margin-bottom: -.34em !important; }
+
+/* ---------- l'arrivée du logo : le motion (story-board « motion logo ») ---------- */
+@font-face{ font-family: 'Neue Haas Display'; src: url('assets/fonts/NeueHaas/NeueHaasDisplay-Medium.ttf') format('truetype'); font-weight: 500; font-display: block; }
+#mlA{ position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; display: none; }
+#mlA .nh{ font-family: 'Neue Haas Display', 'Helvetica Neue', Arial, sans-serif; font-weight: 500; font-size: 328.57px; }
+#mlA .ivyb{ font-family: 'ivypresto-display', serif; font-weight: 700; font-size: 328.57px; }
+#mlA .ivys{ font-family: 'ivypresto-headline', serif; font-weight: 600; font-size: 328.57px; letter-spacing: -.08em; }
+#mlA .bleu{ fill: var(--bleu); }
+#mlA .noir{ fill: #000; }
+#mlA .sel{ fill: var(--bleu); stroke: var(--bleu); stroke-width: 5px; }
+#mlA .caret{ stroke: var(--bleu); stroke-width: 5px; }
+#mlB{ position: fixed; z-index: 70; height: 1.1em; color: var(--bleu); font-family: 'ivypresto-display', serif; font-weight: 400; line-height: 1.1; white-space: nowrap;
+  -webkit-text-stroke: .02em var(--bleu); stroke-linejoin: round; paint-order: stroke fill; pointer-events: none; display: none; }
+#mlB .ml{ position: absolute; top: 0; }
+#mlB .mc{ display: inline-block; width: 0; height: .935em; vertical-align: -.088em; border-left: max(1px, .028em) solid var(--bleu); margin-left: -.014em; -webkit-text-stroke: 0; }
+.mlclig{ animation: mlclig .5s steps(1) infinite; }
+@keyframes mlclig{ 0%{ opacity: 1; } 50%{ opacity: 0; } }
+.mlsort{ animation: mlsort .22s ease forwards; }
+@keyframes mlsort{ to{ opacity: 0; } }
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
@@ -756,6 +775,150 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   <a href="#" aria-label="Mermoz Californie, retour à l’accueil"><span class="lock" aria-hidden="true"><span class="mid"></span><span class="gk gm"><span class="gl">M</span></span><span class="gk gc"><span class="gl">C</span></span><span class="tiret"></span></span></a>
 </div>
 <p class="signature" id="signature" aria-hidden="true">Global branding</p>
+<svg id="mlA" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+<div id="mlB" aria-hidden="true"></div>
+<script>
+/* l'arrivée du logo, d'après le story-board : on tape « M C », on sélectionne, on change de typo, on resserre, on réduit,
+   puis on tape « ermoz » et « alifornie » ; le logo final est, lettre pour lettre, à la place du logo d'arrivée (desserré de 0,01 em). */
+window.MCMotion = (function(){
+  var A = document.getElementById('mlA'), B = document.getElementById('mlB');
+  var K = .62;                                           /* le déroulé à 62 % (la frappe des lettres garde sa cadence) */
+  var CY1 = 347.15, CY2 = 679.45, BASE = 631.8666;
+  function caret(x){ return '<line class="caret" x1="' + x + '" y1="' + CY1 + '" x2="' + x + '" y2="' + CY2 + '"/>'; }
+  function texte(cls, x, y, c){ return '<text class="' + cls + '" x="' + x + '" y="' + y + '" xml:space="preserve">' + c + '</text>'; }
+  var IMAGES = {
+    1: function(){ return caret(960); },
+    2: function(){ return texte('nh bleu', 826.387, 630.0411, 'M') + caret(1105.01); },
+    3: function(){ return texte('nh bleu', 686.3066, BASE, 'M C') + caret(1265.29); },
+    4: function(){ return '<rect class="sel" x="960" y="' + CY1 + '" width="305.29" height="332.3"/>' +
+                          '<text class="nh" y="' + BASE + '" xml:space="preserve"><tspan class="bleu" x="686.3066">M </tspan><tspan class="noir" x="1008.9566">C</tspan></text>' + caret(1265.29); },
+    5: function(){ return '<rect class="sel" x="653.19" y="' + CY1 + '" width="612.1" height="332.3"/>' + texte('nh noir', 686.3074, BASE, 'M C') + caret(1265.29); },
+    6: function(){ return '<rect class="sel" x="653.19" y="' + CY1 + '" width="612.1" height="332.3"/>' + texte('ivyb noir', 679.574, BASE, 'M C') + caret(1265.29); },
+    7: function(){ return '<rect class="sel" x="676.62" y="' + CY1 + '" width="565.23" height="332.3"/>' + texte('ivys noir', 712.5957, BASE, 'M C') + caret(1241.86); },
+    8: function(){ return texte('ivys bleu', 712.5957, BASE, 'M C') + caret(1241.86); },
+    9: function(){ return texte('ivys bleu', 712.5957, BASE, 'M C') + caret(1000.2); }
+  };
+  var APRES = { 2: 27.1, 3: 35.6, 4: 35.6, 5: 35.6, 6: 35.6, 7: 36.2, 8: 36.2 }, AVANT = { 4: 54.1, 5: 48.5, 6: 48.5, 7: 36 };
+  var cvA = document.createElement('canvas').getContext('2d'), dxA = null, JEU_A = 9.2;
+  function encreA(t){
+    var cs = getComputedStyle(t), out = [], s = t.textContent;
+    cvA.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    for(var i = 0; i < s.length; i++){ if(s[i] === ' ') continue; var p = t.getStartPositionOfChar(i), m = cvA.measureText(s[i]);
+      out.push({ l: p.x - m.actualBoundingBoxLeft, r: p.x + m.actualBoundingBoxRight }); }
+    return out;
+  }
+  function image(n, clig){
+    A.innerHTML = IMAGES[n]();
+    var t = A.querySelector('text'), c = A.querySelector('.caret'), r = A.querySelector('rect.sel');
+    if(t){
+      var g = encreA(t), x;
+      if(n >= 7){
+        t.innerHTML = '<tspan>M </tspan><tspan>C</tspan>';
+        if(dxA === null){ var g7 = encreA(t); dxA = Math.max(0, (5 + 2 * JEU_A) - (g7[1].l - g7[0].r)); }
+        t.lastChild.setAttribute('dx', dxA.toFixed(2)); g = encreA(t);
+      }
+      x = n === 9 ? (g[0].r + g[1].l) / 2 : g[g.length - 1].r + APRES[n];
+      c.setAttribute('x1', x.toFixed(2)); c.setAttribute('x2', x.toFixed(2));
+      if(r){ var l = (n === 4 ? g[g.length - 1].l : g[0].l) - AVANT[n]; r.setAttribute('x', l.toFixed(2)); r.setAttribute('width', (x - l).toFixed(2)); }
+    }
+    if(clig) c.classList.add('mlclig');
+  }
+
+  var JETONS = ['M','e','r','m','o','z',' ','C','a','l','i','f','o','r','n','i','e'];
+  var POS = [0, .7796, 1.2443, 1.6271, 2.4306, 2.9653, 3.3781, 3.4781, 4.1128, 4.5824, 4.823, 5.0657, 5.3143, 5.8391, 6.2219, 6.7856, 6.9983];
+  var LARGEUR = 7.4532, EPAIS = .028, MARGE_FIN = .08, JEU = .045, DESSERRE = .01;
+  (function(){ var g = 0; for(var j = 0; j < JETONS.length; j++){ if(JETONS[j] === ' ') POS[j] += (g - .5) * DESSERRE; else { POS[j] += g * DESSERRE; g++; } } LARGEUR += (g - 1) * DESSERRE; })();
+  function avance(j){ return (j + 1 < POS.length ? POS[j + 1] : LARGEUR) - POS[j]; }
+  var encre = {};
+  function mesureEncre(){
+    var cv = document.createElement('canvas').getContext('2d'); cv.font = '400 100px ivypresto-display, serif';
+    'MermozCalifornie'.split('').forEach(function(ch){ var m = cv.measureText(ch); encre[ch] = [-m.actualBoundingBoxLeft / 100 - .01, m.actualBoundingBoxRight / 100 + .01]; });
+  }
+  var pres = [], cur = 0, etatC = 'mlclig';
+  function rendB(){
+    var xs = [], x = 0;
+    pres.forEach(function(j){ xs.push(x); x += avance(j); });
+    function av(k){ for(var i = k - 1; i >= 0; i--) if(JETONS[pres[i]] !== ' ') return i; return -1; }
+    function ap(k){ for(var i = k; i < pres.length; i++) if(JETONS[pres[i]] !== ' ') return i; return -1; }
+    var a1 = av(cur), a2 = ap(cur), xc = 0;
+    if(a1 >= 0){
+      var droite = xs[a1] + encre[JETONS[pres[a1]]][1];
+      if(a2 >= 0){
+        var ep = Math.max(EPAIS, 1 / (parseFloat(B.style.fontSize) || 100));
+        var gauche = xs[a2] + encre[JETONS[pres[a2]]][0], besoin = ep + 2 * JEU;
+        if(pres.indexOf(5) < 0 && gauche - droite < besoin){ var d = besoin - (gauche - droite); for(var i = cur; i < xs.length; i++) xs[i] += d; gauche += d; }
+        xc = (droite + gauche) / 2;
+      } else xc = droite + MARGE_FIN + EPAIS / 2;
+    }
+    var h = '';
+    pres.forEach(function(j, k){ if(JETONS[j] !== ' ') h += '<span class="ml" style="left:' + xs[k].toFixed(4) + 'em">' + JETONS[j] + '</span>'; });
+    if(etatC !== null) h += '<span class="ml" style="left:' + xc.toFixed(4) + 'em"><span class="mc ' + etatC + '"></span></span>';
+    B.innerHTML = h;
+  }
+  function tape(j){ pres.splice(cur, 0, j); cur++; etatC = ''; rendB(); }
+  function fsB(){ var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:var(--f-intro)'; document.body.appendChild(d); var w = d.getBoundingClientRect().width; d.remove(); return w; }
+  function placeB(){ var f = fsB(); B.style.fontSize = f + 'px'; B.style.left = (innerWidth / 2 - LARGEUR * f / 2) + 'px'; B.style.top = (innerHeight / 2 - 1.1 * f / 2) + 'px'; return f; }
+  function ligneDeBase(){ var s = document.createElement('span'); s.className = 'ml'; s.innerHTML = 'M<i style="display:inline-block;width:0;height:0;vertical-align:baseline"></i>';
+    B.appendChild(s); var y = s.querySelector('i').getBoundingClientRect().top - B.getBoundingClientRect().top; s.remove(); return y; }
+
+  var minuteurs = [], anims = [], fini = null, joue = false;
+  function a(t, f){ minuteurs.push(setTimeout(f, t * K)); }
+  function r(ms, f){ minuteurs.push(setTimeout(f, ms)); }
+  function termine(){ if(fini){ var f = fini; fini = null; f(); } }
+  function deroule(){
+    A.style.display = 'block'; pres = []; cur = 0; etatC = 'mlclig';
+    image(1, true);
+    a(400, function(){ image(2); }); a(600, function(){ image(3); }); a(840, function(){ image(4); }); a(980, function(){ image(5); });
+    a(1160, function(){ image(6); }); a(1340, function(){ image(7); }); a(1520, function(){ image(8); }); a(1680, function(){ image(9); });
+    a(1860, function(){
+      var f = placeB(); B.style.display = 'block';
+      pres = [0, 6, 7]; cur = 1; etatC = ''; rendB();
+      var s = Math.min(innerWidth / 1920, innerHeight / 1080), ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
+      var xA = ox + 712.5957 * s, yA = oy + BASE * s, FA = 328.57 * s;
+      var rB = B.getBoundingClientRect(), base = ligneDeBase(), xB = rB.left, yB = rB.top + base, k = FA / f;
+      var opt = { duration: 440 * K, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' };
+      A.style.transformOrigin = xA + 'px ' + yA + 'px'; B.style.transformOrigin = '0px ' + base + 'px';
+      anims.push(A.animate([{ transform: 'none', opacity: 1 }, { opacity: 0, offset: .45 }, { transform: 'translate(' + (xB - xA) + 'px,' + (yB - yA) + 'px) scale(' + (1 / k) + ')', opacity: 0 }], opt));
+      anims.push(B.animate([{ transform: 'translate(' + (xA - xB) + 'px,' + (yA - yB) + 'px) scale(' + k + ')', opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], opt));
+    });
+    a(2320, function(){ A.style.display = 'none'; etatC = 'mlclig'; rendB(); });
+    var t = 2380 * K;
+    [1, 2, 3, 4, 5].forEach(function(j){ t += 52; r(t, function(){ tape(j); }); });
+    r(t + 10, function(){ etatC = 'mlclig'; rendB(); });
+    t += 200 * K; r(t, function(){ cur = pres.length; etatC = 'mlclig'; rendB(); });
+    t += 140 * K;
+    [8, 9, 10, 11, 12, 13, 14, 15, 16].forEach(function(j){ t += 46; r(t, function(){ tape(j); }); });
+    r(t + 10, termine);                                          /* le logo est posé */
+    r(t + 380 * K, function(){ var c = B.querySelector('.mc'); if(c){ c.classList.remove('mlclig'); c.classList.add('mlsort'); } });
+  }
+  return {
+    joue: function(){                                            /* promesse tenue quand le logo est posé */
+      return new Promise(function(res){
+        fini = res; joue = true;
+        var polices = Promise.all(['500 50px "Neue Haas Display"', '600 50px ivypresto-headline', '700 50px ivypresto-display', '400 50px ivypresto-display']
+          .map(function(f){ return document.fonts.load(f).catch(function(){}); }));
+        Promise.race([polices, new Promise(function(ok){ setTimeout(ok, 2500); })]).then(function(){ if(!joue) return; mesureEncre(); deroule(); });
+      });
+    },
+    saute: function(){                                           /* un geste pendant l'arrivée : le logo se pose tout de suite */
+      if(!joue) return;
+      minuteurs.forEach(clearTimeout); minuteurs = []; anims.forEach(function(x){ x.finish(); });
+      if(!encre.M) mesureEncre();
+      A.style.display = 'none'; placeB(); B.style.display = 'block'; B.style.transform = ''; B.style.opacity = 1;
+      pres = JETONS.map(function(_, j){ return j; }); cur = pres.length; etatC = null; rendB();
+      termine();
+    },
+    efface: function(ms){                                        /* le logo d'arrivée s'efface en fondu */
+      joue = false; minuteurs.forEach(clearTimeout); minuteurs = [];
+      var an = B.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+      return an.finished.then(function(){ B.style.display = 'none'; A.style.display = 'none'; });
+    },
+    replace: function(){ if(B.style.display !== 'none'){ anims.forEach(function(x){ x.finish(); }); placeB(); } }
+  };
+})();
+window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.replace(); });
+</script>
+
 
 
 
@@ -1268,6 +1431,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
   function presser(){
     if(presse || introFinie) return;
     presse = true;
+    if(window.MCMotion) MCMotion.saute();                     /* le motion se pose tout de suite */
     animsIntro.forEach(function(a){ try{ a.playbackRate = ACCEL; }catch(_){} });
     attentes.splice(0).forEach(function(f){ f(); });
   }
@@ -1298,26 +1462,26 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
     marque.style.setProperty('--cap', (dEm * f) + 'px');
     marque.style.setProperty('--corr', (dEm * (f - 3.4 * f)) + 'px');
 
-    /* 1. le nom s'écrit */
-    var centre = (lettres.length) / 2;
-    lettres.forEach(function(x, k){
-      anime(x.l, [{ transform: 'translateY(112%)' }, { transform: 'translateY(0)' }],
-        { duration: 1250, delay: 80 + Math.abs(k - centre) * 46, easing: EXPO, fill: 'forwards' });
-    });
-    anime(mid, [{ letterSpacing: '.18em' }, { letterSpacing: '.01em' }],
-      { duration: 2100, easing: EXPO, fill: 'forwards' });
-
-    var signature = document.getElementById('signature');                      /* « Global branding » se pose sous le nom */
-    anime(signature, [{ opacity: 0, transform: 'translateX(-50%) translateY(40%)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
-      { duration: 900, delay: 1300, easing: EXPO, fill: 'forwards' });
-    attendI(2200).then(function(){ mesure(); return attendI(1300); })            /* 2. il reste affiché… */
+    /* 1. le logo arrive : le motion du story-board (le nom du site reste caché, prêt, jusqu'à son arrivée en haut) */
+    lettres.forEach(function(x){ x.l.style.transform = 'none'; });
+    mid.style.letterSpacing = '.01em';
+    marque.style.opacity = '0';
+    var signature = document.getElementById('signature');
+    MCMotion.joue()
+    .then(function(){                                                           /* le logo posé : « Global branding » se pose dessous */
+      anime(signature, [{ opacity: 0, transform: 'translateX(-50%) translateY(40%)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
+        { duration: 560, easing: EXPO, fill: 'forwards' });
+      return attendI(1500);                                                     /* 2. il reste affiché… */
+    })
     .then(function(){
+      mesure();
       anime(signature, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
-      return anime(marque, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;   /* …puis s'efface */
+      return MCMotion.efface(presse ? 350 : 700);                               /* …puis s'efface */
     })
     .then(function(){
       placeFin();                                                               /* 3. en petit, tout en haut */
-      anime(marque, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 200, easing: 'ease-in-out', fill: 'forwards' });
+      anime(marque, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 200, easing: 'ease-in-out', fill: 'forwards' })
+        .finished.then(function(){ marque.style.opacity = ''; }).catch(function(){ marque.style.opacity = ''; });
       return attendI(700);
     })
     .then(function(){
