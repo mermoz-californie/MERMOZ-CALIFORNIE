@@ -763,6 +763,19 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 @keyframes mlclig{ 0%{ opacity: 1; } 50%{ opacity: 0; } }
 .mlsort{ animation: mlsort .22s ease forwards; }
 @keyframes mlsort{ to{ opacity: 0; } }
+.man-sous, .man-sous *{ color: #4A5699 !important; }   /* le sous-paragraphe du manifeste : un gris bleuté, discret */
+/* home : le visuel du drapeau en fond de la première section, assombri vers le bas pour que le texte reste lisible ;
+   il arrive en fondu une fois le logo d'arrivée parti */
+.scene--man::before{ content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--vh, 100vh); z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(11, 11, 11, .92) 0%, rgba(11, 11, 11, .55) 45%, rgba(11, 11, 11, .25) 100%);
+  opacity: 0; transition: opacity 1.4s ease; }
+/* le drapeau qui flotte : vidéo en boucle, muette, sous le dégradé */
+.man-fond{ position: absolute; left: 0; top: 0; width: 100%; height: var(--vh, 100vh); z-index: -2; pointer-events: none;
+  object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity 1.4s ease; background: #0B0B0B; }
+@media (max-width: 700px){ .scene--man::before{ background: linear-gradient(to top, rgba(11, 11, 11, .94) 0%, rgba(11, 11, 11, .6) 50%, rgba(11, 11, 11, .3) 100%); }
+  .man-fond{ object-position: 42% 40%; } }
+html.pret .man-fond{ opacity: 1; }
+html.pret .scene--man::before{ opacity: 1; }
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/aqv3vpb.css">
 </head>
@@ -951,6 +964,15 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   </section>
 
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
+    <video class="man-fond" id="man-fond" muted loop playsinline preload="auto" aria-hidden="true" poster="assets/images/drapeau-mc.jpg"></video>
+    <script>(function(){ var v=document.getElementById('man-fond'); if(!v) return;
+      var tel=matchMedia('(max-width: 700px)').matches;
+      v.poster= tel ? 'assets/images/drapeau-mc-tel.jpg' : 'assets/images/drapeau-mc.jpg';
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      v.src= tel ? 'assets/videos/drapeau-mc-tel.mp4' : 'assets/videos/drapeau-mc.mp4';
+      v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){});
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) v.play().catch(function(){}); });
+    })();</script>
     <div class="epingle"><div class="cadre">
       <div class="man" id="man">
         <p>Mermoz Californie est un studio de / création d’identité indépendant. / Nous révélons ce qu’une marque a&nbsp;déjà, / ou&nbsp;imaginons ce qu’elle pourrait&nbsp;devenir.</p>
