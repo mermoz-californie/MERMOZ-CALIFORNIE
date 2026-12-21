@@ -766,7 +766,7 @@ html:not(.js) .ctn-form{ opacity: 1; transform: none; }
 .man-sous, .man-sous *{ color: #4A5699 !important; }   /* le sous-paragraphe du manifeste : un gris bleuté, discret */
 /* home : le visuel du drapeau en fond de la première section, assombri vers le bas pour que le texte reste lisible ;
    il arrive en fondu une fois le logo d'arrivée parti */
-.man-fond{ position: fixed; left: 0; top: 0; width: 100%; height: var(--vh, 100vh); z-index: -1; pointer-events: none;
+.man-fond{ position: fixed; left: 0; top: 0; width: 100%; height: var(--vh, 100vh); z-index: 0; pointer-events: none;
   opacity: 0; transition: opacity 1.4s ease; background: #0B0B0B; }
 .man-fond video{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 .man-fond::after{ content: ''; position: absolute; inset: 0;
@@ -965,7 +965,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   <section class="scene scene--man" id="manifeste" data-nom="Manifeste" data-nom-en="Manifesto" aria-label="Manifeste">
     <div class="man-fond" id="man-fond" aria-hidden="true"><video muted loop playsinline preload="auto"></video></div>
     <script>(function(){ var f=document.getElementById('man-fond'), v=f.querySelector('video'), sc=document.getElementById('manifeste');
-      document.body.appendChild(f);                         /* fixe, hors de la section : il ne monte pas, il s'efface */
+      document.body.insertBefore(f, document.body.firstChild);   /* fixe, tout au fond du body (sous #sc) : il ne monte pas, il s'efface */
       var tel=matchMedia('(max-width: 700px)').matches;
       v.poster= tel ? 'assets/images/drapeau-mc-tel.jpg' : 'assets/images/drapeau-mc.jpg';
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
