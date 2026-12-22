@@ -1720,9 +1720,11 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   var cibleN = null, dernierCranN = -1e9;                        /* la section visée par un cran ou une flèche, en cours de route */
   /* écran tactile : le doigt fait défiler #sc (1 pour 1), et au relâcher la section se cale en DUREE_TEL (+ selon la distance) */
   var TEL = NATIF && tactile, animN = null, DUREE_TEL = 420, DUREE_TEL_PLUS = 480, VIF_TEL = 450;
+  /* la page suit le doigt avec un peu de retard (ressort amorti) : plus W_DOIGT est petit, plus elle traîne */
+  var doigtN = null, yN = 0, vD = 0, W_DOIGT = 9;
   if(TEL) racine.classList.add('tel');
   function animeVersN(cible, v){                                 /* v : la vitesse du doigt au relâcher (px/s), pour enchaîner sans à-coup */
-    var y0 = sc.scrollTop, dist = cible - y0;
+    var y0 = doigtN === null && animN === null ? sc.scrollTop : yN; if(isNaN(y0)) y0 = sc.scrollTop; var dist = cible - y0;
     if(calme || Math.abs(dist) < 1){ animN = null; sc.scrollTop = cible; return; }
     var T = Math.min(1150, DUREE_TEL + DUREE_TEL_PLUS * Math.abs(dist) / VH);
     var m0 = Math.max(0, Math.min(2.5, (v || 0) * (dist > 0 ? 1 : -1) * (T / 1000) / Math.abs(dist)));
@@ -1730,14 +1732,16 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   }
   function lacheTel(g){
     var n = performance.now(), pts = g.ptsT, b = pts[pts.length - 1], a = b;
-    for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 100; i--) a = pts[i];
-    var v = (n - b[0] > 80 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
-    var y = sc.scrollTop, d = y - g.baseT, kB = 1;
+    for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 120; i--) a = pts[i];
+    if(a === b && pts.length > 1) a = pts[pts.length - 2];       /* des évènements espacés : au moins deux points */
+    var v = (n - b[0] > 90 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+    var y = doigtN !== null ? doigtN : sc.scrollTop, d = y - g.baseT, kB = 1;
     for(var j = 1; j < scenes.length; j++) if(Math.abs(scenes[j]._top - g.baseT) < 2) kB = j;
     var cible = g.baseT;
     if((d > SEUIL_GLISSE * VH || (v > VIF_TEL && d > 8)) && kB + 1 < scenes.length) cible = scenes[kB + 1]._top;
     else if((d < -SEUIL_GLISSE * VH || (v < -VIF_TEL && d < -8)) && kB - 1 >= 1) cible = scenes[kB - 1]._top;
-    animeVersN(cible, v);
+    doigtN = null;
+    animeVersN(cible, vD);                                       /* elle part à la vitesse qu'elle avait */
   }
   if(NATIF) racine.classList.add('natif');
   if(tactile) racine.classList.add('direct');                    /* smartphone : les lisières noires (voir .rive) */
@@ -2093,7 +2097,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       window.scrollBy(0, dy * VITESSE_MOLETTE);
     }
   }, { passive: false });
-  window.addEventListener('touchstart', function(){ figeJusqua = 0; cibleN = null; animN = null; }, { passive: true });
+  window.addEventListener('touchstart', function(){ figeJusqua = 0; cibleN = null; if(animN){ animN = null; vD = 0; } }, { passive: true });
   function estCran(e){                                         /* une molette de souris (un cran), pas un trackpad */
     if(e.deltaMode && e.deltaMode !== 0) return true;
     var w = e.wheelDeltaY;
@@ -2197,7 +2201,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
           if(e.cancelable) e.preventDefault();
           var hautT = Math.max(scenes[1]._top, geste.baseT - VH), basT = Math.min(scenes[scenes.length - 1]._top, geste.baseT + VH);
           var yT = Math.max(hautT, Math.min(basT, geste.topT + dyN));
-          sc.scrollTop = yT;
+          doigtN = yT;
           geste.ptsT.push([performance.now(), yT]); if(geste.ptsT.length > 12) geste.ptsT.shift();
           return;
         }
@@ -2208,9 +2212,10 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         if(garde && dN > 0){ geste.bloque = true; if(e.cancelable) e.preventDefault(); return; }
         if(TEL){                                                 /* on prend la page ; elle part du point où le doigt s'est posé */
           if(e.cancelable) e.preventDefault();
-          animN = null; geste.tel = true; geste.topT = sc.scrollTop; geste.baseT = topProche(geste.topT);
+          if(!animN){ yN = sc.scrollTop; vD = 0; }               /* repris en plein calage : la vitesse continue */
+          animN = null; geste.tel = true; geste.topT = yN; geste.baseT = topProche(geste.topT);
           geste.ptsT = [[performance.now(), geste.topT]];
-          sc.scrollTop = Math.max(scenes[1]._top, Math.min(scenes[scenes.length - 1]._top, geste.topT + dyN));
+          doigtN = Math.max(scenes[1]._top, Math.min(scenes[scenes.length - 1]._top, geste.topT + dyN));
           return;
         }
         geste.libre = true; return;                              /* le navigateur prend la main : défilement, élan, calage */
@@ -2708,10 +2713,13 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function lisse(t){ return t * t * (3 - 2 * t); }
   function image(t){
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
+    if(doigtN !== null){                                         /* écran tactile : la page suit le doigt, avec un peu de retard */
+      var rD = pasRessort(yN, vD, doigtN, W_DOIGT, dt); yN = rD[0]; vD = rD[1]; sc.scrollTop = yN;
+    }
     if(animN){                                                   /* écran tactile : la section se cale */
       var uN = Math.min(1, (performance.now() - animN.t0) / animN.T);
-      sc.scrollTop = animN.y0 + animN.dist * hermite(uN, animN.m0, 0);
-      if(uN >= 1){ sc.scrollTop = animN.y0 + animN.dist; animN = null; }
+      yN = animN.y0 + animN.dist * hermite(uN, animN.m0, 0); sc.scrollTop = yN;
+      if(uN >= 1){ yN = animN.y0 + animN.dist; sc.scrollTop = yN; animN = null; vD = 0; }
     }
     var cible = lisDefilement();
     if(NATIF && !passage){ pos = cible; vitesse = 0; if(cibleN !== null && Math.abs(pos - cibleN) < 2) cibleN = null; }   /* défilement natif : la page est là où le navigateur l'a mise */
@@ -2963,7 +2971,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     return Math.max(0, Math.min(Math.round(y), (NATIF ? sc.scrollHeight : sc.offsetHeight) - VH));
   }
   function saute(y){
-    passage = null; glisse = null; vG = 0; animN = null; finAbsorbe = 0; figeJusqua = 0;
+    passage = null; glisse = null; vG = 0; animN = null; doigtN = null; vD = 0; finAbsorbe = 0; figeJusqua = 0;
     poseDefilement(y); pos = y; vitesse = 0; derniere = -1;
   }
   burger.addEventListener('click', function(){ basculeMenu(!racine.classList.contains('menu-ouvert')); });
