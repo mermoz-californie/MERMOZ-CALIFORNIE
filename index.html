@@ -168,6 +168,14 @@ html:not(.js) .logo-haut{ display: none; }
 html.js:not(.pret){ overflow: hidden; }                       /* pas de défilement pendant l'arrivée */
 .entete{ position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: clamp(44px, 3.4vw, 54px); pointer-events: none; }   /* le logo, et le fil, se tiennent tout en haut */
 .js #sc{ position: fixed; top: 0; left: 0; width: 100%; will-change: transform; }
+/* déc. 2026 : le défilement des sections comme la partie Gleeden des premières versions : défilement natif du navigateur
+   (il suit le trackpad ou le doigt, avec son élan) et calage natif sur chaque section (scroll-snap mandatory, sans sauter
+   de section). #sc est lui-même le conteneur qui défile : sur iPhone, la barre de Safari ne se replie pas. */
+html.natif #sc{ height: var(--vh, 100vh); overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory;
+  overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; will-change: auto; }
+html.natif #sc::-webkit-scrollbar{ display: none; }
+html.natif #sc .scene--man, html.natif #sc .scene--tdm, html.natif #sc .scene--sav, html.natif #sc .scene--ctn{ scroll-snap-align: start; scroll-snap-stop: always; }
+html.natif:not(.pret) #sc, html.natif.menu-ouvert #sc, html.natif.volet-ouvert #sc{ overflow-y: hidden; }
 .scene{ position: relative; }
 .scene--intro{ height: calc(var(--vh, 100vh) * 2.2); }
 .scene--man{ margin-top: 0 !important; }                   /* index12 : pas de scène d'arrivée, le manifeste est en haut de page */
@@ -1706,14 +1714,17 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     });
   }
   var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  var NATIF = true;                                              /* le défilement natif + calage (voir html.natif) */
+  var cibleN = null, dernierCranN = -1e9;                        /* la section visée par un cran ou une flèche, en cours de route */
+  if(NATIF) racine.classList.add('natif');
   if(tactile) racine.classList.add('direct');                    /* smartphone : les lisières noires (voir .rive) */
   /* Sur écran tactile, la page ne défile plus nativement : l'élan du doigt (qui continue tout seul plusieurs secondes sur
      iPhone, sans qu'on puisse l'arrêter) relançait parfois le ruban une deuxième fois, et la barre d'adresse qui se replie
      changeait la hauteur de l'écran en plein passage. Ici, un geste vers le haut ou vers le bas lance exactement un passage
      vers la section suivante ou précédente ; la position est tenue par le script (posTactile), pas par le navigateur. */
   var posTactile = 0;
-  function lisDefilement(){ return tactile ? posTactile : window.pageYOffset; }
-  function poseDefilement(y){ if(tactile) posTactile = y; else window.scrollTo(0, y); }
+  function lisDefilement(){ return NATIF ? sc.scrollTop : tactile ? posTactile : window.pageYOffset; }
+  function poseDefilement(y){ if(NATIF){ sc.scrollTop = y; posTactile = y; } else if(tactile) posTactile = y; else window.scrollTo(0, y); }
   /* la vitesse du défilement : chaque cran de molette ou geste de trackpad fait avancer la page de VITESSE_MOLETTE fois ce
      que ferait le navigateur (plus petit = plus lent), et le contenu glisse jusque-là en DOUCEUR secondes */
   var VITESSE_MOLETTE = .42, VITESSE_VOLET = .7;   /* (les pages : avant .42, trop lent à la molette) */
@@ -2009,6 +2020,24 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       voletDefile(e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1));
       return;
     }
+    if(NATIF && !racine.classList.contains('menu-ouvert')){
+      if(rg.utilise){ e.preventDefault(); return; }                          /* l'élan du geste qui a découvert le sous-paragraphe */
+      var dirN = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
+      if(dirN > 0 && sousT0 === null && sceneCourante() === 1 && pos <= 4 && vertical){   /* le premier geste vers le bas sur le manifeste */
+        e.preventDefault();
+        if(Math.abs(rg.somme) >= 3 && retientPourSous(1)) rg.utilise = true;
+        return;
+      }
+      if(dirN > 0 && resteSous(1) > 0){ e.preventDefault(); return; }        /* le sous-paragraphe arrive : on le laisse arriver */
+      if(!memeGeste || !gR) gR = { cran: estCran(e), prec: d, baisse: 0 };
+      if(gR.cran){                                                           /* une molette de souris : un cran, une section */
+        e.preventDefault();
+        if(dirN && vertical && n - dernierCranN > 180){ dernierCranN = n; versSectionN(dirN); }
+        return;
+      }
+      cibleN = null;
+      return;                                                                /* le trackpad : défilement, élan et calage natifs */
+    }
     if(A_LA_MAIN && !racine.classList.contains('menu-ouvert')){ e.preventDefault(); rouleGlisse(e, n, d, memeGeste, vertical); return; }
     if(tactile){                                                             /* une tablette avec un trackpad : un geste, un passage */
       e.preventDefault();
@@ -2040,7 +2069,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       window.scrollBy(0, dy * VITESSE_MOLETTE);
     }
   }, { passive: false });
-  window.addEventListener('touchstart', function(){ figeJusqua = 0; }, { passive: true });
+  window.addEventListener('touchstart', function(){ figeJusqua = 0; cibleN = null; }, { passive: true });
   function estCran(e){                                         /* une molette de souris (un cran), pas un trackpad */
     if(e.deltaMode && e.deltaMode !== 0) return true;
     var w = e.wheelDeltaY;
@@ -2091,9 +2120,19 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     return k;
   }
   var cumulRoue = 0, dernierCumul = 0;
+  function versSectionN(dir){                                   /* natif : la section suivante (1) ou précédente (-1), en douceur */
+    var k = sceneCourante(), tg;
+    if(cibleN !== null && Math.abs(pos - cibleN) > 2){             /* un cran pendant le trajet : on va une section plus loin */
+      var kc = 1; for(var i = 1; i < scenes.length; i++) if(Math.abs(scenes[i]._top - cibleN) < 2) kc = i;
+      tg = kc + dir;
+    } else tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1);
+    if(tg < 1 || tg >= scenes.length) return;
+    cibleN = scenes[tg]._top;
+    sc.scrollTo({ top: cibleN, behavior: calme ? 'auto' : 'smooth' });
+  }
   function passeDirect(dir){                                   /* le passage vers la section suivante (1) ou précédente (-1), tout de suite */
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
-    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(trans || glisse || tg < 1 || tg >= scenes.length) return; if(passage && !passage.inertie) return; glisseVers(scenes[tg]._top, dir * 900); return; }
+    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(trans || glisse || tg < 1 || tg >= scenes.length) return; if(NATIF){ versSectionN(dir); return; } if(passage && !passage.inertie) return; glisseVers(scenes[tg]._top, dir * 900); return; }
     if(passage || trans || q < 2 || q >= scenes.length) return;
     vitesse = dir * 600; posAvant = dir > 0 ? scenes[q]._top - VH : scenes[q]._top;
     demarrePassage(q, performance.now(), pos);
@@ -2105,7 +2144,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     var rS = resteSous(dir);
     if(rS > 0){ if(!attenteSous) attenteSous = setTimeout(function(){ attenteSous = 0; allerVers(dir, v); }, rS); return; }
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
-    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(glisse || tg < 1 || tg >= scenes.length) return; glisseVers(scenes[tg]._top, Math.min(4000, Math.abs(v || 0)) * dir); return; }
+    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(glisse || tg < 1 || tg >= scenes.length) return; if(NATIF){ versSectionN(dir); return; } glisseVers(scenes[tg]._top, Math.min(4000, Math.abs(v || 0)) * dir); return; }
     if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
     vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
     posAvant = pos;
@@ -2125,6 +2164,18 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         return;
       }
       if(pageOuverte && !trans) return;                          /* le volet ouvert défile lui-même, nativement */
+      if(NATIF){                                                 /* défilement natif : on ne bloque que le premier geste sur le manifeste */
+        if(trans || !introFinie || racine.classList.contains('menu-ouvert')){ if(e.cancelable) e.preventDefault(); return; }
+        if(!geste || e.touches.length > 1 || geste.libre) return;
+        if(geste.bloque){ if(e.cancelable) e.preventDefault(); return; }
+        var pN = e.touches[0], dyN = geste.y - pN.clientY, dxN = geste.x - pN.clientX;
+        var garde = (sousT0 === null && sceneCourante() === 1 && pos <= 4) || resteSous(1) > 0;
+        if(Math.abs(dyN) < 6 || Math.abs(dyN) < Math.abs(dxN)){ if(garde && e.cancelable) e.preventDefault(); return; }   /* pas encore décidé */
+        var dN = dyN > 0 ? 1 : -1;
+        if(dN > 0 && (retientPourSous(1) || resteSous(1) > 0)){ geste.bloque = true; if(e.cancelable) e.preventDefault(); return; }
+        if(garde && dN > 0){ geste.bloque = true; if(e.cancelable) e.preventDefault(); return; }
+        geste.libre = true; return;                              /* le navigateur prend la main : défilement, élan, calage */
+      }
       if(e.cancelable) e.preventDefault();                       /* la page, elle, ne défile jamais toute seule */
       if(!geste || geste.fait || e.touches.length > 1) return;
       if(trans || !introFinie || racine.classList.contains('menu-ouvert')){ geste.fait = true; return; }
@@ -2539,7 +2590,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     document.documentElement.style.setProperty('--tenue', (TENUE + RAMPE) + 'px');
     var epMan = document.querySelector('#manifeste .epingle'); epMan.style.transform = ''; scenes[1]._perte = null;
     masquesLettres();
-    espace.style.height = (tactile ? 0 : sc.offsetHeight) + 'px';   /* sur écran tactile, rien à faire défiler nativement */
+    espace.style.height = (tactile || NATIF ? 0 : sc.offsetHeight) + 'px';   /* sur écran tactile (et en défilement natif : c'est #sc qui défile), rien ici */
     scenes.forEach(function(sn){ sn._top = sn.offsetTop; sn._h = sn.offsetHeight; sn._ep = sn.querySelector('.epingle'); });
     /* le moment où le ruban recouvre tout l'écran, pendant l'arrivée d'une section : c'est là qu'on change de section */
     scenes.forEach(function(sn){ sn._swap = sn._top - VH + PARTAGE * VH; });
@@ -2579,7 +2630,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     });
     if(paras.length) pinMan = paras[0].haut - paras[0].centre + RAMPE / 2;      /* le défilement auquel le paragraphe arrive au centre */
     if(deuxPrets){ construisDeuxiemeTemps(); }
-    if(garde >= 1){ sensReprise = 0; pos = posTactile = scenes[garde]._top; vitesse = 0; masqueRuban(); }
+    if(garde >= 1){ sensReprise = 0; pos = posTactile = scenes[garde]._top; vitesse = 0; masqueRuban(); if(NATIF) sc.scrollTop = pos; }
     derniere = -1;
     placeVideo();
     caleTrame();
@@ -2615,7 +2666,8 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function image(t){
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
     var cible = lisDefilement();
-    if(glisse){ var rG = pasRessort(pos, vG, glisse.y, W_SUIT, dt); pos = rG[0]; vG = rG[1]; vitesse = 0; bornePos(); }   /* le geste tient la page, avec un peu de retard */
+    if(NATIF && !passage){ pos = cible; vitesse = 0; if(cibleN !== null && Math.abs(pos - cibleN) < 2) cibleN = null; }   /* défilement natif : la page est là où le navigateur l'a mise */
+    else if(glisse){ var rG = pasRessort(pos, vG, glisse.y, W_SUIT, dt); pos = rG[0]; vG = rG[1]; vitesse = 0; bornePos(); }   /* le geste tient la page, avec un peu de retard */
     else if(passage && passage.inertie){                     /* la lancée s'éteint, la page s'arrête où elle est */
       pos += vG * dt; vG *= Math.exp(-dt / LANCEE); bornePos(); passage.x1 = pos;
       if(Math.abs(vG) < 6){ vG = 0; finPassage(); }
@@ -2658,7 +2710,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     }
     if(pos !== derniere){
       derniere = pos;
-      sc.style.transform = 'translate3d(0,' + (-pos).toFixed(2) + 'px,0)';
+      if(!NATIF) sc.style.transform = 'translate3d(0,' + (-pos).toFixed(2) + 'px,0)';   /* en natif, #sc défile lui-même */
       var introM = scenes[0]._h - VH, pIntro = introM > 0 ? borne(pos / introM) : 1;
       scenes.forEach(function(sn, k){
         if(k === 1){                                          /* le manifeste défile normalement, sauf une pause au centre ; ses mots apparaissent */
@@ -2860,7 +2912,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     if(nom === 'manifeste') y = 0;                                /* le paragraphe, posé en bas à gauche, comme à l'arrivée */
     else if(nom === 'savoir-faire') y = sSav._top + (motsPile ? .72 : .21) * (sSav._h - VH);     /* la pile au complet, ou le premier mot tout juste entré */
     else if(nom === 'contact') y = document.getElementById('contact')._top;
-    return Math.max(0, Math.min(Math.round(y), sc.offsetHeight - VH));
+    return Math.max(0, Math.min(Math.round(y), (NATIF ? sc.scrollHeight : sc.offsetHeight) - VH));
   }
   function saute(y){
     passage = null; glisse = null; vG = 0; finAbsorbe = 0; figeJusqua = 0;
