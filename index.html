@@ -1887,9 +1887,11 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   /* deux ressorts amortis : la page suit le geste avec un peu de retard (W_SUIT), puis se cale lentement (W_CALE).
      Plus petit = plus de retard, plus lent. La vitesse passe de l'un à l'autre sans à-coup. */
   var W_SUIT = 8, W_CALE = 4.6, VIF = 600, vG = 0;
-  /* AIMANT : au relâcher, la page se calait sur une section (revenait en deçà de SEUIL_GLISSE, passait à la suivante au-delà).
-     Désactivé (déc. 2026) : la page reste où on la lâche, après une petite lancée qui s'éteint en LANCEE secondes. */
-  var AIMANT = false, LANCEE = .3;
+  /* Au relâcher (déc. 2026) :
+     - la section vers laquelle on allait occupe plus de SEUIL_GLISSE de l'écran (ou le geste est vif) : elle vient se caler ;
+     - sinon la page reste où on l'a lâchée : elle ne revient pas en arrière (RETOUR = false).
+     AIMANT = false : plus aucun calage, la page s'arrête après une petite lancée (LANCEE secondes). */
+  var AIMANT = true, RETOUR = false, LANCEE = .3;
   function bornePos(){ var lo = scenes[1]._top, hi = scenes[scenes.length - 1]._top; if(pos < lo){ pos = lo; vG = 0; } else if(pos > hi){ pos = hi; vG = 0; } }
   function pasRessort(x, v, but, w, dt){
     var e = x - but, b = v + w * e, k = Math.exp(-w * dt);
@@ -1904,7 +1906,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function demarreGlisse(){
     passage = null; enAttente = 0; clearTimeout(minuteGlisse);
     var b = topProche(pos), dern = scenes[scenes.length - 1]._top;
-    glisse = { base: b, y: pos, pts: [[performance.now(), pos]], min: AIMANT ? Math.max(scenes[1]._top, b - VH) : scenes[1]._top, max: AIMANT ? Math.min(dern, b + VH) : dern };
+    glisse = { base: b, y: pos, y0: pos, pts: [[performance.now(), pos]], min: AIMANT ? Math.max(scenes[1]._top, b - VH) : scenes[1]._top, max: AIMANT ? Math.min(dern, b + VH) : dern };
   }
   function bougeGlisse(y){
     if(!glisse) return;
@@ -1923,6 +1925,21 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     var n = performance.now(), pts = g.pts, b = pts[pts.length - 1], a = b;
     for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 110; i--) a = pts[i];
     var v = (n - b[0] > 90 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+    if(!RETOUR){                                                 /* la section d'à côté se cale, ou la page reste où elle est */
+      var net = g.y - g.y0, sensG = net > 2 ? 1 : net < -2 ? -1 : 0, T = null;
+      if(sensG){
+        for(var j = 1; j < scenes.length; j++){
+          var tj = scenes[j]._top;
+          if(tj < g.min - 1 || tj > g.max + 1) continue;
+          if(sensG > 0 && tj > g.y + 1 && (T === null || tj < T)) T = tj;
+          if(sensG < 0 && tj < g.y - 1 && (T === null || tj > T)) T = tj;
+        }
+      }
+      var couvre = T === null ? 0 : 1 - Math.abs(T - g.y) / VH;     /* la part de l'écran qu'elle occupe déjà */
+      if(T !== null && (couvre > SEUIL_GLISSE || (v * sensG > VIF && Math.abs(net) > 12))) glisseVers(T, v);
+      else glisseVers(g.y, 0);                                   /* elle s'arrête là où le geste l'a laissée */
+      return;
+    }
     var d = g.y - g.base, cible = g.base;
     if((d > SEUIL_GLISSE * VH || (v > VIF && d > 12)) && g.max > g.base) cible = g.max;
     else if((d < -SEUIL_GLISSE * VH || (v < -VIF && d < -12)) && g.min < g.base) cible = g.min;
@@ -2621,7 +2638,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         if(Math.abs(cible - pos) < .05 && Math.abs(vitesse) < .5){ pos = cible; vitesse = 0; }
       }
       var zq = zoneDe(pos);
-      if(A_LA_MAIN){ if(AIMANT && zq >= 0 && !trans && !pageOuverte) glisseVers(topProche(pos), 0); }   /* (avec l'aimant : arrêtée entre deux sections, elle se cale) */
+      if(A_LA_MAIN){ if(AIMANT && RETOUR && zq >= 0 && !trans && !pageOuverte) glisseVers(topProche(pos), 0); }   /* (avec le retour : arrêtée entre deux sections, elle se cale) */
       else if(zq >= 0 && !trans && !pageOuverte) demarrePassage(zq, t, cible);
     }
     if(trans) joueTransition(t);
