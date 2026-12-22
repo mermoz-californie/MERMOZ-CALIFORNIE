@@ -176,6 +176,8 @@ html.natif #sc{ height: var(--vh, 100vh); overflow-x: hidden; overflow-y: auto; 
 html.natif #sc::-webkit-scrollbar{ display: none; }
 html.natif #sc .scene--man, html.natif #sc .scene--tdm, html.natif #sc .scene--sav, html.natif #sc .scene--ctn{ scroll-snap-align: start; scroll-snap-stop: always; }
 html.natif:not(.pret) #sc, html.natif.menu-ouvert #sc, html.natif.volet-ouvert #sc{ overflow-y: hidden; }
+/* smartphone, tablette : le calage natif de Safari est trop rapide ; la page suit le doigt et se cale en JS, plus lentement */
+html.natif.tel #sc{ overflow-y: hidden; scroll-snap-type: none; }
 .scene{ position: relative; }
 .scene--intro{ height: calc(var(--vh, 100vh) * 2.2); }
 .scene--man{ margin-top: 0 !important; }                   /* index12 : pas de scène d'arrivée, le manifeste est en haut de page */
@@ -1716,6 +1718,27 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   var NATIF = true;                                              /* le défilement natif + calage (voir html.natif) */
   var cibleN = null, dernierCranN = -1e9;                        /* la section visée par un cran ou une flèche, en cours de route */
+  /* écran tactile : le doigt fait défiler #sc (1 pour 1), et au relâcher la section se cale en DUREE_TEL (+ selon la distance) */
+  var TEL = NATIF && tactile, animN = null, DUREE_TEL = 420, DUREE_TEL_PLUS = 480, VIF_TEL = 450;
+  if(TEL) racine.classList.add('tel');
+  function animeVersN(cible, v){                                 /* v : la vitesse du doigt au relâcher (px/s), pour enchaîner sans à-coup */
+    var y0 = sc.scrollTop, dist = cible - y0;
+    if(calme || Math.abs(dist) < 1){ animN = null; sc.scrollTop = cible; return; }
+    var T = Math.min(1150, DUREE_TEL + DUREE_TEL_PLUS * Math.abs(dist) / VH);
+    var m0 = Math.max(0, Math.min(2.5, (v || 0) * (dist > 0 ? 1 : -1) * (T / 1000) / Math.abs(dist)));
+    animN = { y0: y0, dist: dist, t0: performance.now(), T: T, m0: m0 };
+  }
+  function lacheTel(g){
+    var n = performance.now(), pts = g.ptsT, b = pts[pts.length - 1], a = b;
+    for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 100; i--) a = pts[i];
+    var v = (n - b[0] > 80 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+    var y = sc.scrollTop, d = y - g.baseT, kB = 1;
+    for(var j = 1; j < scenes.length; j++) if(Math.abs(scenes[j]._top - g.baseT) < 2) kB = j;
+    var cible = g.baseT;
+    if((d > SEUIL_GLISSE * VH || (v > VIF_TEL && d > 8)) && kB + 1 < scenes.length) cible = scenes[kB + 1]._top;
+    else if((d < -SEUIL_GLISSE * VH || (v < -VIF_TEL && d < -8)) && kB - 1 >= 1) cible = scenes[kB - 1]._top;
+    animeVersN(cible, v);
+  }
   if(NATIF) racine.classList.add('natif');
   if(tactile) racine.classList.add('direct');                    /* smartphone : les lisières noires (voir .rive) */
   /* Sur écran tactile, la page ne défile plus nativement : l'élan du doigt (qui continue tout seul plusieurs secondes sur
@@ -2029,6 +2052,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         return;
       }
       if(dirN > 0 && resteSous(1) > 0){ e.preventDefault(); return; }        /* le sous-paragraphe arrive : on le laisse arriver */
+      if(TEL){ e.preventDefault(); if(Math.abs(rg.somme) >= 4 && vertical){ rg.utilise = true; versSectionN(dirN); } return; }   /* tablette : un geste, une section */
       if(!memeGeste || !gR) gR = { cran: estCran(e), prec: d, baisse: 0 };
       if(gR.cran){                                                           /* une molette de souris : un cran, une section */
         e.preventDefault();
@@ -2069,7 +2093,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       window.scrollBy(0, dy * VITESSE_MOLETTE);
     }
   }, { passive: false });
-  window.addEventListener('touchstart', function(){ figeJusqua = 0; cibleN = null; }, { passive: true });
+  window.addEventListener('touchstart', function(){ figeJusqua = 0; cibleN = null; animN = null; }, { passive: true });
   function estCran(e){                                         /* une molette de souris (un cran), pas un trackpad */
     if(e.deltaMode && e.deltaMode !== 0) return true;
     var w = e.wheelDeltaY;
@@ -2128,7 +2152,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     } else tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1);
     if(tg < 1 || tg >= scenes.length) return;
     cibleN = scenes[tg]._top;
-    sc.scrollTo({ top: cibleN, behavior: calme ? 'auto' : 'smooth' });
+    if(TEL) animeVersN(cibleN, 0); else sc.scrollTo({ top: cibleN, behavior: calme ? 'auto' : 'smooth' });
   }
   function passeDirect(dir){                                   /* le passage vers la section suivante (1) ou précédente (-1), tout de suite */
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
@@ -2169,11 +2193,26 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         if(!geste || e.touches.length > 1 || geste.libre) return;
         if(geste.bloque){ if(e.cancelable) e.preventDefault(); return; }
         var pN = e.touches[0], dyN = geste.y - pN.clientY, dxN = geste.x - pN.clientX;
+        if(geste.tel){                                           /* le doigt fait défiler la page, 1 pour 1, une section au plus */
+          if(e.cancelable) e.preventDefault();
+          var hautT = Math.max(scenes[1]._top, geste.baseT - VH), basT = Math.min(scenes[scenes.length - 1]._top, geste.baseT + VH);
+          var yT = Math.max(hautT, Math.min(basT, geste.topT + dyN));
+          sc.scrollTop = yT;
+          geste.ptsT.push([performance.now(), yT]); if(geste.ptsT.length > 12) geste.ptsT.shift();
+          return;
+        }
         var garde = (sousT0 === null && sceneCourante() === 1 && pos <= 4) || resteSous(1) > 0;
         if(Math.abs(dyN) < 6 || Math.abs(dyN) < Math.abs(dxN)){ if(garde && e.cancelable) e.preventDefault(); return; }   /* pas encore décidé */
         var dN = dyN > 0 ? 1 : -1;
         if(dN > 0 && (retientPourSous(1) || resteSous(1) > 0)){ geste.bloque = true; if(e.cancelable) e.preventDefault(); return; }
         if(garde && dN > 0){ geste.bloque = true; if(e.cancelable) e.preventDefault(); return; }
+        if(TEL){                                                 /* on prend la page ; elle part du point où le doigt s'est posé */
+          if(e.cancelable) e.preventDefault();
+          animN = null; geste.tel = true; geste.topT = sc.scrollTop; geste.baseT = topProche(geste.topT);
+          geste.ptsT = [[performance.now(), geste.topT]];
+          sc.scrollTop = Math.max(scenes[1]._top, Math.min(scenes[scenes.length - 1]._top, geste.topT + dyN));
+          return;
+        }
         geste.libre = true; return;                              /* le navigateur prend la main : défilement, élan, calage */
       }
       if(e.cancelable) e.preventDefault();                       /* la page, elle, ne défile jamais toute seule */
@@ -2197,8 +2236,12 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       var a = geste.pts[0];
       allerVers(dy > 0 ? 1 : -1, (a[1] - p.clientY) / Math.max(16, n - a[0]) * 1000);
     }, { passive: false });
-    window.addEventListener('touchend', function(e){ if(!e.touches.length){ if(geste && geste.tient) lacheGlisse(); geste = null; } }, { passive: true });
-    window.addEventListener('touchcancel', function(){ if(geste && geste.tient) lacheGlisse(); geste = null; }, { passive: true });
+    function recaleTel(){                                        /* un simple toucher a arrêté le calage en route : on le finit */
+      if(!TEL || animN || pageOuverte || !introFinie || racine.classList.contains('menu-ouvert')) return;
+      var yy = sc.scrollTop, tp = topProche(yy); if(Math.abs(yy - tp) > 1) animeVersN(tp, 0);
+    }
+    window.addEventListener('touchend', function(e){ if(!e.touches.length){ if(geste && geste.tient) lacheGlisse(); if(geste && geste.tel) lacheTel(geste); else recaleTel(); geste = null; } }, { passive: true });
+    window.addEventListener('touchcancel', function(){ if(geste && geste.tient) lacheGlisse(); if(geste && geste.tel) lacheTel(geste); geste = null; }, { passive: true });
     document.addEventListener('keydown', function(e){          /* une tablette avec un clavier */
       if(pageOuverte || racine.classList.contains('menu-ouvert') || e.metaKey || e.ctrlKey || e.altKey) return;
       var d = /^(ArrowDown|PageDown| |Spacebar)$/.test(e.key) ? 1 : /^(ArrowUp|PageUp)$/.test(e.key) ? -1 : 0;
@@ -2665,6 +2708,11 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function lisse(t){ return t * t * (3 - 2 * t); }
   function image(t){
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
+    if(animN){                                                   /* écran tactile : la section se cale */
+      var uN = Math.min(1, (performance.now() - animN.t0) / animN.T);
+      sc.scrollTop = animN.y0 + animN.dist * hermite(uN, animN.m0, 0);
+      if(uN >= 1){ sc.scrollTop = animN.y0 + animN.dist; animN = null; }
+    }
     var cible = lisDefilement();
     if(NATIF && !passage){ pos = cible; vitesse = 0; if(cibleN !== null && Math.abs(pos - cibleN) < 2) cibleN = null; }   /* défilement natif : la page est là où le navigateur l'a mise */
     else if(glisse){ var rG = pasRessort(pos, vG, glisse.y, W_SUIT, dt); pos = rG[0]; vG = rG[1]; vitesse = 0; bornePos(); }   /* le geste tient la page, avec un peu de retard */
@@ -2915,7 +2963,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     return Math.max(0, Math.min(Math.round(y), (NATIF ? sc.scrollHeight : sc.offsetHeight) - VH));
   }
   function saute(y){
-    passage = null; glisse = null; vG = 0; finAbsorbe = 0; figeJusqua = 0;
+    passage = null; glisse = null; vG = 0; animN = null; finAbsorbe = 0; figeJusqua = 0;
     poseDefilement(y); pos = y; vitesse = 0; derniere = -1;
   }
   burger.addEventListener('click', function(){ basculeMenu(!racine.classList.contains('menu-ouvert')); });
