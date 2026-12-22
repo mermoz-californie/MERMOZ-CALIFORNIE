@@ -1883,14 +1883,20 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
      s'arrête quand le geste s'arrête. Au relâcher : au-delà de SEUIL_GLISSE (en part de l'écran), ou sur un geste vif, la section
      d'à côté vient se caler ; en deçà, la page revient se caler sur la section de départ. Molette (un cran) et flèches : une
      section, en glissant tout seul. */
-  var A_LA_MAIN = !calme, glisse = null, SEUIL_GLISSE = .25, DUREE_GLISSE = .62, minuteGlisse = 0, gR = null;
+  var A_LA_MAIN = !calme, glisse = null, SEUIL_GLISSE = .5, minuteGlisse = 0, gR = null;
+  /* deux ressorts amortis : la page suit le geste avec un peu de retard (W_SUIT), puis se cale lentement (W_CALE).
+     Plus petit = plus de retard, plus lent. La vitesse passe de l'un à l'autre sans à-coup. */
+  var W_SUIT = 8, W_CALE = 4.6, VIF = 600, vG = 0;
+  function bornePos(){ var lo = scenes[1]._top, hi = scenes[scenes.length - 1]._top; if(pos < lo){ pos = lo; vG = 0; } else if(pos > hi){ pos = hi; vG = 0; } }
+  function pasRessort(x, v, but, w, dt){
+    var e = x - but, b = v + w * e, k = Math.exp(-w * dt);
+    return [but + (e + b * dt) * k, (v - w * b * dt) * k];
+  }
   function topProche(y){ var b = scenes[1]._top, e = 1e9; for(var k = 1; k < scenes.length; k++){ var d = Math.abs(scenes[k]._top - y); if(d < e){ e = d; b = scenes[k]._top; } } return b; }
   function glisseVers(x1, v){                                    /* v : la vitesse du geste au relâcher, en px/s */
     var d = Math.abs(x1 - pos);
-    if(calme || d < 1){ passage = null; pos = x1; vitesse = 0; poseDefilement(x1); derniere = -1; return; }
-    var sens = x1 > pos ? 1 : -1, T = DUREE_GLISSE * (.35 + .65 * Math.min(1, d / VH));
-    passage = { q: -1, sens: sens, t0: performance.now(), T: T * 1000, x0: pos, x1: x1,
-      m0: Math.min(2.5, Math.max(0, (v || 0) * sens) * T / d), m1: 0 };   /* elle part à la vitesse du geste, finit en douceur */
+    if(calme || (d < 1 && Math.abs(vG) < 6)){ passage = null; pos = x1; vG = 0; vitesse = 0; poseDefilement(x1); derniere = -1; return; }
+    passage = { q: -1, ressort: true, sens: x1 > pos ? 1 : -1, t0: performance.now(), T: 900, x0: pos, x1: x1 };   /* la vitesse du geste continue (vG) */
   }
   function demarreGlisse(){
     passage = null; enAttente = 0; clearTimeout(minuteGlisse);
@@ -1905,13 +1911,13 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function lacheGlisse(){
     clearTimeout(minuteGlisse);
     if(!glisse) return;
-    var g = glisse; glisse = null; pos = g.y;
+    var g = glisse; glisse = null;                              /* la page continue sur sa lancée, vers sa place */
     var n = performance.now(), pts = g.pts, b = pts[pts.length - 1], a = b;
     for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 110; i--) a = pts[i];
     var v = (n - b[0] > 90 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
     var d = g.y - g.base, cible = g.base;
-    if((d > SEUIL_GLISSE * VH || (v > 500 && d > 12)) && g.max > g.base) cible = g.max;
-    else if((d < -SEUIL_GLISSE * VH || (v < -500 && d < -12)) && g.min < g.base) cible = g.min;
+    if((d > SEUIL_GLISSE * VH || (v > VIF && d > 12)) && g.max > g.base) cible = g.max;
+    else if((d < -SEUIL_GLISSE * VH || (v < -VIF && d < -12)) && g.min < g.base) cible = g.min;
     glisseVers(cible, v);
   }
   var enAttente = 0;                                             /* un geste fait pendant un passage : la section suivante part dès l'arrivée */
@@ -1920,7 +1926,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     enAttente = enAttente * dir < 0 ? 0 : Math.max(-2, Math.min(2, enAttente + dir));
   }
   function finPassage(){
-    var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0;
+    var pa = passage, n = performance.now(); passage = null; pos = pa.x1; vitesse = 0; vG = 0;
     poseDefilement(pa.x1);                                        /* le geste qui a lancé le passage s'arrête là */
     finAbsorbe = n + 3000;
     var dir = enAttente > 0 ? 1 : enAttente < 0 ? -1 : 0; enAttente -= dir;
@@ -2039,7 +2045,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     /* les doigts quittent le trackpad : l'élan du système prend le relais, en décroissant ; on lâche là, et l'élan est absorbé */
     gR.baisse = d < gR.prec ? gR.baisse + 1 : 0; gR.prec = d;
     if(gR.baisse >= 4 && d < rg.pic * .5){ rg.utilise = true; lacheGlisse(); return; }
-    clearTimeout(minuteGlisse); minuteGlisse = setTimeout(lacheGlisse, 150);   /* le geste s'arrête : on lâche */
+    clearTimeout(minuteGlisse); minuteGlisse = setTimeout(lacheGlisse, 300);   /* le geste s'arrête : on lâche */
   }
 
   if(!tactile) document.addEventListener('keydown', function(e){          /* ordinateur : flèches, Espace, Page suivante : une section par touche */
@@ -2584,7 +2590,11 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function image(t){
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
     var cible = lisDefilement();
-    if(glisse){ pos = glisse.y; vitesse = 0; }                 /* le geste tient la page */
+    if(glisse){ var rG = pasRessort(pos, vG, glisse.y, W_SUIT, dt); pos = rG[0]; vG = rG[1]; vitesse = 0; bornePos(); }   /* le geste tient la page, avec un peu de retard */
+    else if(passage && passage.ressort){                     /* elle se cale, lentement */
+      var rC = pasRessort(pos, vG, passage.x1, W_CALE, dt); pos = rC[0]; vG = rC[1]; bornePos();
+      if(Math.abs(passage.x1 - pos) < .35 && Math.abs(vG) < 5){ vG = 0; finPassage(); }
+    }
     else if(passage){                                             /* le passage se joue tout seul */
       var sP = (t - passage.t0) / passage.T;
       if(sP >= 1) finPassage();
@@ -2824,7 +2834,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     return Math.max(0, Math.min(Math.round(y), sc.offsetHeight - VH));
   }
   function saute(y){
-    passage = null; finAbsorbe = 0; figeJusqua = 0;
+    passage = null; glisse = null; vG = 0; finAbsorbe = 0; figeJusqua = 0;
     poseDefilement(y); pos = y; vitesse = 0; derniere = -1;
   }
   burger.addEventListener('click', function(){ basculeMenu(!racine.classList.contains('menu-ouvert')); });
