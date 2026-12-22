@@ -1887,6 +1887,9 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   /* deux ressorts amortis : la page suit le geste avec un peu de retard (W_SUIT), puis se cale lentement (W_CALE).
      Plus petit = plus de retard, plus lent. La vitesse passe de l'un à l'autre sans à-coup. */
   var W_SUIT = 8, W_CALE = 4.6, VIF = 600, vG = 0;
+  /* AIMANT : au relâcher, la page se calait sur une section (revenait en deçà de SEUIL_GLISSE, passait à la suivante au-delà).
+     Désactivé (déc. 2026) : la page reste où on la lâche, après une petite lancée qui s'éteint en LANCEE secondes. */
+  var AIMANT = false, LANCEE = .3;
   function bornePos(){ var lo = scenes[1]._top, hi = scenes[scenes.length - 1]._top; if(pos < lo){ pos = lo; vG = 0; } else if(pos > hi){ pos = hi; vG = 0; } }
   function pasRessort(x, v, but, w, dt){
     var e = x - but, b = v + w * e, k = Math.exp(-w * dt);
@@ -1901,7 +1904,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   function demarreGlisse(){
     passage = null; enAttente = 0; clearTimeout(minuteGlisse);
     var b = topProche(pos), dern = scenes[scenes.length - 1]._top;
-    glisse = { base: b, y: pos, pts: [[performance.now(), pos]], min: Math.max(scenes[1]._top, b - VH), max: Math.min(dern, b + VH) };
+    glisse = { base: b, y: pos, pts: [[performance.now(), pos]], min: AIMANT ? Math.max(scenes[1]._top, b - VH) : scenes[1]._top, max: AIMANT ? Math.min(dern, b + VH) : dern };
   }
   function bougeGlisse(y){
     if(!glisse) return;
@@ -1912,6 +1915,11 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     clearTimeout(minuteGlisse);
     if(!glisse) return;
     var g = glisse; glisse = null;                              /* la page continue sur sa lancée, vers sa place */
+    if(!AIMANT){                                                 /* elle reste où on la lâche, après une petite lancée */
+      vG = Math.max(-3000, Math.min(3000, vG));
+      passage = { q: -1, inertie: true, sens: vG >= 0 ? 1 : -1, t0: performance.now(), T: 900, x0: pos, x1: pos };
+      return;
+    }
     var n = performance.now(), pts = g.pts, b = pts[pts.length - 1], a = b;
     for(var i = pts.length - 1; i >= 0 && n - pts[i][0] <= 110; i--) a = pts[i];
     var v = (n - b[0] > 90 || b[0] === a[0]) ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000;
@@ -2029,7 +2037,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       if(Math.abs(rg.somme) >= 4 && vertical){
         rg.utilise = true; var dK = rg.somme > 0 ? 1 : -1;
         if(glisse) return;
-        if(passage){ retiens(dK); return; }
+        if(passage && !passage.inertie){ retiens(dK); return; }
         if(retientPourSous(dK)) return;
         passeApresSous(dK);
       }
@@ -2044,7 +2052,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     bougeGlisse(glisse.y + dy);
     /* les doigts quittent le trackpad : l'élan du système prend le relais, en décroissant ; on lâche là, et l'élan est absorbé */
     gR.baisse = d < gR.prec ? gR.baisse + 1 : 0; gR.prec = d;
-    if(gR.baisse >= 4 && d < rg.pic * .5){ rg.utilise = true; lacheGlisse(); return; }
+    if(AIMANT && gR.baisse >= 4 && d < rg.pic * .5){ rg.utilise = true; lacheGlisse(); return; }
     clearTimeout(minuteGlisse); minuteGlisse = setTimeout(lacheGlisse, 300);   /* le geste s'arrête : on lâche */
   }
 
@@ -2054,7 +2062,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     var dK = /^(ArrowDown|PageDown)$/.test(e.key) || ((e.key === ' ' || e.key === 'Spacebar') && !e.shiftKey) ? 1 : /^(ArrowUp|PageUp)$/.test(e.key) || ((e.key === ' ' || e.key === 'Spacebar') && e.shiftKey) ? -1 : 0;
     if(!dK) return;
     e.preventDefault();
-    if(passage){ retiens(dK); return; }
+    if(passage && !passage.inertie){ retiens(dK); return; }
     if(retientPourSous(dK)) return;
     passeApresSous(dK);
   });
@@ -2068,19 +2076,19 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   var cumulRoue = 0, dernierCumul = 0;
   function passeDirect(dir){                                   /* le passage vers la section suivante (1) ou précédente (-1), tout de suite */
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
-    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : k - 1; if(passage || trans || glisse || tg < 1 || tg >= scenes.length) return; glisseVers(scenes[tg]._top, dir * 900); return; }
+    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(trans || glisse || tg < 1 || tg >= scenes.length) return; if(passage && !passage.inertie) return; glisseVers(scenes[tg]._top, dir * 900); return; }
     if(passage || trans || q < 2 || q >= scenes.length) return;
     vitesse = dir * 600; posAvant = dir > 0 ? scenes[q]._top - VH : scenes[q]._top;
     demarrePassage(q, performance.now(), pos);
   }
   function allerVers(dir, v){                                  /* dir 1 : section suivante ; -1 : précédente */
     if(trans || !introFinie || pageOuverte || racine.classList.contains('menu-ouvert')) return;
-    if(passage){ retiens(dir); return; }                        /* pendant un passage : la suite part dès l'arrivée */
+    if(passage && !passage.inertie){ retiens(dir); return; }    /* pendant un passage : la suite part dès l'arrivée */
     if(retientPourSous(dir)) return;                            /* le premier geste sur le manifeste : le sous-paragraphe */
     var rS = resteSous(dir);
     if(rS > 0){ if(!attenteSous) attenteSous = setTimeout(function(){ attenteSous = 0; allerVers(dir, v); }, rS); return; }
     var k = sceneCourante(), q = dir > 0 ? k + 1 : k;
-    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : k - 1; if(glisse || tg < 1 || tg >= scenes.length) return; glisseVers(scenes[tg]._top, Math.min(4000, Math.abs(v || 0)) * dir); return; }
+    if(A_LA_MAIN){ var tg = dir > 0 ? k + 1 : (pos > scenes[k]._top + 2 ? k : k - 1); if(glisse || tg < 1 || tg >= scenes.length) return; glisseVers(scenes[tg]._top, Math.min(4000, Math.abs(v || 0)) * dir); return; }
     if(q < 2 || q >= scenes.length) return;                    /* rien avant le manifeste, rien après le contact */
     vitesse = Math.min(4000, Math.abs(v || 0)) * dir;          /* le ruban part à la vitesse du doigt */
     posAvant = pos;
@@ -2111,7 +2119,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
           if(Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
           var dG = dy > 0 ? 1 : -1;
           if(retientPourSous(dG) || resteSous(dG) > 0 || pageOuverte){ geste.fait = true; return; }
-          demarreGlisse(); geste.tient = true; geste.y0 = glisse.y; geste.yR = p.clientY;
+          demarreGlisse(); geste.tient = true; geste.y0 = glisse.y; geste.yR = geste.y;   /* depuis le point où le doigt s'est posé : rien n'est perdu */
         }
         bougeGlisse(geste.y0 + (geste.yR - p.clientY));
         return;
@@ -2591,6 +2599,10 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
     var dt = Math.min(.05, avant ? (t - avant) / 1000 : .016); avant = t;     /* le temps réel écoulé : même vitesse sur un écran à 60 ou à 120 Hz */
     var cible = lisDefilement();
     if(glisse){ var rG = pasRessort(pos, vG, glisse.y, W_SUIT, dt); pos = rG[0]; vG = rG[1]; vitesse = 0; bornePos(); }   /* le geste tient la page, avec un peu de retard */
+    else if(passage && passage.inertie){                     /* la lancée s'éteint, la page s'arrête où elle est */
+      pos += vG * dt; vG *= Math.exp(-dt / LANCEE); bornePos(); passage.x1 = pos;
+      if(Math.abs(vG) < 6){ vG = 0; finPassage(); }
+    }
     else if(passage && passage.ressort){                     /* elle se cale, lentement */
       var rC = pasRessort(pos, vG, passage.x1, W_CALE, dt); pos = rC[0]; vG = rC[1]; bornePos();
       if(Math.abs(passage.x1 - pos) < .35 && Math.abs(vG) < 5){ vG = 0; finPassage(); }
@@ -2609,7 +2621,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
         if(Math.abs(cible - pos) < .05 && Math.abs(vitesse) < .5){ pos = cible; vitesse = 0; }
       }
       var zq = zoneDe(pos);
-      if(A_LA_MAIN){ if(zq >= 0 && !trans && !pageOuverte) glisseVers(topProche(pos), 0); }   /* arrêtée entre deux sections : elle se cale */
+      if(A_LA_MAIN){ if(AIMANT && zq >= 0 && !trans && !pageOuverte) glisseVers(topProche(pos), 0); }   /* (avec l'aimant : arrêtée entre deux sections, elle se cale) */
       else if(zq >= 0 && !trans && !pageOuverte) demarrePassage(zq, t, cible);
     }
     if(trans) joueTransition(t);
