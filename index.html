@@ -316,6 +316,7 @@ html:not(.js) .man-video{ display: none; }
 }
 .roule .rm{ display: inline-block; vertical-align: bottom; overflow: hidden; padding: .16em .04em .3em; margin: -.16em -.04em -.3em; }   /* en bas de casse : le g descend sous la ligne */
 .roule .rl{ display: inline-block; will-change: transform; transform: translateY(125%); }
+.roule .rmot{ white-space: nowrap; }
 /* la flèche : petite, posée sur la ligne de base, à droite du mot ; son masque, à sa mesure, la cache entièrement en haut
    comme en bas (ses déplacements se comptent en % de sa propre hauteur) */
 .roule .rm-fl{ display: inline-flex; vertical-align: baseline; margin-left: .1em; padding: .09em .14em .05em .04em; margin-top: -.09em; margin-right: -.14em; margin-bottom: -.05em; }
@@ -619,7 +620,7 @@ html:not(.js) .roule .rl{ transform: none; }
   .scene--man .cadre{ padding: calc(var(--vh, 100vh) * .23) var(--marge) 28vh; }
   .piste{ font-size: clamp(60px, 21vw, 150px); padding-left: var(--marge); }
   .roule .rw{ font-size: clamp(40px, 15.2vw, 120px); }
-  .mots-pile .roule .rw{ font-size: clamp(44px, min(17vw, 20vh), 130px); }
+  .mots-pile .roule .rw{ font-size: clamp(44px, min(17vw, 20vh), 130px); white-space: normal; }   /* un mot de plusieurs termes peut passer à la ligne entre deux termes */
   .gros{ font-size: min(40px, calc((100vw - 2 * var(--marge)) / 16.4)); }
   .ctn-texte{ max-width: none; font-size: clamp(17px, 4.6vw, 30px); line-height: 1.34; }
   .pied{ left: var(--marge); right: var(--marge); }
@@ -986,10 +987,12 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       <nav class="roule" id="roule" aria-label="Savoir-faire">
         <a class="rw" href="#identite" data-page="identite" data-en="Identity">Identité</a>
         <a class="rw" href="#design" data-page="design" data-en="Design">Design</a>
+        <a class="rw" href="#direction" data-page="direction" data-en="Direction">Direction</a>
       </nav>
       <div class="piste" id="piste" aria-hidden="true">
         <span class="mt">Identité</span><i class="tir"></i>
-        <span class="mt">Design</span>
+        <span class="mt">Design</span><i class="tir"></i>
+        <span class="mt">Direction</span>
       </div>
     </div></div>
   </section>
@@ -1039,6 +1042,17 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
       <div class="bloc det"><p class="det-titre" data-en="Rebranding">Rebranding</p><p data-en="Some brands are already up and running, with a logo and an identity that have earned their keep. We love moving them forward without losing who they are: building on what works, and bringing them up to date, just enough.">Certaines marques sont déjà installées, avec un logo et une identité qui ont fait leurs preuves. Nous aimons les faire évoluer sans les trahir&nbsp;: renforcer ce qui fonctionne, et leur donner juste ce qu’il faut d’actualité.</p></div>
       <div class="bloc det"><p class="det-titre" data-en="From scratch">From scratch</p><p data-en="We also build logos and identities from the ground up. Nine times out of ten, the best logo is already in the founder’s head; they just can’t draw it yet. We give it form: the logo first, then a design system that’s consistent, fresh and clever.">Nous dessinons aussi des logos et des identités à partir de zéro. Souvent, le meilleur logo est celui que le fondateur a déjà en tête, sans encore pouvoir le dessiner. Notre rôle est de lui donner forme&nbsp;: un logo, puis un système graphique cohérent, actuel et intelligent.</p></div>
     </div>
+    <nav class="suite"><a href="#direction" data-page="direction"><span class="lib" data-en="direction">direction</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
+  </div>
+  <div class="vpage" data-page="direction" data-nom="Direction" data-nom-en="Direction" role="region" aria-label="Direction">
+    <div class="ecran"><div class="bloc">
+        <p data-en="A brand needs a heading,&#10;ideas to bring it to life,&#10;and a story people want to follow.&#10;We hold all three together,&#10;from positioning right through to the last campaign.">Une marque a besoin d’un cap,<br>d’idées qui le font vivre,<br>et d’une histoire qu’on a envie de suivre.<br>Nous tenons les trois ensemble,<br>du positionnement jusqu’à la dernière campagne.</p>
+    </div></div>
+    <div class="details">
+      <div class="bloc det"><p class="det-sur" data-en="Brand strategy">Stratégie de marque</p><p class="det-titre" data-en="Positioning">Positionnement</p><p data-en="Market and competitor analysis, then the positioning, target audiences and key messages, pulled together in a clear brand platform that everything else builds on.">Analyse du marché et de la concurrence, puis définition du positionnement, des cibles et des messages clés, réunis dans une plateforme de marque claire qui sert de base à tout le reste.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Campaigns">Campagnes</p><p class="det-titre" data-en="From idea to rollout">De l’idée à la déclinaison</p><p data-en="Campaign concept, art direction and rollout across outdoor, print, digital, social and film. We follow production through to launch.">Concept de campagne, direction artistique et déclinaisons&nbsp;: affichage, presse, digital, réseaux sociaux, film. Nous suivons la production jusqu’à la diffusion.</p></div>
+      <div class="bloc det"><p class="det-sur" data-en="Brand storytelling">Storytelling</p><p class="det-titre" data-en="The brand story">Le récit de marque</p><p data-en="We write the brand story, tone of voice and key messages: manifesto, website copy, talking points. Plus writing guidelines, so the brand sounds the same wherever it speaks.">Écriture du récit de marque, du ton et des messages&nbsp;: manifeste, textes de site, prises de parole. Avec un guide d’écriture, pour que la marque s’exprime partout de la même manière.</p></div>
+    </div>
     <nav class="suite"><a href="#identite" data-page="identite"><span class="lib" data-en="identity">identité</span><span class="fl" aria-hidden="true"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span></a></nav>
   </div>
   <div class="vpage vpage--coeur" data-page="coeur" data-nom="Tu-dum" data-nom-en="Tu-dum" role="region" aria-label="Tu-dum">
@@ -1062,7 +1076,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
 /* téléphone (360 à 700 px) : des retours à la ligne pensés pour l'écran étroit, à la place de ceux de l'ordinateur */
 (function(){
   var w = window.innerWidth; if(w > 700 || w < 360) return;
-  var M = {"identite": {"fr": "Une marque, c’est aussi\ndes gens. Ceux qui la\nfont vivre au quotidien.\nNotre méthode tient\nen deux temps.\nSavoir sur quoi s’appuyer\ngrâce à l’analyse,\naller au-delà de l’évidence\ngrâce au ressenti global.", "en": "A brand is its people too,\nthe ones who keep it\nalive day in, day out.\nWe work in two beats:\nanalysis, to find\nsolid ground,\nthen gut feeling,\nto get past the obvious."}, "design": {"fr": "Nous cherchons, avec\nla marque, ce qui\nlui ressemble : un logo,\ndes couleurs,\nune typographie,\nen accord avec\nle fameux « tu-dum ».\nPuis nous l’accompagnons\npour que tout cela vive\nparfaitement, du petit\nformat à la campagne.", "en": "Together with the brand,\nwe look for what feels\nlike it: a logo, colours,\na typeface, all in tune\nwith that famous\n“tu-dum”.\nThen we stay with it,\nso that it all works\nbeautifully, from the\nsmallest label to a\nfull-scale campaign."}, "coeur": {"fr": "Le tu-dum, ce sont\nles marqueurs visuels\net rédactionnels que\nla marque souhaite\nfaire résonner :\nplus ou moins puissants,\npoétiques, institutionnels\nou underground.\nC’est l’impulsion,\nce qui bat derrière\nson enseigne et la rend\nimmédiatement\nreconnaissable.", "en": "A tu-dum is the set\nof visual and verbal\ncues a brand wants\nto ring out:\nloud or soft, poetic,\ncorporate or\nunderground.\nIt’s the pulse beating\nunder the name, the thing\nthat makes it instantly\nrecognisable."}};
+  var M = {"identite": {"fr": "Une marque, c’est aussi\ndes gens. Ceux qui la\nfont vivre au quotidien.\nNotre méthode tient\nen deux temps.\nSavoir sur quoi s’appuyer\ngrâce à l’analyse,\naller au-delà de l’évidence\ngrâce au ressenti global.", "en": "A brand is its people too,\nthe ones who keep it\nalive day in, day out.\nWe work in two beats:\nanalysis, to find\nsolid ground,\nthen gut feeling,\nto get past the obvious."}, "design": {"fr": "Nous cherchons, avec\nla marque, ce qui\nlui ressemble : un logo,\ndes couleurs,\nune typographie,\nen accord avec\nle fameux « tu-dum ».\nPuis nous l’accompagnons\npour que tout cela vive\nparfaitement, du petit\nformat à la campagne.", "en": "Together with the brand,\nwe look for what feels\nlike it: a logo, colours,\na typeface, all in tune\nwith that famous\n“tu-dum”.\nThen we stay with it,\nso that it all works\nbeautifully, from the\nsmallest label to a\nfull-scale campaign."}, "direction": {"fr": "Une marque a besoin\nd’un cap, d’idées\nqui le font vivre,\net d’une histoire\nqu’on a envie\nde suivre.\nNous tenons les trois\nensemble, du\npositionnement jusqu’à\nla dernière campagne.", "en": "A brand needs\na heading, ideas\nto bring it to life,\nand a story people\nwant to follow.\nWe hold all three\ntogether, from\npositioning right\nthrough to the\nlast campaign."}, "coeur": {"fr": "Le tu-dum, ce sont\nles marqueurs visuels\net rédactionnels que\nla marque souhaite\nfaire résonner :\nplus ou moins puissants,\npoétiques, institutionnels\nou underground.\nC’est l’impulsion,\nce qui bat derrière\nson enseigne et la rend\nimmédiatement\nreconnaissable.", "en": "A tu-dum is the set\nof visual and verbal\ncues a brand wants\nto ring out:\nloud or soft, poetic,\ncorporate or\nunderground.\nIt’s the pulse beating\nunder the name, the thing\nthat makes it instantly\nrecognisable."}};
   Object.keys(M).forEach(function(k){
     var p = document.querySelector('.vpage[data-page="' + k + '"] .bloc:not(.det) p'); if(!p) return;
     p.innerHTML = M[k].fr.split('\n').map(function(l){ return l.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }).join('<br>');
@@ -1597,18 +1611,22 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   [].forEach.call(roule.querySelectorAll('.rw'), function(rw){
     if(racine.lang === 'en' && rw.getAttribute('data-en')) rw.textContent = rw.getAttribute('data-en');   /* en anglais : identity */
     var txt = rw.textContent; rw.setAttribute('aria-label', txt); rw.textContent = '';
-    var ls = [];
-    txt.split('').forEach(function(ch){
-      var m = document.createElement('span'); m.className = 'rm';
-      var l = document.createElement('span'); l.className = 'rl'; l.textContent = ch;
-      m.appendChild(l); rw.appendChild(m); ls.push(l);
+    var ls = [], bout = null;
+    txt.split(' ').forEach(function(mot, iM){                      /* chaque mot tient d'un bloc : un nom en plusieurs mots ne se coupe qu’entre deux mots */
+      if(iM) rw.appendChild(document.createTextNode(' '));
+      bout = document.createElement('span'); bout.className = 'rmot'; rw.appendChild(bout);
+      mot.split('').forEach(function(ch){
+        var m = document.createElement('span'); m.className = 'rm';
+        var l = document.createElement('span'); l.className = 'rl'; l.textContent = ch;
+        m.appendChild(l); bout.appendChild(m); ls.push(l);
+      });
     });
     /* une petite flèche qui monte, à droite du mot (comme en bas des pages Identité et Design) : elle arrive et repart avec
        les lettres, comme une lettre de plus */
     var mf = document.createElement('span'); mf.className = 'rm rm-fl'; mf.setAttribute('aria-hidden', 'true');
     var lf = document.createElement('span'); lf.className = 'rl rl-fl';
     lf.innerHTML = '<span class="fl"><svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 8.2 8.2 1.8M3 1.8h5.2V7" fill="none" stroke="currentColor" stroke-width="1.45"/></svg></span>';
-    mf.appendChild(lf); rw.appendChild(mf); ls.push(lf);
+    mf.appendChild(lf); (bout || rw).appendChild(mf); ls.push(lf);   /* la flèche reste collée au dernier mot */
     motsR.push(ls);
   });
   /* la pile (index12) : les mots ne suivent plus le défilement. Dès que le ruban a mis la rubrique en place, ils arrivent seuls,
@@ -1802,7 +1820,7 @@ window.addEventListener('resize', function(){ if(window.MCMotion) MCMotion.repla
   var COULEURS = { bleu: '#1969C2', cyan: '#81DDFF', jaune: '#EDFF9B', rose: '#F4BDD2', corail: '#F94144', creme: '#FDFAFA' };
   var ENCRE_NOIRE = { bleu: false, cyan: true, jaune: true, rose: true, corail: false, creme: true };
   var BASE = ['bleu', 'cyan', 'jaune', 'rose', 'corail'];
-  var PAGES = { identite: 'bleu', design: 'jaune', coeur: 'creme' };              /* la couleur de chaque volet */
+  var PAGES = { identite: 'bleu', design: 'jaune', direction: 'corail', coeur: 'creme' };              /* la couleur de chaque volet */
   var couleursR = BASE.map(function(n){ return COULEURS[n]; });
   function ordreRuban(depuis, vers){
     var L;
