@@ -671,6 +671,7 @@ html, body{ background-color: #FAF9F5; }
 body::after{ content: ''; position: fixed; inset: -50%; z-index: 9999; pointer-events: none; opacity: .055;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
 .marque{ font-family: var(--gros) !important; text-transform: none !important; letter-spacing: -.05em !important; -webkit-text-stroke: .02em var(--bleu) !important; stroke-linejoin: round !important; paint-order: stroke fill; color: var(--bleu) !important; font-weight: 400 !important; }   /* bleu électrique, IvyPresto Display Regular */
+.marque.fin{ -webkit-text-stroke-width: .045em !important; }   /* en petit, sur fond clair, le nom paraissait plus fin : un micro contour en plus */
 .scene--tdm .epingle{ background: transparent !important; }
 .marque .m{ overflow: visible !important; clip-path: inset(-1em -1em 0 -1em); margin-right: -.06em !important; }   /* l’interlettrage du nom : chaque lettre est une boîte à part, on resserre les boîtes */   /* le masque ne coupe que par le bas : le crochet du f d'IvyPresto n'est jamais rogné pendant la montée */
 .marque.fin .m{ clip-path: none; }
